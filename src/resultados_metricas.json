@@ -1,156 +1,156 @@
 [
   {
-    "consulta": "¿Qué es Python?",
-    "respuesta": "**Python** es un lenguaje de programación de **alto nivel, interpretado, de propósito general y de código abierto**. Es uno de los lenguajes más populares y utilizados en el mundo hoy en día.\n\nFue creado por el programador holandés **Guido van Rossum** y lanzado en 1991. El nombre \"Python\" no viene de la serpiente, sino del grupo de comedia británico *Monty Python*, del cual su creador era fanático.\n\nAquí te detallo sus aspectos más importantes:\n\n---\n\n### 1. Características principales\n* **Fácil de leer y aprender:** Su sintaxis es muy limpia y se parece mucho al idioma inglés. Diseñado bajo el principio de que \"el código se lee muchas más veces de las que se escribe\".\n* **Interpretado:** No necesitas \"compilar\" el código antes de ejecutarlo. Esto permite probar ideas de forma muy rápida.\n* **Multiparadigma:** Soporta diferentes estilos de programación, como la Programación Orientada a Objetos (POO), programación funcional y estructurada.\n* **Multiplataforma:** El mismo código funciona en Windows, macOS, Linux y otros sistemas operativos.\n* **Ecosistema gigante:** Cuenta con miles de librerías y módulos gratuitos creados por la comunidad que te permiten hacer casi cualquier cosa sin tener que programar todo desde cero.\n\n---\n\n### 2. ¿Para qué se usa Python?\nAl ser de \"propósito general\", sirve para una inmensa variedad de aplicaciones:\n\n1. **Inteligencia Artificial y Machine Learning:** Es el lenguaje estándar para crear modelos de IA, aprendizaje automático y redes neuronales (usando librerías como *TensorFlow, PyTorch, Scikit-learn*).\n2. **Ciencia y Análisis de Datos:** Muy usado por científicos y analistas para procesar grandes volúmenes de datos y crear gráficos (con librerías como *Pandas, NumPy, Matplotlib*).\n3. **Desarrollo Web:** Para crear el backend (la lógica del servidor) de sitios y aplicaciones web (usando frameworks como *Django, Flask, FastAPI*).\n4. **Automatización y Scripting:** Ideal para crear pequeños programas que automatizan tareas repetitivas (como organizar archivos, enviar correos masivos o extraer información de páginas web mediante *Web Scraping*).\n5. **Desarrollo de Software y Ciberseguridad:** Utilizado para crear herramientas de pruebas de seguridad, aplicaciones de escritorio y prototipos rápidos.\n\n---\n\n### 3. Ejemplo visual: ¿Por qué es tan sencillo?\n\nPara imprimir \"¡Hola, Mundo!\" en pantalla, mientras que en otros lenguajes necesitas varias líneas de código complejas, en **Python** solo necesitas una:\n\n```python\nprint(\"¡Hola, Mundo!\")\n```\n\n### Resumen\nPython es el lenguaje ideal para **principiantes** por su simplicidad, pero también es una herramienta extremadamente potente utilizada por **gigantes tecnológicos** como Google, Netflix, Spotify, Instagram y la NASA.",
-    "precision": 0.017902813299232736,
-    "cobertura": 1.0,
-    "f1": 0.035175879396984924
+    "consulta": "¿Qué tipos de habitación ofrece el Hotel Amaru?",
+    "respuesta": "El **Hotel Amaru** (generalmente conocido por sus sedes tradicionales en **Cusco, Perú**, como *Amaru Colonial* y *Amaru Inca*) ofrece diversos tipos de habitaciones adaptadas tanto para viajeros individuales como para parejas, familias o grupos.\n\nPor lo general, sus opciones de alojamiento incluyen:\n\n1. **Habitación Individual / Simple:** \n   * Diseñada para 1 persona. Cuenta con una cama individual o matrimonial de uso individual.\n2. **Habitación Doble (Twin):** \n   * Para 2 personas. Equipada con dos camas individuales ( de 1 plaza o 1.5 plazas).\n3. **Habitación Matrimonial:** \n   * Para 2 personas. Cuenta con una cama grande (Queen o King size), ideal para parejas.\n4. **Habitación Triple:** \n   * Para 3 personas. Puede disponer de tres camas individuales o una cama matrimonial más una cama individual.\n5. **Habitación Cuádruple / Familiar:** \n   * Diseñada para 4 personas o familias. Suele contar con cuatro camas individuales o combinaciones de camas matrimoniales e individuales.\n6. **Habitación Superior / Suite (en algunas sedes):** \n   * Habitaciones más espaciosas que suelen incluir una zona de estar, mejores vistas al centro histórico o a los patios coloniales del hotel, y acabados de mayor categoría.\n\n### Servicios comunes en las habitaciones:\n* Baño privado con agua caliente las 24 horas.\n* Calefacción (esencial para las noches frías en Cusco).\n* Conexión Wi-Fi gratuita.\n* TV de pantalla plana con cable.\n* Caja de seguridad.\n* Desayuno buffet incluido (en la mayoría de las tarifas).\n\n*(Nota: Si te refieres a un \"Hotel Amaru\" ubicado en otra ciudad o país distinto a Cusco, Perú, por favor especifícalo para darte la información exacta de ese establecimiento).*",
+    "precision": 0.04918032786885246,
+    "cobertura": 0.8,
+    "f1": 0.09266409266409266
   },
   {
-    "consulta": "¿Cuándo se creó Python?",
-    "respuesta": "El lenguaje de programación Python fue creado a finales de la década de 1980 por el programador holandés **Guido van Rossum**.\n\nLas fechas clave de su creación son:\n\n* **Diciembre de 1989:** Guido van Rossum empezó a desarrollar Python como un proyecto personal durante sus vacaciones de Navidad.\n* **20 de febrero de 1991:** Se publicó oficialmente la primera versión pública del código (la versión **0.9.0**) en el grupo de noticias *alt.sources*.\n\nPor lo tanto, aunque su desarrollo comenzó en **1989**, se considera que **1991** es el año de su nacimiento oficial.",
-    "precision": 0.05555555555555555,
-    "cobertura": 1.0,
-    "f1": 0.10526315789473684
+    "consulta": "¿Dónde está ubicado el Hotel Amaru?",
+    "respuesta": "El **Hotel Amaru** (también conocido como *Hostal Amaru*) más conocido está ubicado en la ciudad de **Cusco, Perú**.\n\nDe hecho, existe un grupo hotelero con este nombre en esa ciudad y cuenta con un par de sedes muy populares entre los turistas, ambas situadas en el tradicional y pintoresco barrio de **San Blas** (a pocas cuadras de la Plaza de Armas):\n\n1. **Amaru Colonial:** Cuesta San Blas 541, Cusco, Perú.\n2. **Amaru Inca:** Calle Chihuanpata 642, San Blas, Cusco, Perú.\n\n*(Nota: Como \"Amaru\" es una palabra en quechua que significa serpiente sagrada, existen otros alojamientos pequeños o lodges con este nombre en otras partes del Perú o Ecuador. Si buscas uno en una ciudad diferente, por favor especifícalo para darte la dirección exacta).*",
+    "precision": 0.08130081300813008,
+    "cobertura": 0.5882352941176471,
+    "f1": 0.14285714285714285
   },
   {
-    "consulta": "¿Qué es una lista en Python?",
-    "respuesta": "En Python, una **lista** es una estructura de datos que se utiliza para almacenar una colección ordenada y modificable de elementos. Es uno de los tipos de datos más versátiles y utilizados en el lenguaje.\n\nPara crear una lista, los elementos se encierran entre corchetes `[]` y se separan por comas.\n\n---\n\n### Características principales de una lista\n\n1. **Ordenada:** Los elementos tienen un orden definido que no cambiará a menos que tú lo modifiques explícitamente. Cada elemento tiene una posición o índice (empezando desde el `0`).\n2. **Mutable:** Puedes cambiar, agregar o eliminar elementos después de haber creado la lista.\n3. **Permite duplicados:** Una lista puede contener elementos con el mismo valor sin ningún problema.\n4. **Heterogénea:** Puede almacenar diferentes tipos de datos al mismo tiempo (enteros, cadenas de texto, booleanos, flotantes e incluso otras listas).\n\n---\n\n### Ejemplos básicos\n\n#### 1. Creación de una lista\n```python\n# Lista de números\nnumeros = [1, 2, 3, 4, 5]\n\n# Lista de cadenas (strings)\nfrutas = [\"manzana\", \"banana\", \"cereza\"]\n\n# Lista con diferentes tipos de datos\nmixta = [10, \"Hola\", 3.14, True]\n```\n\n#### 2. Acceder a los elementos (Indexación)\nLos índices en Python empiezan en `0`.\n```python\nfrutas = [\"manzana\", \"banana\", \"cereza\"]\n\nprint(frutas[0])  # Imprime: manzana\nprint(frutas[1])  # Imprime: banana\n\n# Índice negativo (cuenta desde el final)\nprint(frutas[-1])  # Imprime: cereza\n```\n\n#### 3. Modificar elementos\n```python\nfrutas = [\"manzana\", \"banana\", \"cereza\"]\nfrutas[1] = \"pera\"\n\nprint(frutas)  # Resultado: ['manzana', 'pera', 'cereza']\n```\n\n#### 4. Operaciones comunes\n\n* **Agregar elementos:**\n  ```python\n  frutas.append(\"uva\")  # Agrega al final\n  ```\n* **Eliminar elementos:**\n  ```python\n  frutas.remove(\"manzana\")  # Elimina por valor\n  frutas.pop(0)  # Elimina por índice (en este caso, el primero)\n  ```\n* **Obtener la longitud:**\n  ```python\n  print(len(frutas))  # Devuelve la cantidad de elementos\n  ```\n\n---\n\n### Resumen\nPiensa en una lista como una **caja organizada** donde puedes guardar varios objetos, etiquetados por su posición, y donde puedes meter o sacar cosas siempre que lo necesites.",
-    "precision": 0.028268551236749116,
-    "cobertura": 1.0,
-    "f1": 0.054982817869415807
+    "consulta": "¿Qué servicios incluye una habitación superior?",
+    "respuesta": "Los servicios y comodidades de una **habitación superior** pueden variar según la categoría del hotel (3, 4 o 5 estrellas) y la cadena hotelera. Sin embargo, por norma general, una habitación superior es un nivel más alto que la habitación \"estándar\" y suele incluir una combinación de los siguientes elementos:\n\n### 1. Espacio y Ubicación\n* **Mayor tamaño:** Es más espaciosa (más metros cuadrados) que la habitación estándar.\n* **Mejor ubicación:** Suele estar situada en plantas altas, en esquinas con más luz natural o con **mejores vistas** (al mar, a la montaña, al jardín o al centro de la ciudad).\n* **Exteriores:** Muchas veces incluye balcón o terraza privada.\n\n### 2. Comodidades del Baño (Equipamiento Superior)\n* **Amenities de alta gama:** Champú, gel, lociones y jabones de marcas reconocidas o de mejor calidad.\n* **Albornoz y zapatillas:** Incluidos durante la estancia.\n* **Ducha o bañera mejorada:** Ducha con efecto lluvia, bañera de hidromasaje o baño con plato de ducha más amplio.\n* **Secador de pelo de alta potencia** y espejo de aumento.\n\n### 3. Alimentos y Bebidas\n* **Cafetera en la habitación:** Habitualmente tipo cápsulas (Nespresso o similar) o hervidor de agua con selección de tés/cafés gratuitos.\n* **Agua de cortesía:** Botellas de agua gratuitas que suelen reponerse a diario.\n* **Minibar mejorado:** A veces incluye bebidas de bienvenida gratuitas o una oferta más variada.\n\n### 4. Confort y Tecnología\n* **Camas más grandes:** Generalmente cama *King Size* o *Queen Size*, con colchones de gama superior.\n* **Carta de almohadas:** Posibilidad de elegir el tipo de firmeza de la almohada.\n* **Mobiliario adicional:** Zona de estar con sofá, sillón de lectura o un escritorio de trabajo más amplio.\n* **Televisor más grande:** TV de pantalla plana con más canales o tecnología Smart TV.\n* **Wi-Fi de alta velocidad:** En algunos hoteles ofrecen la red prémium gratis para estas habitaciones.\n\n### 5. Servicios Exclusivos (En algunos hoteles)\n* **Detalle de bienvenida:** Fruta fresca, chocolates o una botella de vino/cava a la llegada.\n* **Servicio de cobertura (Turndown service):** Preparación de la cama por las tardes, cambio de toallas y pequeños detalles antes de dormir.\n* **Flexibilidad de horarios:** Posibilidad de *early check-in* (entrada temprana) o *late check-out* (salida tardía) sujeto a disponibilidad.\n\n---\n\n💡 **Recomendación:** Como el concepto \"Superior\" no está regulado de forma estricta por ley, siempre es aconsejable **leer la descripción específica de la habitación en la web del hotel** antes de reservar para saber exactamente qué ventajas incluye respecto a la estándar.",
+    "precision": 0.02056555269922879,
+    "cobertura": 0.6153846153846154,
+    "f1": 0.039800995024875614
   },
   {
-    "consulta": "Explícame con detalle qué es una tupla en Python.",
-    "respuesta": "Una **tupla** en Python es una colección de datos **ordenada e inmutable** (que no se puede modificar). Se utiliza para agrupar elementos relacionados bajo un mismo nombre. \n\nA diferencia de las listas, una vez que creas una tupla, no puedes añadir, eliminar ni cambiar sus elementos.\n\nA continuación, te explico a detalle todas sus características, sintaxis, operaciones y cuando conviene usarlas.\n\n---\n\n### 1. Sintaxis y Creación\n\nLas tuplas se definen encerrando los elementos entre **paréntesis `()`** y separándolos por comas.\n\n```python\n# Tupla estándar\nfrutas = (\"manzana\", \"banana\", \"cereza\")\n\n# Tupla con diferentes tipos de datos (heterogénea)\nmixto = (1, \"Hola\", 3.14, True)\n\n# Tupla vacía\nvacía = ()\n```\n\n#### ¡Cuidado con el caso de un solo elemento!\nPara que Python reconozca una tupla de un solo elemento, **debes incluir una coma** al final. De lo contrario, Python lo interpretará como un simple valor entre paréntesis (por ejemplo, un número o un texto).\n\n```python\nno_es_tupla = \"Hola\"  # Es un String (str)\nes_tupla = (\"Hola\",)  # Es una Tupla (tuple)\n```\n\n#### Empaquetado de tuplas (Tuple Packing)\nLos paréntesis son opcionales a la hora de crear una tupla. Si defines variables separadas por comas, Python creará una tupla automáticamente:\n\n```python\npunto = 10, 20  # Esto crea la tupla (10, 20)\n```\n\n---\n\n### 2. Características Principales\n\n1. **Ordenadas:** Los elementos tienen un orden definido que no cambiará. El primer elemento tiene el índice `0`, el segundo `1`, etc.\n2. **Inmutables:** Una vez creada, **no** puedes hacer cosas como `tupla[0] = \"nuevo valor\"`, ni usar métodos como `.append()` o `.remove()`.\n3. **Permiten duplicados:** Pueden tener varios elementos con el mismo valor (ej. `(1, 2, 2, 3)`).\n4. **Pueden contener cualquier tipo de dato:** Números, cadenas, booleanos, incluso otras tuplas o listas.\n\n---\n\n### 3. Operaciones comunes con Tuplas\n\n#### A. Acceso a los elementos (Indexing y Slicing)\nAccedes a los elementos usando corchetes `[]`, exactamente igual que en las listas.\n\n```python\ncolores = (\"rojo\", \"verde\", \"azul\", \"amarillo\")\n\nprint(colores[0])  # Salida: rojo (primer elemento)\nprint(colores[-1]) # Salida: amarillo (último elemento)\n\n# Slicing (rebanado): toma una porción [inicio:fin_sin_incluir]\nprint(colores[1:3]) # Salida: ('verde', 'azul')\n```\n\n#### B. Desempaquetado de tuplas (Tuple Unpacking)\nEs una función muy poderosa de Python que permite asignar los elementos de una tupla directamente a variables individuales.\n\n```python\npersona = (\"Ana\", 25, \"España\")\n\n# Desempaquetado\nnombre, edad, pais = persona\n\nprint(nombre)  # Salida: Ana\nprint(edad)    # Salida: 25\n```\n\nTambién puedes usar el operador `*` para capturar múltiples elementos:\n\n```python\nnumeros = (1, 2, 3, 4, 5)\nprimero, *resto, ultimo = numeros\n\nprint(primero)  # 1\nprint(resto)    # [2, 3, 4] (se guarda como lista)\nprint(ultimo)   # 5\n```\n\n#### C. Métodos de las Tuplas\nComo las tuplas son inmutables, **solo tienen 2 métodos integrados**:\n\n1. **`count(x)`**: Cuenta cuántas veces aparece el valor `x` en la tupla.\n   ```python\n   nums = (1, 2, 3, 1, 1, 4)\n   print(nums.count(1))  # Salida: 3\n   ```\n2. **`index(x)`**: Devuelve el índice de la primera aparición del valor `x`.\n   ```python\n   print(nums.index(3))  # Salida: 2\n   ```\n\n---\n\n### 4. La \"Inmutabilidad\" y el caso de objetos mutables\n\nAunque la tupla en sí no puede modificarse, **si contiene un elemento mutable (como una lista), los elementos de esa lista sí se pueden cambiar.**\n\n```python\n# La tupla contiene una lista en su segunda posición\nmi_tupla = (1, [10, 20], 3)\n\n# No podemos cambiar la lista por otra cosa:\n# mi_tupla[1] = \"hola\" -> ERROR\n\n# Pero SÍ podemos modificar el contenido de la lista:\nmi_tupla[1][0] = 99\nprint(mi_tupla)  # Salida: (1, [99, 20], 3)\n```\n\n---\n\n### 5. ¿Por qué usar Tuplas en lugar de Listas?\n\nSi las listas hacen casi lo mismo y son más flexibles, ¿por qué existen las tuplas?\n\n1. **Seguridad de datos:** Si tienes datos que *nunca* deberían cambiar a lo largo del programa (por ejemplo, coordenadas geográficas, días de la semana, configuraciones), usar tuplas garantiza que nadie los modifique por accidente.\n2. **Rendimiento (Velocidad y Memoria):** Las tuplas son más ligeras y rápidas de procesar para Python que las listas. Ocupan menos espacio en la memoria RAM.\n3. **Claves en Diccionarios:** Las tuplas pueden ser usadas como *claves* (keys) en un diccionario de Python porque son inmutables (y por ende \"hashables\"). Las listas no pueden ser claves de un diccionario.\n\n```python\n# Tupla como clave de diccionario (coordenadas -> ciudad)\nlugares = {\n    (40.4167, -3.7037): \"Madrid\",\n    (48.8566, 2.3522): \"París\"\n}\n```\n\n---\n\n### Resumen de diferencias principales: Tupla vs Lista\n\n| Característica | Tupla (`tuple`) | Lista (`list`) |\n| :--- | :--- | :--- |\n| **Sintaxis** | Paréntesis `()` | Corchetes `[]` |\n| **Mutable** | **No** (Inmutable) | **Sí** (Mutable) |\n| **Velocidad** | Más rápida | Más lenta |\n| **Tamaño en memoria**| Menor | Mayor |\n| **Usos comunes** | Datos heterogéneos, constantes, claves | Colecciones homogéneas que van a cambiar |",
-    "precision": 0.011444921316165951,
-    "cobertura": 1.0,
-    "f1": 0.022630834512022628
+    "consulta": "¿El hotel tiene salones para eventos?",
+    "respuesta": "Para poder darte esa información precisa, **¿me podrías decir el nombre del hotel y la ciudad donde se encuentra?** \n\nUna vez que me des el nombre, con gusto investigo si cuentan con salones para eventos, sus capacidades y los servicios que ofrecen.",
+    "precision": 0.14285714285714285,
+    "cobertura": 0.5,
+    "f1": 0.22222222222222224
   },
   {
-    "consulta": "Explícame con detalle qué es un diccionario en Python.",
-    "respuesta": "Un **diccionario** en Python es una de las estructuras de datos más potentes, flexibles y utilizadas del lenguaje. Técnicamente, es una colección **mutable** (se puede modificar) y **ordenada** (desde Python 3.7) que almacena información en forma de **pares clave-valor** (*key-value pairs*).\n\nPara entenderlo de forma sencilla: funciona exactamente igual que un diccionario de texto real o una agenda telefónica. En lugar de buscar un elemento por su posición (como en una lista, usando los índices 0, 1, 2...), buscas un **valor** a través de su **clave**.\n\n---\n\n### 1. Sintaxis Básica\n\nLos diccionarios se delimitan con llaves `{}` y los pares clave-valor se separan por comas. La clave y el valor se separan con dos puntos `:`.\n\n```python\n# Ejemplo de un diccionario que representa a una persona\npersona = {\n    \"nombre\": \"Carlos\",\n    \"edad\": 29,\n    \"ciudad\": \"Barcelona\",\n    \"es_estudiante\": False\n}\n```\n\n---\n\n### 2. Características Clave de un Diccionario\n\n1. **Claves únicas:** No puede haber dos claves iguales en un mismo diccionario. Si intentas asignar un valor a una clave que ya existe, el valor antiguo se sobrescribirá.\n2. **Las claves deben ser inmutables:** Una clave solo puede ser de un tipo de datos que no pueda cambiar (cadenas de texto, números o tuplas). No puedes usar listas o diccionarios como claves.\n3. **Valores de cualquier tipo:** Los *valores* no tienen restricciones. Pueden ser números, texto, listas, booleanos, funciones u otros diccionarios.\n4. **Ordenados:** A partir de Python 3.7, los diccionarios mantienen el orden en el que se insertaron los elementos.\n5. **Acceso rápido (Tablas Hash):** Buscar un valor por su clave es extremadamente rápido en Python, sin importar lo grande que sea el diccionario, porque internamente utiliza un mecanismo llamado **Tabla Hash**.\n\n---\n\n### 3. Operaciones Principales (CRUD)\n\n#### A. Acceder a los datos\nPuedes acceder mediante la clave usando corchetes `[]` o el método `.get()`.\n\n```python\n# Opción 1: Corchetes\nprint(persona[\"nombre\"])  # Imprime: Carlos\n\n# Opción 2: Método .get() (Recomendado)\nprint(persona.get(\"edad\"))  # Imprime: 29\n\n# Diferencia importante:\n# Si la clave no existe, los corchetes dan un error (KeyError).\n# .get() devuelve 'None' o un valor por defecto que tú elijas:\nprint(persona.get(\"trabajo\", \"No especificado\"))  # Imprime: No especificado\n```\n\n#### B. Añadir o Modificar elementos\nNo hay un método especial para añadir; simplemente asignas un valor a una clave nueva o existente.\n\n```python\n# Modificar un valor existente\npersona[\"edad\"] = 30 \n\n# Añadir un nuevo par clave-valor\npersona[\"profesion\"] = \"Ingeniero\"\n\nprint(persona)\n# Resultado: {'nombre': 'Carlos', 'edad': 30, 'ciudad': 'Barcelona', 'es_estudiante': False, 'profesion': 'Ingeniero'}\n```\n\n#### C. Eliminar elementos\nPuedes usar la palabra reservada `del` o el método `.pop()`.\n\n```python\n# Usando 'del'\ndel persona[\"es_estudiante\"]\n\n# Usando '.pop()' (elimina y además te devuelve el valor eliminado)\nciudad_eliminada = persona.pop(\"ciudad\")\n\nprint(ciudad_eliminada) # Imprime: Barcelona\n```\n\n---\n\n### 4. Métodos más útiles para iterar (Bucles)\n\nPython ofrece tres métodos fundamentales para extraer información de un diccionario:\n\n```python\nestudiante = {\"nombre\": \"Ana\", \"nota\": 9.5, \"curso\": \"Python\"}\n\n# 1. .keys() -> Obtiene solo las claves\nfor clave in estudiante.keys():\n    print(clave) # Imprime: nombre, nota, curso\n\n# 2. .values() -> Obtiene solo los valores\nfor valor in estudiante.values():\n    print(valor) # Imprime: Ana, 9.5, Python\n\n# 3. .items() -> Obtiene clave y valor al mismo tiempo (EL MÁS USADO)\nfor clave, valor in estudiante.items():\n    print(f\"{clave}: {valor}\")\n# Imprime:\n# nombre: Ana\n# nota: 9.5\n# curso: Python\n```\n\n---\n\n### 5. Diccionarios Anidados (Complex Data)\n\nLos diccionarios pueden contener otros diccionarios. Esto es muy común cuando se trabaja con APIs de internet o datos en formato **JSON**.\n\n```python\nusuarios = {\n    \"user123\": {\n        \"nombre\": \"Laura\",\n        \"email\": \"laura@example.com\"\n    },\n    \"user456\": {\n        \"nombre\": \"Pedro\",\n        \"email\": \"pedro@example.com\"\n    }\n}\n\n# Para acceder al email de Laura:\nprint(usuarios[\"user123\"][\"email\"])  # Imprime: laura@example.com\n```\n\n---\n\n### 6. Comprensión de Diccionarios (*Dictionary Comprehension*)\n\nAl igual que con las listas, Python permite crear diccionarios de forma rápida y elegante en una sola línea de código:\n\n```python\n# Crear un diccionario donde las claves son números y los valores son sus cuadrados\ncuadrados = {x: x**2 for x in range(1, 6)}\n\nprint(cuadrados)\n# Resultado: {1: 1, 2: 4, 3: 9, 4: 16, 5: 25}\n```\n\n---\n\n### Resumen\nUn **diccionario** en Python es la herramienta ideal cuando necesitas asociar información explícita (etiquetas o nombres) a tus datos, en lugar de depender únicamente de un orden numérico. Es la base de casi cualquier aplicación moderna en Python, análisis de datos y desarrollo web.",
-    "precision": 0.012213740458015267,
-    "cobertura": 1.0,
-    "f1": 0.024132730015082954
+    "consulta": "¿Qué ofrece el restaurant del hotel?",
+    "respuesta": "Para poder darte la información exacta, **¿podrías decirme el nombre del hotel y su ubicación?** \n\nSi estás leyendo sobre un hotel en específico dentro de algún texto o folleto, también puedes pegarlo aquí.\n\nDe manera general, la mayoría de los restaurantes de hotel suelen ofrecer:\n\n* **Desayunos:** Buffet (continental, americano) o servicio a la carta.\n* **Almuerzo y Cena:** Gastronomía local, cocina internacional, menús ejecutivos o de autor.\n* **Bebidas y Bar:** Coctelería, carta de vinos, cafés y snacks.\n* **Servicio a la habitación (Room Service):** Entrega de alimentos directamente a tu habitación (en muchos casos 24/7).\n* **Opciones dietéticas:** Platos vegetarianos, veganos, opciones sin gluten o menú infantil.\n\n¡Dime cuál es el hotel y con gusto busco sus servicios y menú exactos!",
+    "precision": 0.059322033898305086,
+    "cobertura": 0.5,
+    "f1": 0.10606060606060608
   },
   {
-    "consulta": "¿Qué es una tupla en Python?",
-    "respuesta": "Una tupla en Python es una estructura de datos que permite almacenar una colección ordenada e inmutable de elementos delimitados por paréntesis.",
-    "precision": 0.36363636363636365,
-    "cobertura": 1.0,
-    "f1": 0.5333333333333333
+    "consulta": "¿Qué diferencia hay entre una habitación estándar y una superior?",
+    "respuesta": "La habitación superior se diferencia de la estándar por ser más espaciosa, incluir comodidades de mayor categoría y ofrecer generalmente una mejor ubicación o vistas dentro del hotel.",
+    "precision": 0.17857142857142858,
+    "cobertura": 0.5,
+    "f1": 0.2631578947368421
   },
   {
-    "consulta": "¿Qué es un diccionario en Python?",
-    "respuesta": "Un diccionario en Python es una estructura de datos mutable que permite almacenar información organizada en pares de clave y valor.",
-    "precision": 0.2857142857142857,
+    "consulta": "¿Qué incluye una habitación estándar?",
+    "respuesta": "Una habitación estándar suele incluir una cama principal, baño privado, televisión, conexión a internet, escritorio y servicios básicos de climatización y aseo.",
+    "precision": 0.18181818181818182,
+    "cobertura": 0.36363636363636365,
+    "f1": 0.24242424242424246
+  },
+  {
+    "consulta": "¿Las habitaciones tienen WiFi?",
+    "respuesta": "Sí, todas las habitaciones cuentan con acceso a WiFi gratuito de alta velocidad.",
+    "precision": 0.23076923076923078,
     "cobertura": 0.75,
-    "f1": 0.4137931034482759
+    "f1": 0.3529411764705882
   },
   {
-    "consulta": "¿Qué hace la función len() en Python?",
-    "respuesta": "La función len() devuelve la longitud o el número total de elementos que contiene un objeto en Python.",
-    "precision": 0.2777777777777778,
-    "cobertura": 0.5555555555555556,
-    "f1": 0.3703703703703704
+    "consulta": "¿Las habitaciones estándar incluyen estacionamiento?",
+    "respuesta": "La inclusión del estacionamiento en las habitaciones estándar depende de las políticas de cada hotel, por lo que se recomienda verificarlo directamente con el establecimiento.",
+    "precision": 0.12,
+    "cobertura": 0.6,
+    "f1": 0.19999999999999998
   },
   {
-    "consulta": "¿Qué hace el método append() en una lista?",
-    "respuesta": "El método append añade un elemento al final de una lista existente.",
-    "precision": 0.5833333333333334,
-    "cobertura": 0.7777777777777778,
-    "f1": 0.6666666666666666
+    "consulta": "¿Qué atractivo turístico está cerca del hotel?",
+    "respuesta": "Por favor indícame el nombre o la ubicación del hotel para poder decirte qué atractivos turísticos se encuentran cerca.",
+    "precision": 0.15789473684210525,
+    "cobertura": 0.3333333333333333,
+    "f1": 0.21428571428571427
   },
   {
-    "consulta": "¿Qué es pip?",
-    "respuesta": "Pip es el sistema de gestión de paquetes estándar de Python que permite instalar, actualizar y administrar fácilmente bibliotecas y dependencias de software externas.",
-    "precision": 0.2916666666666667,
-    "cobertura": 0.875,
-    "f1": 0.43750000000000006
+    "consulta": "¿Cuántos tipos de habitación ofrece el hotel?",
+    "respuesta": "Para saber cuántos tipos de habitación ofrece el hotel, necesito que me indiques de qué establecimiento se trata.",
+    "precision": 0.3333333333333333,
+    "cobertura": 0.8571428571428571,
+    "f1": 0.48
   },
   {
-    "consulta": "¿Qué es un módulo en Python?",
-    "respuesta": "Un módulo en Python es un archivo que contiene código, como funciones, variables o clases, diseñado para ser reutilizado en otros programas mediante su importación.",
-    "precision": 0.28,
-    "cobertura": 0.7777777777777778,
-    "f1": 0.4117647058823529
+    "consulta": "¿El hotel tiene restaurant?",
+    "respuesta": "Para confirmarte si el hotel tiene restaurante, necesito que me indiques el nombre del establecimiento específico al que te refieres.",
+    "precision": 0.15,
+    "cobertura": 0.3333333333333333,
+    "f1": 0.20689655172413793
   },
   {
-    "consulta": "¿Qué hace la función range() en Python?",
-    "respuesta": "La función range en Python genera una secuencia inmutable de números enteros dentro de un rango especificado, la cual se utiliza principalmente para iterar dentro de bucles.",
+    "consulta": "¿En qué dirección está el Hotel Amaru?",
+    "respuesta": "El Hotel Amaru se encuentra en la Cuesta San Blas 541, en el centro histórico de Cusco, Perú.",
     "precision": 0.2222222222222222,
-    "cobertura": 1.0,
-    "f1": 0.3636363636363636
+    "cobertura": 0.4444444444444444,
+    "f1": 0.2962962962962963
   },
   {
-    "consulta": "¿Qué es un entorno virtual en Python?",
-    "respuesta": "Un entorno virtual en Python es un espacio de trabajo aislado que permite instalar librerías y dependencias específicas para un proyecto determinado sin interferir con otros proyectos ni con la instalación global del sistema.",
-    "precision": 0.20588235294117646,
-    "cobertura": 0.7777777777777778,
-    "f1": 0.3255813953488372
-  },
-  {
-    "consulta": "¿Quién creó Python?",
-    "respuesta": "Python fue creado por el programador holandés Guido van Rossum.",
-    "precision": 0.7,
-    "cobertura": 1.0,
-    "f1": 0.8235294117647058
-  },
-  {
-    "consulta": "¿En qué año se lanzó Python 3.0?",
-    "respuesta": "Python 3.0 fue lanzado en el año 2008.",
-    "precision": 0.5,
+    "consulta": "¿En qué ciudad está el Hotel Amaru?",
+    "respuesta": "El Hotel Amaru está ubicado en la ciudad de Cusco, Perú.",
+    "precision": 0.36363636363636365,
     "cobertura": 0.6666666666666666,
-    "f1": 0.5714285714285715
+    "f1": 0.4705882352941177
   },
   {
-    "consulta": "¿En qué año se publicó la primera versión de Python?",
-    "respuesta": "La primera versión de Python se publicó en el año 1991.",
-    "precision": 0.5454545454545454,
+    "consulta": "¿Cuál es el teléfono de reservas del hotel?",
+    "respuesta": "Por favor, indica el nombre del hotel para poder facilitarte su teléfono de reservas.",
+    "precision": 0.2857142857142857,
+    "cobertura": 0.4444444444444444,
+    "f1": 0.34782608695652173
+  },
+  {
+    "consulta": "¿Cuál es el correo de ventas y reservas?",
+    "respuesta": "Por favor, especifica el nombre de la empresa o hotel del cual necesitas la información para poder proporcionarte el correo electrónico de ventas y reservas correspondiente.",
+    "precision": 0.07692307692307693,
+    "cobertura": 0.5,
+    "f1": 0.13333333333333336
+  },
+  {
+    "consulta": "¿A qué hora puedo hacer el check-in?",
+    "respuesta": "El horario habitual de check-in suele ser a partir de las 14:00 o 15:00 horas, aunque te sugiero verificarlo directamente con tu alojamiento ya que puede variar según el establecimiento.",
+    "precision": 0.13333333333333333,
+    "cobertura": 0.36363636363636365,
+    "f1": 0.1951219512195122
+  },
+  {
+    "consulta": "¿Hasta qué hora debo dejar la habitación?",
+    "respuesta": "Por lo general la hora límite de salida suele ser entre las 11:00 y las 12:00 del mediodía, pero es recomendable confirmarlo directamente con la recepción de su alojamiento.",
+    "precision": 0.13793103448275862,
+    "cobertura": 0.36363636363636365,
+    "f1": 0.2
+  },
+  {
+    "consulta": "¿El Hotel Amaru está en Iquique?",
+    "respuesta": "No, el Hotel Amaru no se encuentra en Iquique, sino en San Pedro de Atacama.",
+    "precision": 0.26666666666666666,
     "cobertura": 0.6666666666666666,
-    "f1": 0.6
+    "f1": 0.3809523809523809
   },
   {
-    "consulta": "¿En qué año terminó el soporte oficial de Python 2?",
-    "respuesta": "El soporte oficial de Python 2 terminó el 1 de enero de 2020.",
-    "precision": 0.9230769230769231,
-    "cobertura": 1.0,
-    "f1": 0.9600000000000001
-  },
-  {
-    "consulta": "¿Qué versión de Python introdujo los f-strings?",
-    "respuesta": "Los f-strings fueron introducidos en la versión 3.6 de Python.",
-    "precision": 0.5,
-    "cobertura": 0.7142857142857143,
-    "f1": 0.588235294117647
-  },
-  {
-    "consulta": "¿Python es de tipado estático?",
-    "respuesta": "No, Python no es de tipado estático, sino de tipado dinámico, lo que significa que los tipos de variables se determinan en tiempo de ejecución.",
-    "precision": 0.24,
-    "cobertura": 1.0,
-    "f1": 0.3870967741935484
-  },
-  {
-    "consulta": "¿Se puede modificar una tupla después de crearla en Python?",
-    "respuesta": "No, las tuplas en Python son inmutables, por lo que no se pueden modificar una vez creadas.",
-    "precision": 0.11764705882352941,
+    "consulta": "¿Las habitaciones estándar tienen aire acondicionado?",
+    "respuesta": "Generalmente las habitaciones estándar cuentan con aire acondicionado, pero es aconsejable confirmarlo directamente con el hotel antes de reservar.",
+    "precision": 0.10526315789473684,
     "cobertura": 0.4,
-    "f1": 0.1818181818181818
+    "f1": 0.16666666666666666
   },
   {
-    "consulta": "¿Python se compila a código máquina antes de ejecutarse?",
-    "respuesta": "No, Python no se compila directamente a código máquina, sino a un código intermedio llamado bytecode que luego es ejecutado por una máquina virtual.",
-    "precision": 0.16666666666666666,
-    "cobertura": 0.5714285714285714,
-    "f1": 0.25806451612903225
+    "consulta": "¿El hotel está lejos del Morro de Arica?",
+    "respuesta": "La distancia depende de la ubicación específica de su hotel, pero la mayoría de los alojamientos situados en el centro de Arica se encuentran a solo unos minutos del Morro de Arica.",
+    "precision": 0.21875,
+    "cobertura": 0.7,
+    "f1": 0.3333333333333333
   },
   {
-    "consulta": "¿Una lista en Python puede contener elementos de distintos tipos?",
-    "respuesta": "Sí, una lista en Python puede contener elementos de distintos tipos de datos simultáneamente.",
-    "precision": 0.6428571428571429,
-    "cobertura": 1.0,
-    "f1": 0.782608695652174
+    "consulta": "¿Las habitaciones superiores carecen de frigobar?",
+    "respuesta": "No, por lo general las habitaciones superiores no carecen de frigobar, sino que suelen incluirlo entre sus comodidades.",
+    "precision": 0.2222222222222222,
+    "cobertura": 0.8,
+    "f1": 0.3478260869565218
   }
 ]
