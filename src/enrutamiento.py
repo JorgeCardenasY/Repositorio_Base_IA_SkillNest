@@ -26,12 +26,22 @@ plantilla_clasificacion = PromptTemplate.from_template(
     "pregunta, queja o sugerencia. Responde solo con esa palabra. \n\n {mensaje}"
 )
 
-paso_clasificacion = (
-    plantilla_clasificacion
-    | modelo
-    | StrOutputParser()
-    | (lambda texto: texto.strip().lower())
-)
+def normalizar_clasificacion(texto):
+    #Quita espacios y pasa a minúsculas la etiqueta devuelta por el modelo
+    return (texto or "").strip().lower()
+
+
+def construir_paso_clasificacion(modelo_llm=None):
+    #Recibe el modelo como parámetro para poder inyectar uno falso en las pruebas
+    return (
+        plantilla_clasificacion
+        | (modelo_llm or modelo)
+        | StrOutputParser()
+        | normalizar_clasificacion
+    )
+
+
+paso_clasificacion = construir_paso_clasificacion()
 
 # mensaje_prueba = "Dame el nombre de tu creador."
 
@@ -69,16 +79,27 @@ cadena_sugerencia = (
 
 
 #x = {"clasificacion": "queja", "mensaje": "Mi teléfono no funciona"}
-bifurcacion = RunnableBranch(
-    (lambda x: x["clasificacion"] == "queja", cadena_queja), #if x["clasificacion"] == "queja": cadena_queja
-    (lambda x: x["clasificacion"] == "sugerencia", cadena_sugerencia), #elif x["clasificacion"] == "sugerencia": cadena_sugerencia
-    cadena_pregunta #else: cadena_pregunta
-)
+def construir_bifurcacion(queja=None, sugerencia=None, defecto=None):
+    #Las rutas se pueden inyectar para probar el enrutamiento sin llamar al modelo
+    return RunnableBranch(
+        (lambda x: x["clasificacion"] == "queja", queja or cadena_queja), #if x["clasificacion"] == "queja": cadena_queja
+        (lambda x: x["clasificacion"] == "sugerencia", sugerencia or cadena_sugerencia), #elif x["clasificacion"] == "sugerencia": cadena_sugerencia
+        defecto or cadena_pregunta #else: cadena_pregunta
+    )
 
-cadena_con_enrutamiento = (
-    RunnablePassthrough.assign(clasificacion=paso_clasificacion) #{"mensaje": "Deberían de tener más agentes disponibles.", "clasificacion":resultado de paso_clasificacion}
-    | bifurcacion
-)
+
+bifurcacion = construir_bifurcacion()
+
+
+def construir_cadena_con_enrutamiento(paso_clasificacion=paso_clasificacion, bifurcacion_rama=None):
+    #Recibe la clasificación como parámetro: así una prueba puede inyectar una falsa
+    return (
+        RunnablePassthrough.assign(clasificacion=paso_clasificacion) #{"mensaje": "Deberían de tener más agentes disponibles.", "clasificacion":resultado de paso_clasificacion}
+        | (bifurcacion_rama or bifurcacion)
+    )
+
+
+cadena_con_enrutamiento = construir_cadena_con_enrutamiento()
 
 #Fallback: cadena de respaldo. Captura las caídas de mi LLM (RateLimitError, 401, APIConnectionError, respuestas vacías)
 
@@ -89,6 +110,12 @@ def fallback_con_log(x):
 respuesta_generica = RunnableLambda(
     fallback_con_log
 )
+
+
+def construir_cadena_queja_segura(cadena_queja):
+    #Protege solo la ruta de queja: si el modelo falla, responde la respuesta genérica
+    return cadena_queja.with_fallbacks([respuesta_generica])
+
 
 cadena_robusta = cadena_con_enrutamiento.with_fallbacks([respuesta_generica], exception_key="error")
 
