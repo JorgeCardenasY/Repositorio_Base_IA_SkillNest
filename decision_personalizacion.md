@@ -24,6 +24,10 @@ material de trabajo. Hoy el repositorio evalúa un dominio distinto del que decl
   ninguno del dominio de alojamiento.
 - No existe corpus documental del hotel: `vectorstore/` no está construido.
 
+*(Actualización 25-11-2026: el primer punto ya está corregido —el conjunto de evaluación de
+`U2.2-09` y su revisión manual son hoy las 22 consultas del hotel—; los otros dos siguen
+abiertos hasta `U2.5-03` y `U2.5-09`.)*
+
 Se elige este momento porque las tres entregas que consumirían ese corpus (`U2.5-09`,
 `U2.5-12` y `U2.5-15`) siguen pendientes en la plataforma y no hay índice que reconstruir:
 reorientar ahora no reescribe ninguna evidencia ya calificada.
@@ -44,7 +48,7 @@ respuestas de este proyecto, con la evidencia que sustenta cada una:
 | Clave | Valor | Evidencia (medida o fuente) |
 |---|---|---|
 | `informacion_cambia_seguido` | **True** | Tarifas rack, promociones y políticas de check-in y cancelación cambian por temporada: el corpus debe actualizarse al menos una vez al mes (RF-01). |
-| `problema_de_formato_o_tono` | **False** | No existe todavía una muestra de 20 respuestas del bot del hotel: las 34 respuestas evaluadas son de otro dominio, así que no hay 3/20 incumplimientos que contar. La medición se aplaza a la primera versión del corpus. |
+| `problema_de_formato_o_tono` | **False** | Medido sobre las 22 respuestas del hotel del 25-11-2026: **0 de 17** respuestas con instrucción de brevedad incumplen el formato (ni listas ni más de dos frases). Los fallos de la muestra son de contenido —ciudad, dirección y horarios inventados—, no de formato o tono: no hay 3/20 incumplimientos que contar. |
 | `dataset_grande_y_de_calidad` | **False** | 7 ejemplos etiquetados en `docs/ejemplos_tuning.jsonl` (menos de 200, criterio de la lección), y son del clasificador de errores, no del chatbot del hotel. |
 | `presupuesto_limitado_o_iterar_rapido` | **True** | MVP de curso con Gate 3 pendiente: como máximo 2 intentos de entrenamiento costeables, y el efecto de un cambio se necesita en menos de un día. |
 | `necesita_multiples_variantes` | **True** | Dos flujos de comportamiento (huésped nuevo y huésped con reserva, RF-03) y dos idiomas (RF-02). |
@@ -99,9 +103,20 @@ declara ese fichero, no en esta entrega.
 **Evaluación por rehacer:** 0 de 12 preguntas reales de huéspedes: `U2.5-12` pide entre 8 y 15,
 así que el banco será de 12 (6 en español y 6 en inglés, RF-02), con los ids relevantes
 etiquetados a mano antes de correr el retriever. El banco se escribe dentro de
-`evaluacion_recuperacion.py`, que es donde la actividad lo pide. Las 34 consultas actuales
-(`docs/revision_manual.json`, `src/resultados_metricas.json`) son de Python, pero son evidencia
-ya calificada de `U2.2-09`: se conservan sin tocar.
+`evaluacion_recuperacion.py`, que es donde la actividad lo pide.
+
+**Evaluación de generación ya realineada:** el instrumento de `U2.2-09` no cambió —las
+funciones de conteo, el guardrail de 20 casos y las cuatro pruebas siguen intactas—, pero su
+dominio sí: `src/contar_coincidencias.py` pasó de 22 consultas de Python a 22 consultas de
+huéspedes del Hotel Amaru y `docs/revision_manual.json` se rehizo sobre la corrida nueva del
+25-11-2026. Es una versión regenerada de la evidencia que ya estaba calificada, no un cambio de
+criterio de evaluación. La corrida anterior había dado 12/12 respuestas correctas, así que el
+modo de falla que justifica RAG no se podía observar; la nueva da 6/12 correctas, 4
+contradicciones y dos horarios inventados, y deja al descubierto tres límites de la métrica
+—un dato falso puntúa más que una respuesta correcta, el f1 más alto es una negativa a
+responder y un horario inventado puntúa como un error factual declarado—, documentados en
+`docs/limites_metrica.md`. Ese es el punto de comparación contra el que se medirá la corrida
+con índice vectorial.
 
 **Si en el futuro se quisiera PEFT:** faltan 193 ejemplos etiquetados del dominio del hotel
 (unos 16,1 h a 5 minutos cada uno), más los intentos de entrenamiento.
