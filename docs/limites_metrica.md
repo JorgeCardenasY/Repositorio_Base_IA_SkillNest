@@ -1,5 +1,9 @@
 # Límites de la métrica de evaluación
 
+Corrida del 25-11-2026 sobre el dataset del chatbot del **Hotel Amaru**
+(www.hotelamaru.cl, Rafael Sotomayor 490, Arica): 22 consultas de huéspedes,
+f1 promedio 0.247.
+
 ## Qué mide
 
 Cuenta cuántos tokens (palabras normalizadas: minúsculas y sin
@@ -11,79 +15,83 @@ si el orden del discurso tiene sentido, ni si la negación es la correcta.
 
 ## Modos de falla conocidos
 
-- **Una respuesta correcta y exhaustiva puntúa casi cero si es larga.**
-  `precision` divide entre *todos* los tokens de la respuesta. Ejemplo
-  de la muestra: "Explícame con detalle qué es una tupla en Python."
-  f1 = 0.023 con cobertura 1.0; "Explícame con detalle qué es un
-  diccionario en Python." f1 = 0.024. Ambas verificadas como correctas.
+- **El puntaje más alto de la corrida es una negativa a responder.**
+  "¿Cuántos tipos de habitación ofrece el hotel?" contesta "necesito que
+  me indiques de qué establecimiento se trata": 18 tokens, f1 = 0.480.
+  Es corta y repite los términos de la pregunta, así que gana. El techo
+  de la escala premia no responder.
 
-- **Un sinónimo cuesta más que un dato omitido.** "¿Qué hace el método
-  append() en una lista?" responde "añade" en lugar de "agrega" y
-  obtiene f1 = 0.667; "¿En qué año se publicó la primera versión de
-  Python?", que omite el dato central de la referencia (la versión
-  0.9.0), obtiene 0.600. La métrica castiga la redacción, no la falta de
-  contenido.
+- **Un dato falso puntúa más que una respuesta correcta.** "¿En qué
+  ciudad está el Hotel Amaru?" responde "Cusco, Perú" (f1 = 0.471) y
+  "¿El Hotel Amaru está en Iquique?" responde "San Pedro de Atacama"
+  (0.381); la única respuesta completa de la muestra, "Sí, todas las
+  habitaciones cuentan con acceso a WiFi gratuito de alta velocidad",
+  saca 0.353. Con el dataset anterior, de Python, este modo de falla no
+  se pudo verificar porque no hubo ni un error: ahora sí.
 
-- **Un detalle extra correcto baja el puntaje.** "¿Quién creó Python?"
-  (f1 = 0.824) dice exactamente lo mismo que la referencia más "el
-  programador holandés"; esos tres tokens impiden el 1.0.
+- **La negación correcta con el dato equivocado se paga a medias.** El
+  caso de Iquique acierta el "no" y falla la ciudad. Responder solo
+  "No, el hotel está en Arica." habría dado 1.0; la respuesta real saca
+  0.381. La métrica premia el token "no" lo mismo que el dato.
 
-- **La forma del sí/no define el puntaje más que la respuesta.** "¿Se
-  puede modificar una tupla después de crearla en Python?" es correcta y
-  directa ("las tuplas son inmutables") y saca 0.182, porque la única
-  coincidencia con la referencia es el token "no". "¿Python se compila a
-  código máquina antes de ejecutarse?" (0.258) es técnicamente *más*
-  precisa que la referencia: distingue bytecode y máquina virtual.
+- **Los datos que no están en la web se responden con rangos
+  inventados.** Check-in: "a partir de las 14:00 o 15:00" (0.195)
+  cuando es desde las 15:00. Check-out: "entre las 11:00 y las 12:00"
+  (0.200) cuando es hasta las 12:00. Esos dos f1 caen en el mismo tramo
+  que un error factual declarado (aire acondicionado en la habitación
+  estándar, 0.167): la métrica no separa "no lo sé" de "me lo inventé".
 
-- **El máximo se alcanza copiando la referencia.** "¿En qué año terminó
-  el soporte oficial de Python 2?" (f1 = 0.960) reproduce la oración de
-  la referencia palabra por palabra. El número mide parecido textual, no
-  comprensión.
+- **La verbosidad hunde la precisión.** "¿Qué servicios incluye una
+  habitación superior?" recibe 414 tokens de catálogo genérico
+  (albornoz, cafetera de cápsulas, turndown service) y ni una palabra
+  sobre aire acondicionado o frigobar: f1 = 0.040 con cobertura 0.615.
 
-- **Los matices se pueden leer como contradicción.** "¿Cuándo se creó
-  Python?" (f1 = 0.105) menciona 1989, cuando empezó el desarrollo, y
-  luego fija 1991 como nacimiento oficial. Es más completa que la
-  referencia ("Python fue creado en 1991."), pero al revisar a mano hay
-  que resistir la tentación de anotar "contradicción" por el primer
-  año que aparece.
+- **La cobertura se infla con las palabras de la consulta.** "¿Cuál es
+  el correo de ventas y reservas?" no responde (pide el nombre del
+  hotel) y aun así marca cobertura 0.5, porque coinciden "correo",
+  "ventas" y "reservas", que vienen de la propia pregunta.
 
-- **La corrida no produjo ningún error factual**, así que el modo de
-  falla clásico "un dato incorrecto puntúa alto" no se pudo verificar
-  aquí: en la muestra no hubo ni un dato falso que puntuara alto.
+- **El máximo se alcanza copiando la referencia.** En la corrida de
+  Python el f1 más alto fue 0.960 reproduciendo la referencia palabra
+  por palabra. Aquí el máximo bajó a 0.480, pero por el motivo inverso:
+  la respuesta más corta y vacía. En ningún caso el número distingue
+  comprensión de parecido textual.
 
 ## Muestra revisada
 
-12 casos revisados a mano sobre 22 respuestas generadas el 21-11-2026
+12 casos revisados a mano sobre 22 respuestas generadas el 25-11-2026
 con `consultar_modelo` + `calcular_metricas` (modelo
-`gemini-3.6-flash`). Selección: los **5 f1 más bajos** (0.023-0.105),
-los **5 f1 más altos** (0.600-0.960) y **2 casos del medio** (0.182 y
-0.258) elegidos a propósito por ser respuestas correctas de una sola
-frase, para comprobar si la negación se penaliza. El registro completo,
-con la rúbrica y una nota por caso, está en
-`docs/revision_manual.json`.
+`gemini-3.6-flash`). Selección: los **5 f1 más bajos** (0.040-0.143),
+los **5 f1 más altos** (0.348-0.480) y **2 casos del medio** (0.195 y
+0.200), que son los horarios de check-in y check-out, datos operativos
+que el hotel no publica en su web. El registro completo, con la rúbrica
+y una nota por caso, está en `docs/revision_manual.json`.
 
 Composición del dataset: 5 preguntas con respuesta libre, 13 con
-instrucción de una sola frase, 4 sobre datos verificables (fechas,
-versiones, nombres) y 4 de sí/no. Resultado de la revisión: **12/12
-respuestas factualmente correctas, 11/12 completas y 0
-contradicciones**. Como no hubo errores, el f1 no pudo distinguir
-aciertos de errores: solo midió redacción.
+instrucción de una sola frase (6 de ellas sobre datos verificables:
+dirección, ciudad, teléfono, correo, check-in y check-out) y 4 de sí/no.
+Resultado de la revisión: **6/12 respuestas factualmente correctas,
+1/12 completas y 4 contradicciones**. Los dos horarios y el aire
+acondicionado de la estándar son errores verificables contra la ficha
+del hotel; la ciudad y la dirección son directamente falsas, porque el
+modelo confunde el Hotel Amaru de Arica con el de Cusco.
 
 ## Recomendación de uso
 
 - Usar `f1` solo para **comparar la misma consulta y la misma
-  referencia** entre versiones de `consultar_modelo` (por ejemplo, con y
-  sin la instrucción de brevedad). Nunca comparar f1 entre consultas
+  referencia** entre versiones de `consultar_modelo` (por ejemplo, sin
+  índice y con índice vectorial). Nunca comparar f1 entre consultas
   distintas: la longitud de la referencia y la verbosidad de la
   respuesta dominan el número.
-- Con la instrucción de una frase, un f1 >= 0.6 significa "dice lo
-  mismo con otras palabras"; por debajo de 0.3 el número ya no distingue
-  una respuesta correcta de una incorrecta (la de la tupla inmutable,
-  correcta, saca 0.182).
-- Revisar siempre a mano: (a) referencias con cifras, fechas o nombres
-  propios; (b) el f1 **máximo** de la corrida, para confirmar que no es
-  una copia literal sin comprensión; (c) cualquier f1 = 0, que puede ser
-  respuesta vacía, error de la API o tema ausente del dataset.
+- **No usar `f1` como criterio de corrección factual.** En esta corrida
+  el f1 más alto es una no-respuesta y dos respuestas falsas superan a
+  la única completa. Para eso están la revisión manual y, cuando exista
+  el índice, la comparación contra la corrida con contexto recuperado.
+- Revisar siempre a mano las referencias con datos verificables
+  (dirección, teléfono, correo, horarios): son las que el modelo
+  inventa con más seguridad y las que el f1 deja pasar.
+- Este dataset es la **línea base sin RAG**: sirve para medir cuánto
+  mejora la corrida con índice vectorial, no para aprobar el chatbot.
 - Evitar referencias con identificadores (`sys.path`,
   `scikit-learn`): `limpiar_texto` elimina los caracteres que no son
   `\w` ni espacio, así que esos tokens se fusionan y nunca coinciden con
