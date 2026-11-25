@@ -32,8 +32,9 @@ Lo que **no** cambia: el stack (Gemini, con DeepSeek como comparación), el mét
 de cinco preguntas, la técnica elegida (RAG) y el enfoque por bloques. Lo que cambia es el
 **dominio del corpus, del banco de prompts y del conjunto de evaluación**, que pasan del
 ejemplo genérico al negocio real. Coste asumido: reindexar el corpus, reescribir el banco de
-preguntas y repetir la evaluación de 20 respuestas; ese trabajo recae en las lecciones
-pendientes de U2.5, no en esta entrega, que solo documenta la decisión.
+preguntas y rehacer la evaluación de recuperación con 12 preguntas de huéspedes; ese trabajo
+recae en las lecciones pendientes de U2.5 (`U2.5-03`, `U2.5-09`, `U2.5-12` y `U2.5-15`), no en
+esta entrega, que solo documenta la decisión.
 
 ## 2. Resultado del método de decisión
 
@@ -91,10 +92,16 @@ servicios e instalaciones, ubicación y transporte, y FAQ de huéspedes. Con fra
 500 tokens son aproximadamente 200 chunks, es decir unas 200 llamadas de embedding, sin
 generación de texto.
 
-**Evaluación por rehacer:** 0 de 20 preguntas reales de huéspedes. Las 34 consultas actuales
-(`docs/revision_manual.json`, `src/resultados_metricas.json`) son de Python y hay que
-sustituirlas por 20 preguntas del hotel (10 en español, 10 en inglés) antes de volver a medir
-precisión y exhaustividad.
+**Dependencias que faltan:** `chromadb` y `langchain-chroma` no están instaladas ni figuran en
+`requirements.txt` (sí `langchain-google-genai` y `python-dotenv`); se añaden en `U2.5-03`, que
+declara ese fichero, no en esta entrega.
+
+**Evaluación por rehacer:** 0 de 12 preguntas reales de huéspedes: `U2.5-12` pide entre 8 y 15,
+así que el banco será de 12 (6 en español y 6 en inglés, RF-02), con los ids relevantes
+etiquetados a mano antes de correr el retriever. El banco se escribe dentro de
+`evaluacion_recuperacion.py`, que es donde la actividad lo pide. Las 34 consultas actuales
+(`docs/revision_manual.json`, `src/resultados_metricas.json`) son de Python, pero son evidencia
+ya calificada de `U2.2-09`: se conservan sin tocar.
 
 **Si en el futuro se quisiera PEFT:** faltan 193 ejemplos etiquetados del dominio del hotel
 (unos 16,1 h a 5 minutos cada uno), más los intentos de entrenamiento.
