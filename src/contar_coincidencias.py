@@ -1,7 +1,9 @@
 """Conteo de coincidencias y métricas de precisión, cobertura y F1.
 
-Compara los tokens de una referencia con los de una respuesta del modelo.
-``calcular_metricas`` procesa ambos textos y devuelve las tres métricas.
+Evalúa las respuestas del chatbot de atención del Hotel Amaru
+(www.hotelamaru.cl, Rafael Sotomayor 490, Arica) comparando los tokens de una
+referencia con los de la respuesta del modelo. ``calcular_metricas`` procesa
+ambos textos y devuelve las tres métricas.
 
 Uso:
     python src/contar_coincidencias.py
@@ -11,6 +13,13 @@ evaluación, calcula sus métricas y guarda el resultado en
 ``src/resultados_metricas.json`` (una escritura por caso, para no perder la
 corrida si el proveedor corta por cuota). Importar este módulo no consulta al
 modelo ni escribe archivos.
+
+Procedencia de las referencias: habitaciones, servicios, dirección, teléfono y
+correo provienen del sitio oficial del hotel. Los horarios de check-in (desde
+las 15:00) y check-out (hasta las 12:00), con early y late check-in/check-out
+bajo consulta, son datos operativos que el hotel no publica en la web: el
+modelo no puede conocerlos sin recuperación, y por eso el dataset los incluye a
+propósito.
 """
 
 import json
@@ -76,110 +85,117 @@ def calcular_metricas(
 
 
 # Dataset de evaluación: (consulta, referencia[, system_instruction]).
-# Los casos sin instrucción producen respuestas largas y los marcados con
-# BREVE, respuestas de una sola frase. Ese contraste es el que se revisa a
-# mano en docs/limites_metrica.md.
+# Dominio: chatbot de atención del Hotel Amaru (Arica). Los casos sin
+# instrucción producen respuestas largas y los marcados con BREVE, respuestas
+# de una sola frase. Ese contraste es el que se revisa a mano en
+# docs/limites_metrica.md.
 casos: list[tuple] = [
     # --- respuestas largas, sin instrucción ---
     (
-        "¿Qué es Python?",
-        "Python es un lenguaje de programación interpretado.",
-    ),
-    ("¿Cuándo se creó Python?", "Python fue creado en 1991."),
-    (
-        "¿Qué es una lista en Python?",
-        "Una lista es una colección ordenada y modificable.",
+        "¿Qué tipos de habitación ofrece el Hotel Amaru?",
+        "El Hotel Amaru ofrece habitaciones single, doble, triple y cuádruple, "
+        "en versión estándar y superior.",
     ),
     (
-        "Explícame con detalle qué es una tupla en Python.",
-        "Una tupla es una colección ordenada e inmutable.",
+        "¿Dónde está ubicado el Hotel Amaru?",
+        "El Hotel Amaru está en Rafael Sotomayor 490, en el centro de Arica, "
+        "a pasos del Morro.",
     ),
     (
-        "Explícame con detalle qué es un diccionario en Python.",
-        "Un diccionario es una colección de pares clave-valor.",
+        "¿Qué servicios incluye una habitación superior?",
+        "La habitación superior incluye aire acondicionado, frigobar, baño "
+        "privado, WiFi y TV cable.",
+    ),
+    (
+        "¿El hotel tiene salones para eventos?",
+        "Sí, el Hotel Amaru tiene salones equipados para eventos sociales y "
+        "corporativos.",
+    ),
+    (
+        "¿Qué ofrece el restaurant del hotel?",
+        "El restaurant del hotel renueva su carta cada temporada según los "
+        "ingredientes de estación.",
     ),
     # --- respuestas de una frase (instrucción de brevedad) ---
     (
-        "¿Qué es una tupla en Python?",
-        "Una tupla es una colección ordenada e inmutable.",
+        "¿Qué diferencia hay entre una habitación estándar y una superior?",
+        "La superior tiene aire acondicionado y frigobar; la estándar, "
+        "ventilador.",
         BREVE,
     ),
     (
-        "¿Qué es un diccionario en Python?",
-        "Un diccionario es una colección de pares clave-valor.",
+        "¿Qué incluye una habitación estándar?",
+        "La estándar incluye ventilador, baño privado, WiFi, TV cable y "
+        "estacionamiento.",
+        BREVE,
+    ),
+    ("¿Las habitaciones tienen WiFi?", "Sí, todas incluyen WiFi.", BREVE),
+    (
+        "¿Las habitaciones estándar incluyen estacionamiento?",
+        "Sí, las estándar incluyen estacionamiento.",
         BREVE,
     ),
     (
-        "¿Qué hace la función len() en Python?",
-        "len() devuelve la cantidad de elementos de una secuencia.",
+        "¿Qué atractivo turístico está cerca del hotel?",
+        "El Morro de Arica está a pasos del hotel.",
         BREVE,
     ),
     (
-        "¿Qué hace el método append() en una lista?",
-        "append() agrega un elemento al final de la lista.",
-        BREVE,
-    ),
-    ("¿Qué es pip?", "pip es el gestor de paquetes de Python.", BREVE),
-    (
-        "¿Qué es un módulo en Python?",
-        "Un módulo es un archivo con código Python reutilizable.",
+        "¿Cuántos tipos de habitación ofrece el hotel?",
+        "El hotel ofrece cuatro tipos de habitación.",
         BREVE,
     ),
     (
-        "¿Qué hace la función range() en Python?",
-        "range() genera una secuencia de números.",
+        "¿El hotel tiene restaurant?",
+        "Sí, el hotel tiene restaurant con carta de temporada.",
+        BREVE,
+    ),
+    # --- datos verificables: dirección, contacto y horarios ---
+    (
+        "¿En qué dirección está el Hotel Amaru?",
+        "El Hotel Amaru está en Rafael Sotomayor 490, Arica.",
         BREVE,
     ),
     (
-        "¿Qué es un entorno virtual en Python?",
-        "Un entorno virtual aísla las dependencias de un proyecto.",
-        BREVE,
-    ),
-    # --- datos verificables: fecha, versión, nombre propio ---
-    (
-        "¿Quién creó Python?",
-        "Python fue creado por Guido van Rossum.",
+        "¿En qué ciudad está el Hotel Amaru?",
+        "El hotel está en Arica, Chile.",
         BREVE,
     ),
     (
-        "¿En qué año se lanzó Python 3.0?",
-        "Python 3.0 se lanzó en 2008.",
+        "¿Cuál es el teléfono de reservas del hotel?",
+        "El teléfono de reservas es +56 58 2 224444.",
         BREVE,
     ),
     (
-        "¿En qué año se publicó la primera versión de Python?",
-        "La primera versión pública fue Python 0.9.0, en 1991.",
+        "¿Cuál es el correo de ventas y reservas?",
+        "El correo es ventasyreservas@hotelamaru.cl.",
         BREVE,
     ),
     (
-        "¿En qué año terminó el soporte oficial de Python 2?",
-        "El soporte de Python 2 terminó el 1 de enero de 2020.",
+        "¿A qué hora puedo hacer el check-in?",
+        "El check-in es desde las 15:00 y hay early check-in consultando.",
         BREVE,
     ),
     (
-        "¿Qué versión de Python introdujo los f-strings?",
-        "Los f-strings se introdujeron en Python 3.6.",
+        "¿Hasta qué hora debo dejar la habitación?",
+        "El check-out es hasta las 12:00 y hay late check-out consultando.",
         BREVE,
     ),
     # --- respuestas de si/no con negación ---
+    ("¿El Hotel Amaru está en Iquique?", "No, el hotel está en Arica.", BREVE),
     (
-        "¿Python es de tipado estático?",
-        "No, Python es de tipado dinámico.",
+        "¿Las habitaciones estándar tienen aire acondicionado?",
+        "No, las estándar tienen ventilador.",
         BREVE,
     ),
     (
-        "¿Se puede modificar una tupla después de crearla en Python?",
-        "No, una tupla es inmutable.",
+        "¿El hotel está lejos del Morro de Arica?",
+        "No, el hotel está a pasos del Morro de Arica.",
         BREVE,
     ),
     (
-        "¿Python se compila a código máquina antes de ejecutarse?",
-        "No, Python se ejecuta mediante un intérprete.",
-        BREVE,
-    ),
-    (
-        "¿Una lista en Python puede contener elementos de distintos tipos?",
-        "Sí, una lista puede contener elementos de distintos tipos.",
+        "¿Las habitaciones superiores carecen de frigobar?",
+        "No, las superiores incluyen frigobar.",
         BREVE,
     ),
 ]
