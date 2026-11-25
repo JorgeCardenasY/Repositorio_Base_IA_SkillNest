@@ -13,7 +13,7 @@ inglés) y RF-03 (derivar a recepción cuando el huésped ya tiene reserva), seg
 ### 1.2 El cambio de enfoque del proyecto y por qué se hace ahora
 
 El proyecto pasa a ser, de forma explícita y en todo el repositorio, un **chatbot de
-atención para el Hotel Amaru**. El producto ya estaba declarado así desde el Bloque 8
+atención para el Hotel Amaru** (www.hotelamaru.cl). El producto ya estaba declarado así desde el Bloque 8
 (`docs/decision-arquitectura.md`: «el proyecto propuesto es la construcción de un chatbot
 para clientes de un hotel») y desde la ficha funcional; lo que no estaba alineado era el
 material de trabajo. Hoy el repositorio evalúa un dominio distinto del que declara:
