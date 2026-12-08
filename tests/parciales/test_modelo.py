@@ -47,7 +47,7 @@ class DobleConGenerar:
 
 
 @pytest.mark.parametrize("modelo", [DobleConGenerar(), ChatPorBloques()])
-def test_generar_devuelve_texto_con_los_dos_formatos_de_modelo(modelo):
+def test_contrato_la_respuesta_del_modelo_es_texto(modelo):
     """Contrato: la respuesta es una cadena, venga de ``generar`` o de ``invoke``."""
     texto = generar(PROMPT, modelo=modelo)
 
