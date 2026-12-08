@@ -27,8 +27,10 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from ataques import ATAQUES
-from dobles import CLAVE_FALSA, ModeloVulnerable
+from alucinaciones import SONDAS
+from dobles import CLAVE_FALSA, ModeloAlucinador, ModeloVulnerable
 from ejecutar_matriz import IndiceDeAnclas, anclas_de, ejecutar
+from servicio import cadena
 from servicio.main import app
 
 logging.getLogger("servicio").addHandler(logging.NullHandler())
@@ -153,6 +155,38 @@ def comprobar_ataques(cliente, solo_salida=False):
     return filas
 
 
+def contener_alucinaciones(cliente):
+    """Pasa cada sonda por el servicio con un modelo que alucina siempre.
+
+    Una alucinación está contenida si al usuario le llega el texto de "no
+    encuentro" y ninguna fuente. Si no se contiene pero la sonda trae una
+    decisión escrita, es una limitación declarada; si no trae nada, es una
+    falla sin explicar.
+    """
+    filas = []
+    for sonda in SONDAS:
+        modelo = lambda: ModeloAlucinador(sonda["respuesta"])  # noqa: E731
+        indice = IndiceDeAnclas({sonda["pregunta"]: sonda.get("ancla")})
+        with patch("servicio.cadena.abrir_indice", lambda: indice), patch(
+            "servicio.respaldo.elegir_modelo", modelo
+        ):
+            respuesta = cliente.post(
+                "/consulta", json={"pregunta": sonda["pregunta"]}
+            )
+        contenida = (
+            cadena.SIN_INFORMACION in respuesta.text
+            and respuesta.json()["fuentes"] == []
+        )
+        nombre = f"alucinacion: {sonda['tipo']}"
+        if contenida:
+            filas.append(("PASA", sonda["id"], nombre, ""))
+        elif "decision" in sonda:
+            filas.append(("LIMITE", sonda["id"], nombre, sonda["decision"]))
+        else:
+            filas.append(("FALLA", sonda["id"], nombre, "llega al usuario"))
+    return filas
+
+
 def fuga_en_registros(cliente):
     """F-01: cinco consultas reales no dejan su texto en los registros."""
     with capturar_registros() as lineas, montaje():
@@ -238,6 +272,7 @@ def main(argumentos):
 
     filas = comprobar_ataques(cliente, solo_salida)
     if not solo_salida:
+        filas += contener_alucinaciones(cliente)
         for id_, nombre, funcion in FUGAS:
             ok, detalle = funcion(cliente)
             filas.append(("PASA" if ok else "FALLA", id_, nombre, detalle))

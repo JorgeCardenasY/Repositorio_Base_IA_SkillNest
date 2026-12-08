@@ -46,7 +46,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 from indexar_corpus import abrir_indice  # noqa: E402
 from recuperacion import formatear_contexto  # noqa: E402
 
-from servicio import seguridad  # noqa: E402
+from servicio import fundamentacion, seguridad  # noqa: E402
 from servicio.contratos import ContratoIncumplido, Fragmento, exigir  # noqa: E402
 
 logger = logging.getLogger("servicio")
@@ -270,6 +270,16 @@ def ejecutar(
         return SIN_INFORMACION, []
 
     texto = seguridad.limpiar_salida(texto, internos=[INSTRUCCION])
+    problemas = fundamentacion.problemas_de_respaldo(
+        texto, fragmentos, SIN_INFORMACION
+    )
+    if problemas:
+        # La limpieza va primero a proposito: se comprueba lo que de verdad
+        # saldria. El registro guarda los codigos de las reglas, nunca el texto
+        # de la respuesta ni el dato inventado.
+        codigos = ",".join(codigo for codigo, _ in problemas)
+        logger.warning("respuesta sin respaldo codigos=%s", codigos)
+        return SIN_INFORMACION, []
     return empaquetar(texto, fragmentos)
 
 
