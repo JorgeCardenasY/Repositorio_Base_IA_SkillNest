@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import shutil
 import sys
 from pathlib import Path
 
@@ -222,6 +221,28 @@ def ids_indexados(store) -> set[str]:
     return set(presentes)
 
 
+def vaciar_indice(persist: Path = PERSIST, embeddings=None) -> bool:
+    """Vacía la colección del índice para reindexar desde cero.
+
+    Se borra la **colección**, no la carpeta. Borrar el directorio mientras el
+    cliente de Chroma sigue vivo en el proceso deja una colección en memoria
+    que responde con los ids viejos: el índice "reconstruido" quedaría vacío por
+    fuera y completo por dentro. ``delete_collection`` es la vía soportada y se
+    comporta igual en una corrida desde cero.
+    """
+    if not persist.exists():
+        return False
+
+    store = abrir_indice(persist, embeddings=embeddings)
+    try:
+        store.delete_collection()
+    except (KeyError, ValueError):
+        #No había colección previa: nada que vaciar.
+        return False
+    return True
+
+
+
 def indexar(
     carpeta: Path = CORPUS,
     persist: Path = PERSIST,
@@ -232,7 +253,7 @@ def indexar(
 ) -> dict[str, object]:
     """Indexa el corpus y devuelve el resumen de lo que hizo.
 
-    Con ``reconstruir`` borra la carpeta del índice y vuelve a empezar. Sin
+    Con ``reconstruir`` vacía la colección y vuelve a empezar. Sin
     ``reconstruir`` es incremental: sólo envía a la API los chunks cuyo id no
     está todavía en la colección, así que correrlo dos veces seguidas no gasta
     embeddings ni duplica documentos.
@@ -246,8 +267,8 @@ def indexar(
     if not integridad["sin_perdida"]:
         raise ValueError(f"El chunking perdió texto: {integridad}")
 
-    if reconstruir and persist.exists():
-        shutil.rmtree(persist)
+    if reconstruir:
+        vaciar_indice(persist, embeddings=embeddings)
 
     store = abrir_indice(persist, embeddings=embeddings)
     ya_presentes = ids_indexados(store)
@@ -298,7 +319,7 @@ def main() -> int:
     analizador.add_argument(
         "--reconstruir",
         action="store_true",
-        help="borra vectorstore/ y reindexa el corpus completo",
+        help="vacía la colección y reindexa el corpus completo",
     )
     analizador.add_argument("--corpus", type=Path, default=CORPUS)
     analizador.add_argument("--persist", type=Path, default=PERSIST)
