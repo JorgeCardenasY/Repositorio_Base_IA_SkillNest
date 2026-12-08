@@ -3,6 +3,10 @@
 Un programa compara ``codigo``; una persona lee ``mensaje``; en los 422 se
 agrega ``campos`` con el nombre del campo y el problema, nunca el valor
 recibido. El detalle de una excepción no sale del servidor: se queda en el log.
+
+Desde U3.4-02 hay una excepción que sí escribe su mensaje completo en el log:
+``ContratoIncumplido``. Es seguro porque nombra al componente y al campo, y
+nunca incluye el valor recibido.
 """
 
 import logging
@@ -10,6 +14,8 @@ import logging
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from servicio.contratos import ContratoIncumplido
 
 logger = logging.getLogger("servicio")
 
@@ -53,12 +59,18 @@ async def error_http(request, exc):
 
 
 async def error_interno(request, exc):
-    """500: el cliente recibe un mensaje genérico y el detalle va al log."""
+    """500: el cliente recibe un mensaje genérico y el detalle va al log.
+
+    Un incumplimiento de contrato es la excepción: su mensaje nombra al
+    componente y al campo, sin valores, y es lo que convierte un 500 mudo en un
+    diagnóstico de un renglón.
+    """
+    detalle = str(exc) if isinstance(exc, ContratoIncumplido) else type(exc).__name__
     logger.error(
         "error interno en %s %s: %s",
         request.method,
         request.url.path,
-        type(exc).__name__,
+        detalle,
     )
     return error(500, "error_interno", "Ocurrio un error inesperado.")
 

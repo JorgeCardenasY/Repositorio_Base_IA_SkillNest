@@ -46,6 +46,8 @@ from indexar_corpus import abrir_indice  # noqa: E402
 from recuperacion import PROMPT_TEMPLATE, formatear_contexto  # noqa: E402
 from registro_rag import modelo_de_chat  # noqa: E402
 
+from servicio.contratos import ContratoIncumplido, Fragmento, exigir  # noqa: E402
+
 K_POR_DEFECTO = 3
 
 # Separación observada entre una pregunta cubierta y una que no lo está:
@@ -62,19 +64,38 @@ SIN_INFORMACION = (
 
 
 def texto_de(contenido) -> str:
-    """Devuelve el texto de un contenido de LangChain, sea cadena o bloques."""
+    """Devuelve el texto de un contenido de LangChain, sea cadena o bloques.
+
+    Solo se aceptan los formatos que el contrato del modelo permite: una
+    cadena, un diccionario con ``text`` o una lista de bloques. Cualquier otra
+    cosa —una respuesta envuelta en un objeto, por ejemplo— se rechaza con
+    ``ContratoIncumplido`` en vez de convertirse en un texto vacío: el
+    desacuerdo de tipo es justo el que la guardia tiene que nombrar.
+    """
     if isinstance(contenido, str):
         return contenido.strip()
-    if isinstance(contenido, dict):
-        return str(contenido.get("text", "")).strip()
 
-    partes = []
-    for bloque in contenido or []:
-        if isinstance(bloque, dict):
-            partes.append(str(bloque.get("text", "")))
-        else:
-            partes.append(str(bloque))
-    return "\n".join(parte for parte in partes if parte).strip()
+    if isinstance(contenido, dict):
+        if "text" in contenido:
+            return str(contenido["text"]).strip()
+        raise ContratoIncumplido(
+            "generar no cumple su contrato: valor: la respuesta llego envuelta "
+            "en un objeto en lugar de texto"
+        )
+
+    if isinstance(contenido, (list, tuple)):
+        partes = []
+        for bloque in contenido:
+            if isinstance(bloque, dict):
+                partes.append(str(bloque.get("text", "")))
+            else:
+                partes.append(str(bloque))
+        return "\n".join(parte for parte in partes if parte).strip()
+
+    raise ContratoIncumplido(
+        f"generar no cumple su contrato: valor: se esperaba texto y llego "
+        f"{type(contenido).__name__}"
+    )
 
 
 def recuperar(
@@ -173,15 +194,24 @@ def ejecutar(
 ) -> tuple[str, list[str]]:
     """Recorre la cadena completa y devuelve ``(texto, fuentes)``.
 
+    En las dos fronteras se comprueba el contrato: lo que entrega ``recuperar``
+    y lo que entrega el modelo. Si alguno se apartó de lo prometido, la cadena
+    se detiene ahí y ``ContratoIncumplido`` nombra al componente y al campo, que
+    es lo que evita el descenso de cinco niveles para encontrar un renombre.
+
     Con la lista de fragmentos vacía se responde sin generar: es el caso que
     CA-04 exige y el que evita que una pregunta fuera de alcance llegue al
     modelo con contexto que no le sirve.
     """
     fragmentos = recuperar(pregunta, k=k, store=store, umbral=umbral)
+    exigir(list[Fragmento], fragmentos, "recuperar")
+
     if not fragmentos:
         return SIN_INFORMACION, []
 
     texto = generar(construir_prompt(pregunta, fragmentos), modelo=modelo)
+    exigir(str, texto, "generar")
+
     if not texto:
         # Sin texto no hay respuesta que mostrar: se informa el caso negativo
         # en vez de devolver una cadena vacia que el sitio pintaria en blanco.
