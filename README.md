@@ -9,7 +9,7 @@ El presente es la documentación general para acceder al proyecto hasta su estad
 ## Estado
 
 
-Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3. Última verificación registrada en la bitácora: **17/11/2026**.
+Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3. Última verificación registrada en la bitácora: **08/12/2026**.
 
 | Área | Estado | Evidencia |
 |---|---|---|
@@ -17,7 +17,7 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Costo y latencia | ✅ Operativos | `src/consulta_y_consumo.py`, `src/consumir_gemini.py` |
 | Consistencia | 🟡 Implementada; última corrida: `HotelAmaru` 3/3 y `HotelSpaLasTaguas` 1/3 | `prompts/registro.json` |
 | Comparativas Gemini/DeepSeek | ✅ Operativas | `src/comparativa_pricing_hotel.py`, `src/comparativa_pricing_img.py` |
-| Documentación por fichero | ✅ 18 fichas | `docs/readmes/` |
+| Documentación por fichero | ✅ 22 fichas | `docs/readmes/` |
 | Indexación del corpus | ✅ 42 chunks con embeddings reales | `src/indexar_corpus.py` |
 | Recuperación y citas | ✅ Operativa: contexto numerado y cita `[n]` | `src/recuperacion.py` |
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
@@ -249,6 +249,16 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 - Encontrado: `src/pipeline.py` y `src/pipeline_2.py` no tenían ficha ni aparecían en el índice ni en las tablas del README.
 - Corregido: se agregaron `docs/readmes/pipeline.md` y `docs/readmes/pipeline_2.md` (uso, funciones, salidas reales y advertencias), sus enlaces en el índice y sus filas en las tablas de scripts y salidas; la tabla de estado pasa a 18 fichas.
 - Resultado tras la corrección: los dos scripts quedan documentados sin tocar código; `pytest` sigue en 20 casos aprobados.
+
+> **Fecha: 08/12/2026**
+- Encontrado: los cuatro módulos nuevos del flujo RAG (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) no tenían ficha en `docs/readmes/` ni aparecían en el índice, aunque el README promete una ficha por cada `.py`.
+- Corregido: se agregaron `docs/readmes/indexar_corpus.md`, `recuperacion.md`, `evaluacion_recuperacion.md` y `registro_rag.md` con el mismo formato que las anteriores (ubicación, qué hace, uso con salida real, tabla de funciones y advertencias), más su enlace en el índice; un commit por ficha.
+- Resultado tras la corrección: `docs/readmes/` pasa de 18 a 22 fichas y cada `.py` nuevo queda documentado con sus números reales (42 chunks, precision 0.333 / recall 0.955, 359 → 490 tokens al subir `k`); sin cambios en código, `pytest` sigue en 113 casos aprobados.
+
+> **Fecha: 08/12/2026**
+- Encontrado: el README seguía declarando 18 fichas y fijaba la última verificación en 17/11/2026, dos fechas que dejaron de ser ciertas al cerrar la U2.5.
+- Corregido: la tabla de estado pasa a 22 fichas, la línea de Estado apunta a 08/12/2026 y el índice aclara que `test_cliente.py` son 20 casos dentro de las 10 suites que suman 113.
+- Resultado tras la corrección: los conteos del README coinciden con el contenido real de `docs/readmes/` y con `pytest -q`; los enlaces del índice resuelven a ficheros existentes.
 
 ## Autor
 
