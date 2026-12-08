@@ -25,6 +25,7 @@ Este índice lleva a la explicación de cada fichero Python del repositorio. La 
 - [`pipeline.py`](pipeline.md): limpieza, tokenización y conteo de palabras.
 - [`pipeline_2.py`](pipeline_2.md): comparación de similitud entre dos textos procesados.
 - [`recuperacion.py`](recuperacion.md): recupera los chunks más parecidos y arma el prompt con cita de fuente.
+- [`registro_rag.py`](registro_rag.md): latencia por etapa, tokens y costo de consultas RAG, en JSON Lines.
 - [`test_cliente.py`](test_cliente.md): suite de 20 casos del cliente modular, con mocks y sin llamadas reales.
 
 ## prompts/
