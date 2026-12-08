@@ -19,6 +19,7 @@ Este índice lleva a la explicación de cada fichero Python del repositorio. La 
 - [`consulta.py`](consulta.md): flujo completo de una consulta.
 - [`consulta_y_consumo.py`](consulta_y_consumo.md): envío, extracción de texto y costo.
 - [`consumir_gemini.py`](consumir_gemini.md): latencia y costo de 4 consultas.
+- [`indexar_corpus.py`](indexar_corpus.md): trocea el corpus, lo indexa con embeddings reales y lo persiste en `vectorstore/`.
 - [`parsear_respuesta.py`](parsear_respuesta.md): texto del modelo -> diccionario.
 - [`pipeline.py`](pipeline.md): limpieza, tokenización y conteo de palabras.
 - [`pipeline_2.py`](pipeline_2.md): comparación de similitud entre dos textos procesados.
