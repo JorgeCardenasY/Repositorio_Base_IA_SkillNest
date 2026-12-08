@@ -1,38 +1,43 @@
 # Ficha de Diseño Funcional
 
 ## 1. Problema de negocio
-Hotel Amaru está ubicado en pleno centro de Arica , en calle sotomayor 490, casi en esquina con Lynch, y a una cuadra de la peatonal 21 de Mayo. El hotel mantiene portal de reservas via booking.com, y de manera directa tanto para huespedes Walking, así como huéspedes corporativos empresas y de distintas delegaciones que eligen la ciudad como destino.</br>
+Hotel Amaru está ubicado en pleno centro de Arica, en calle Sotomayor 490, casi en esquina con Lynch, y a una cuadra de la peatonal 21 de Mayo. El hotel mantiene portal de reservas vía Booking.com, y de manera directa tanto para huéspedes walking, así como huéspedes corporativos, empresas y de distintas delegaciones que eligen la ciudad como destino.
 
-Tiene una pagina web que incluye un motor de reservas, y contacto via formulario, además de integrar un botón para comunicarse via whatsapp. Actualmente, esta comunicación es manejada por personal de recepción y de gerencia, lo que ha conllevado una carga significativa adicional toda vez que los huéspedes habituales y los potenciales nuevos intentan resolver dudas en relación al alojamiento a través de esta vía.</br>
+Tiene una página web que incluye un motor de reservas, y contacto vía formulario, además de integrar un botón para comunicarse vía WhatsApp. Actualmente, esta comunicación es manejada por personal de recepción y de gerencia, lo que ha conllevado una carga significativa adicional toda vez que los huéspedes habituales y los potenciales nuevos intentan resolver dudas en relación al alojamiento a través de esta vía.
 
-El hotel está en proceso de actualizar su pagina web, y se quiere aprovechar la oportunidad de incorporar la funcionalidad de un chatbot que logre resolver dudas generales del alojamiento para los potenciales huéspedes nuevos, y, para casos de huéspedes habituales, facilitar la comunicación con personal de recepción para resolver dudas de Su alojamiento.</br>
+El hotel está en proceso de actualizar su página web, y se quiere aprovechar la oportunidad de dar respuesta inmediata a las dudas generales del alojamiento sin intervención del personal, y de derivar a recepción los casos de huéspedes habituales que necesitan resolver algo de su propia estadía. Se espera bajar la carga de consultas repetidas que hoy llegan a recepción y responder en segundos, dentro del mismo sitio, con la información operativa real del hotel.
 
 
 ## 2. Requerimientos y alcance (MVP)
 ### Requerimientos funcionales
-- RF-01: Disponer de información general del Hotel, de sus habitaciones y tarifas rack.
-
-- RF-02: Responder en idioma Español e Inglés.
-
-- RF-03: Derivar a Huéspedes con reserva a comunicación con Recepćión.
-
+- RF-01: Recibir una consulta escrita del huésped y devolver una respuesta junto con las fuentes del corpus que la respaldan.
+- RF-02: Responder sobre habitaciones, tarifas, ubicación, horarios, restaurant y eventos con la información del corpus del hotel.
+- RF-03: Citar en cada respuesta el documento del corpus del que sale el dato.
+- RF-04: Cuando el corpus no cubre la pregunta, decirlo y derivar a recepción, sin inventar una respuesta.
+- RF-05: Responder en español y en inglés.
+- RF-06: Derivar a un huésped con reserva a la comunicación con recepción.
+- RF-07: Consultar en el PMS real del hotel el estado de la reserva del huésped.
+- RF-08: Panel web de métricas de uso para gerencia.
 
 ### Requerimientos no funcionales
-- RNF-01: [COMPLETAR: qué tan bien lo hace, con un número]
-
-- RNF-02: 
-
-- RNF-02: 
+- RNF-01: La consulta completa responde en menos de 8 s; la medición actual sobre 4 consultas reales promedia 5,8 s y no supera 6,9 s, registrada en registros_latencia_costo.jsonl.
+- RNF-02: La recuperación mantiene precisión@3 de al menos 0,30 y recall@3 de al menos 0,90 sobre las 12 preguntas etiquetadas; la medición actual con k=3 es 0,333 y 0,955.
+- RNF-03: El servicio se levanta con un solo comando desde un equipo limpio, en 10 min o menos, y responde la primera consulta sin pasos manuales.
 
 ### Alcance
-_Imprescindible_:  [COMPLETAR: ids de los RF que forman el MVP] </br> </br> 
-_Deseable_: [COMPLETAR: ids de los RF que solo entran si sobra tiempo]  </br> </br> 
-_Fuera de alcance_: [COMPLETAR: ids de los RF descartados, con motivo]
+Imprescindible: RF-01, RF-02, RF-03, RF-04
+Deseable: RF-05, RF-06
+Fuera de alcance: RF-07 (necesita accesos y datos del PMS real, que el hotel no entrega), RF-08 (8 h ideales y 12 h reales: más que el MVP completo)
 
 ## 3. Arquitectura de la solución
-[COMPLETAR: referencia al diagrama (por ejemplo,
-docs/diagrama_arquitectura.png) y una frase por cada decisión: modelo,
-vector store, orquestación, exposición y empaquetado.]
+El diagrama de la solución está en docs/diagrama_arquitectura.png: el corpus entra por la izquierda, se indexa una vez y cada consulta lo atraviesa hasta la respuesta con fuentes.
+
+- Modelo: Gemini (MODELO=gemini-flash-latest en el .env) para generar y models/gemini-embedding-001 para los embeddings; sin modelo local ni ajuste fino.
+- Corpus: 10 documentos propios en datos/corpus_hotel/, con front-matter que declara título, fuente y sección; son datos operativos del hotel que no están publicados en la web.
+- Vector store: Chroma persistido en vectorstore/ (fuera de git, se reconstruye con src/indexar_corpus.py), con chunks de 320 caracteres y 40 de solape e id SHA-256 para que reindexar no duplique nada.
+- Recuperación: src/recuperacion.py toma los k chunks más parecidos, numera el contexto y descarta las citas que el modelo inventa, para que la respuesta no afirme haber usado una fuente que no existe.
+- Exposición: hoy app.py en línea de comandos; el MVP agrega un endpoint HTTP que llama a las mismas funciones de src/, sin duplicar lógica.
+- Empaquetado: un contenedor que instala dependencias, monta el índice y levanta el servicio con un comando, siguiendo solo el README.
 
 ## 4. Criterios de aceptación
 [PENDIENTE: se completa en el Bloque 34]

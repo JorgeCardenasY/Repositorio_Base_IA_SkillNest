@@ -1,0 +1,38 @@
+// Diagrama de arquitectura del asistente del Hotel Amaru (U3.1-03, Bloque 33).
+// Fuente del PNG docs/diagrama_arquitectura.png. Se regenera con:
+//     dot -Tpng -Gdpi=130 docs/diagrama_arquitectura.dot -o docs/diagrama_arquitectura.png
+digraph arquitectura {
+    rankdir=TB;
+    graph [fontname="Helvetica", bgcolor="white", pad="0.3", nodesep="0.25", ranksep="0.4"];
+    node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled",
+           fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.2];
+    edge  [fontname="Helvetica", fontsize=9, color="#4a6fa5", arrowsize=0.7];
+
+    // --- Construccion del indice (una sola vez) ---
+    corpus      [label="Corpus del hotel\ndatos/corpus_hotel/\n10 documentos .md", fillcolor="#fff4e0", color="#b8860b"];
+    indexar     [label="Indexacion\nsrc/indexar_corpus.py\nchunks 320/40, id SHA-256"];
+    embeddings  [label="Embeddings\nmodels/gemini-embedding-001", fillcolor="#f0e6f6", color="#7b52a1"];
+    vectorstore [label="Vector store\nChroma en vectorstore/\n(fuera de git)", fillcolor="#e8f5e9", color="#3d8b40"];
+
+    corpus -> indexar [label="lee"];
+    indexar -> embeddings [label="calcula"];
+    embeddings -> vectorstore [label="persiste"];
+
+    // --- Camino de la consulta (cada vez) ---
+    api       [label="Endpoint HTTP\n(MVP, hito H1)", fillcolor="#fffde7", color="#c9a227"];
+    recuperar [label="Recuperacion\nsrc/recuperacion.py\nk chunks + citas validas"];
+    prompt    [label="Prompt\n\"cita la fuente o dilo\"", fillcolor="#f0e6f6", color="#7b52a1"];
+    gemini    [label="Gemini\nMODELO=gemini-flash-latest", fillcolor="#f0e6f6", color="#7b52a1"];
+    respuesta [label="Respuesta\n+ fuentes del corpus", fillcolor="#e8f5e9", color="#3d8b40"];
+    contenedor[label="Contenedor\nun comando (MVP, hito H3)", fillcolor="#fffde7", color="#c9a227"];
+
+    api -> recuperar [label="pregunta"];
+    vectorstore -> recuperar [label="busca", style=dashed];
+    recuperar -> prompt [label="contexto numerado"];
+    prompt -> gemini [label="peticion"];
+    gemini -> respuesta [label="texto + citas"];
+
+    contenedor -> api [label="expone", style=dashed];
+
+    {rank=same; contenedor; api;}
+}
