@@ -1,0 +1,224 @@
+"""La cadena del asistente, partida en componentes (U3.4-01).
+
+La recuperación y el prompt ya existían en ``src/`` desde la unidad 2, pero
+vivían dentro de una sola función: ``logica.responder`` recuperaba, armaba el
+prompt, llamaba al modelo y deducía las fuentes en un solo bloque. Cuando algo
+fallaba, el error no decía qué pieza era la culpable.
+
+Aquí se separan los cuatro componentes de la cadena del hotel, con el mismo
+contrato que la cadena del ejemplo de la lección:
+
+- ``recuperar``: pregunta -> lista de fragmentos, cada uno con las claves
+  ``fuente`` y ``texto``, ambas texto. Sin coincidencias cercanas devuelve
+  una lista vacía, nunca ``None``;
+- ``construir_prompt``: pregunta + fragmentos -> el texto que recibe el modelo;
+- ``generar``: prompt -> la respuesta como texto;
+- ``empaquetar``: respuesta + fragmentos -> ``(texto, fuentes)`` sin repetir.
+
+``ejecutar`` une los cuatro y devuelve la pareja ``(texto, fuentes)``. El
+umbral de distancia corta **antes** de generar, que es lo que exige CA-04: una
+pregunta fuera del corpus no llega al modelo con contexto irrelevante.
+
+Del archivo anterior se conservan dos nombres que el resto del servicio usa:
+
+- ``SIN_INFORMACION``, la respuesta del caso vacío (``logica.SIN_RESPUESTA``
+  es un alias, para no romper la suite de la unidad 3.2);
+- ``texto_de``, que normaliza el contenido que devuelve el modelo.
+
+Sobre el modelo: ``generar`` acepta cualquier objeto con un método ``generar``
+—los dobles de prueba y ``ModeloSimulado``— o un chat de LangChain con
+``invoke`` devolviendo un objeto con ``content``, que es lo que entrega
+``registro_rag.modelo_de_chat``. Por omisión usa el modelo real; el simulado es
+el doble que permite probar toda la cadena sin red, sin clave y sin cuota.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+# Los módulos de src/ usan imports _planos_ (from recuperacion import ...),
+# por lo que hay que agregar esa carpeta al path para poder importarlos.
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "src"))
+
+from indexar_corpus import abrir_indice  # noqa: E402
+from recuperacion import PROMPT_TEMPLATE, formatear_contexto  # noqa: E402
+from registro_rag import modelo_de_chat  # noqa: E402
+
+K_POR_DEFECTO = 3
+
+# Separación observada entre una pregunta cubierta y una que no lo está:
+# check-in 0,42 y error 429 0,53 tienen respuesta; traslado 0,70, gift cards
+# 0,73 y mascotas 0,74 no la tienen.
+UMBRAL_DISTANCIA = 0.62
+
+SIN_FUENTE = "desconocida"
+
+SIN_INFORMACION = (
+    "No encuentro esa informacion en el manual del hotel. "
+    "Consulta en recepcion para confirmarlo."
+)
+
+
+def texto_de(contenido) -> str:
+    """Devuelve el texto de un contenido de LangChain, sea cadena o bloques."""
+    if isinstance(contenido, str):
+        return contenido.strip()
+    if isinstance(contenido, dict):
+        return str(contenido.get("text", "")).strip()
+
+    partes = []
+    for bloque in contenido or []:
+        if isinstance(bloque, dict):
+            partes.append(str(bloque.get("text", "")))
+        else:
+            partes.append(str(bloque))
+    return "\n".join(parte for parte in partes if parte).strip()
+
+
+def recuperar(
+    pregunta: str,
+    k: int = K_POR_DEFECTO,
+    store=None,
+    umbral: float = UMBRAL_DISTANCIA,
+) -> list[dict[str, str]]:
+    """Devuelve los fragmentos del manual que sirven a la pregunta.
+
+    El contrato del componente es una lista de diccionarios con exactamente
+    las claves ``fuente`` y ``texto``, y ambos valores texto: es lo que espera
+    ``construir_prompt`` y lo que guarda ``empaquetar`` para citar.
+
+    ``store`` permite inyectar un índice ya abierto (lo usan las pruebas y los
+    escenarios); sin él se reconecta al índice persistido, sin reindexar.
+    """
+    if k < 1:
+        raise ValueError("k debe ser al menos 1")
+
+    store = abrir_indice() if store is None else store
+
+    pares = store.similarity_search_with_score(pregunta, k=k)
+    return [
+        {
+            "fuente": str(documento.metadata.get("fuente", SIN_FUENTE)),
+            "texto": str(documento.page_content),
+        }
+        for documento, distancia in pares
+        if distancia <= umbral
+    ]
+
+
+def _chunks(fragmentos: list[dict[str, str]]):
+    """Traduce los fragmentos al objeto que espera ``formatear_contexto``.
+
+    El formateador del Módulo 2 numera los chunks y devuelve el mapa de citas,
+    así que se le entrega un objeto con la misma forma (``metadata`` y
+    ``page_content``) en vez de repetir aquí el formato ``[1] ...``.
+    """
+    from types import SimpleNamespace
+
+    return [
+        SimpleNamespace(
+            metadata={"fuente": fragmento["fuente"]},
+            page_content=fragmento["texto"],
+        )
+        for fragmento in fragmentos
+    ]
+
+
+def construir_prompt(pregunta: str, fragmentos: list[dict[str, str]]) -> str:
+    """Arma el texto que se le entrega al modelo.
+
+    Devuelve una cadena, también cuando no hay fragmentos: el caso vacío lo
+    resuelve ``ejecutar`` antes de llamar al modelo, para no gastar cuota en
+    preguntas que el corpus no cubre.
+    """
+    contexto, _ = formatear_contexto(_chunks(fragmentos))
+    return PROMPT_TEMPLATE.format(contexto=contexto, pregunta=pregunta)
+
+
+def generar(prompt: str, modelo=None) -> str:
+    """Devuelve la respuesta del modelo, siempre como texto.
+
+    Acepta un doble con ``generar`` o un chat de LangChain con ``invoke``: los
+    dos formatos existen en el repositorio, y el componente no debería obligar
+    a quien lo usa a adaptar su objeto.
+    """
+    modelo = ModeloReal() if modelo is None else modelo
+
+    if hasattr(modelo, "generar"):
+        contenido = modelo.generar(prompt)
+    else:
+        contenido = getattr(modelo.invoke(prompt), "content", "")
+
+    return texto_de(contenido)
+
+
+def empaquetar(texto: str, fragmentos: list[dict[str, str]]) -> tuple[str, list[str]]:
+    """Devuelve el texto y las fuentes, sin repetir.
+
+    Las fuentes salen ordenadas y sin repetir: dos fragmentos del mismo
+    documento son un solo documento citado.
+    """
+    fuentes = sorted({fragmento["fuente"] for fragmento in fragmentos})
+    return texto, fuentes
+
+
+def ejecutar(
+    pregunta: str,
+    modelo=None,
+    k: int = K_POR_DEFECTO,
+    store=None,
+    umbral: float = UMBRAL_DISTANCIA,
+) -> tuple[str, list[str]]:
+    """Recorre la cadena completa y devuelve ``(texto, fuentes)``.
+
+    Con la lista de fragmentos vacía se responde sin generar: es el caso que
+    CA-04 exige y el que evita que una pregunta fuera de alcance llegue al
+    modelo con contexto que no le sirve.
+    """
+    fragmentos = recuperar(pregunta, k=k, store=store, umbral=umbral)
+    if not fragmentos:
+        return SIN_INFORMACION, []
+
+    texto = generar(construir_prompt(pregunta, fragmentos), modelo=modelo)
+    if not texto:
+        # Sin texto no hay respuesta que mostrar: se informa el caso negativo
+        # en vez de devolver una cadena vacia que el sitio pintaria en blanco.
+        return SIN_INFORMACION, []
+
+    return empaquetar(texto, fragmentos)
+
+
+class ModeloReal:
+    """Adapta el chat de ``registro_rag.modelo_de_chat`` a ``generar``."""
+
+    def __init__(self, chat=None):
+        self.chat = modelo_de_chat() if chat is None else chat
+
+    def generar(self, prompt: str) -> str:
+        return getattr(self.chat.invoke(prompt), "content", "")
+
+
+class ModeloSimulado:
+    """Hace de modelo sin red ni clave: responde con la primera linea.
+
+    Es el doble que permite probar la cadena entera sin cuota. Reconoce el
+    contexto tal como lo numera ``formatear_contexto`` (``[1] ...``), que es el
+    formato que el prompt del hotel pide citar.
+    """
+
+    def generar(self, prompt: str) -> str:
+        _, _, resto = prompt.partition("Contexto:\n")
+        contexto, _, _ = resto.partition("\n\nPregunta:")
+        lineas = [
+            linea.split("] ", 1)[1]
+            for linea in contexto.splitlines()
+            if linea.startswith("[") and "] " in linea
+        ]
+        return lineas[0] if lineas else SIN_INFORMACION
+
+
+if __name__ == "__main__":
+    # Demostración sin red: la cadena completa con el modelo simulado.
+    print(ejecutar("¿A qué hora puedo hacer el check-in?", modelo=ModeloSimulado()))
