@@ -22,6 +22,7 @@ primeros pasan y los tres últimos se cortan sin generar.
 
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 
@@ -42,6 +43,8 @@ from servicio.cadena import (  # noqa: E402
 # El caso vacío se define en la cadena; el alias conserva el nombre que ya usan
 # la suite de la unidad 3.2 y los clientes que comparan contra él.
 SIN_RESPUESTA = cadena.SIN_INFORMACION
+
+logger = logging.getLogger("servicio")
 
 
 def listar_documentos(corpus: Path = CORPUS) -> list[dict[str, str]]:
@@ -93,6 +96,12 @@ def responder(
     modelo = respaldo.elegir_modelo() if generador is None else generador
     texto, fuentes = cadena.ejecutar(
         pregunta, modelo=modelo, k=k, store=store, umbral=umbral
+    )
+    # Lo que sirve para depurar sin guardar lo que escribió una persona: el
+    # largo de la pregunta y cuántas fuentes sostuvieron la respuesta. El texto
+    # no se registra, y con él tampoco los datos personales que pueda traer.
+    logger.info(
+        "consulta atendida longitud=%d fuentes=%d", len(pregunta), len(fuentes)
     )
     return {"respuesta": texto, "fuentes": fuentes}
 

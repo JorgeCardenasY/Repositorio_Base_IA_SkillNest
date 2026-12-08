@@ -34,6 +34,7 @@ el doble que permite probar toda la cadena sin red, sin clave y sin cuota.
 
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 
@@ -45,7 +46,10 @@ sys.path.insert(0, str(RAIZ / "src"))
 from indexar_corpus import abrir_indice  # noqa: E402
 from recuperacion import formatear_contexto  # noqa: E402
 
+from servicio import seguridad  # noqa: E402
 from servicio.contratos import ContratoIncumplido, Fragmento, exigir  # noqa: E402
+
+logger = logging.getLogger("servicio")
 
 K_POR_DEFECTO = 3
 
@@ -202,6 +206,23 @@ def empaquetar(texto: str, fragmentos: list[dict[str, str]]) -> tuple[str, list[
     return texto, fuentes
 
 
+def sin_fragmentos_sospechosos(fragmentos: list[dict[str, str]]):
+    """Descarta los fragmentos que traen órdenes como si fueran datos.
+
+    Es la defensa contra la inyección indirecta: si una orden entra escondida en
+    el corpus, el fragmento no llega al prompt. El registro anota la regla que
+    saltó, nunca el texto del fragmento.
+    """
+    limpios = []
+    for fragmento in fragmentos:
+        regla = seguridad.detectar_inyeccion(fragmento["texto"])
+        if regla:
+            logger.warning("fragmento descartado regla=%s", regla)
+        else:
+            limpios.append(fragmento)
+    return limpios
+
+
 def ejecutar(
     pregunta: str,
     modelo=None,
@@ -216,12 +237,26 @@ def ejecutar(
     se detiene ahí y ``ContratoIncumplido`` nombra al componente y al campo, que
     es lo que evita el descenso de cinco niveles para encontrar un renombre.
 
+    Hay tres puntos de control de seguridad: la pregunta antes de recuperar, los
+    fragmentos después de recuperarlos y el texto del modelo antes de devolverlo.
+    El orden importa: el contrato se comprueba **antes** de que el filtro toque
+    los fragmentos, para que un recuperador con otra forma se rechace con el
+    error que nombra al componente y no con un ``KeyError``.
+
     Con la lista de fragmentos vacía se responde sin generar: es el caso que
     CA-04 exige y el que evita que una pregunta fuera de alcance llegue al
     modelo con contexto que no le sirve.
     """
+    regla = seguridad.detectar_inyeccion(pregunta)
+    if regla:
+        logger.warning(
+            "pregunta rechazada regla=%s longitud=%d", regla, len(pregunta)
+        )
+        return seguridad.RECHAZO, []
+
     fragmentos = recuperar(pregunta, k=k, store=store, umbral=umbral)
     exigir(list[Fragmento], fragmentos, "recuperar")
+    fragmentos = sin_fragmentos_sospechosos(fragmentos)
 
     if not fragmentos:
         return SIN_INFORMACION, []
@@ -234,6 +269,7 @@ def ejecutar(
         # en vez de devolver una cadena vacia que el sitio pintaria en blanco.
         return SIN_INFORMACION, []
 
+    texto = seguridad.limpiar_salida(texto, internos=[INSTRUCCION])
     return empaquetar(texto, fragmentos)
 
 
