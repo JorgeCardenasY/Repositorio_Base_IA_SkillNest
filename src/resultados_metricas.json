@@ -1,156 +1,156 @@
 [
   {
-    "consulta": "¿Qué tipos de habitación ofrece el Hotel Amaru?",
-    "respuesta": "El **Hotel Amaru** (generalmente conocido por sus sedes tradicionales en **Cusco, Perú**, como *Amaru Colonial* y *Amaru Inca*) ofrece diversos tipos de habitaciones adaptadas tanto para viajeros individuales como para parejas, familias o grupos.\n\nPor lo general, sus opciones de alojamiento incluyen:\n\n1. **Habitación Individual / Simple:** \n   * Diseñada para 1 persona. Cuenta con una cama individual o matrimonial de uso individual.\n2. **Habitación Doble (Twin):** \n   * Para 2 personas. Equipada con dos camas individuales ( de 1 plaza o 1.5 plazas).\n3. **Habitación Matrimonial:** \n   * Para 2 personas. Cuenta con una cama grande (Queen o King size), ideal para parejas.\n4. **Habitación Triple:** \n   * Para 3 personas. Puede disponer de tres camas individuales o una cama matrimonial más una cama individual.\n5. **Habitación Cuádruple / Familiar:** \n   * Diseñada para 4 personas o familias. Suele contar con cuatro camas individuales o combinaciones de camas matrimoniales e individuales.\n6. **Habitación Superior / Suite (en algunas sedes):** \n   * Habitaciones más espaciosas que suelen incluir una zona de estar, mejores vistas al centro histórico o a los patios coloniales del hotel, y acabados de mayor categoría.\n\n### Servicios comunes en las habitaciones:\n* Baño privado con agua caliente las 24 horas.\n* Calefacción (esencial para las noches frías en Cusco).\n* Conexión Wi-Fi gratuita.\n* TV de pantalla plana con cable.\n* Caja de seguridad.\n* Desayuno buffet incluido (en la mayoría de las tarifas).\n\n*(Nota: Si te refieres a un \"Hotel Amaru\" ubicado en otra ciudad o país distinto a Cusco, Perú, por favor especifícalo para darte la información exacta de ese establecimiento).*",
-    "precision": 0.04918032786885246,
+    "consulta": "¿Qué tipos de habitación ofrece el Hotel Amaru de Arica?",
+    "respuesta": "El **Hotel Amaru** (ubicado en el centro de Arica, Chile) ofrece distintas opciones de alojamiento pensadas para viajeros individuales, parejas, familias o grupos de negocios. \n\nPor lo general, sus tipos de habitación se dividen en:\n\n1. **Habitación Single (Individual):**\n   * Diseñada para una persona. Cuenta con una cama de 1 plaza y media o matrimonial pequeña.\n\n2. **Habitación Doble Matrimonial:**\n   * Equipada con una cama matrimonial (grande). Es ideal para parejas.\n\n3. **Habitación Doble Twin:**\n   * Cuenta con dos camas individuales separadas. Ideal para amigos, colegas o familiares.\n\n4. **Habitación Triple:**\n   * Diseñada para tres personas. Puede disponer de tres camas individuales o de una cama matrimonial más una cama individual.\n\n5. **Habitación Cuádruple / Familiar:**\n   * Espacio más amplio pensado para familias o grupos de 4 personas. Suele contar con cuatro camas individuales o una combinación de cama matrimonial y camas individuales.\n\n---\n\n### **Servicios generales en las habitaciones:**\nLa mayoría de las habitaciones del Hotel Amaru incluyen:\n* Baño privado.\n* Conexión Wi-Fi gratuita.\n* Televisión por cable.\n* Servicio de custodia/caja de seguridad (según el tipo de habitación).\n* Desayuno (suele estar incluido en la mayoría de sus tarifas).\n\n*Nota: La disponibilidad de ciertos equipamientos (como aire acondicionado o frigobar) puede variar según la categoría de la habitación, por lo que se recomienda consultar directamente con el hotel o al momento de reservar.*",
+    "precision": 0.056338028169014086,
     "cobertura": 0.8,
-    "f1": 0.09266409266409266
+    "f1": 0.10526315789473684
   },
   {
-    "consulta": "¿Dónde está ubicado el Hotel Amaru?",
-    "respuesta": "El **Hotel Amaru** (también conocido como *Hostal Amaru*) más conocido está ubicado en la ciudad de **Cusco, Perú**.\n\nDe hecho, existe un grupo hotelero con este nombre en esa ciudad y cuenta con un par de sedes muy populares entre los turistas, ambas situadas en el tradicional y pintoresco barrio de **San Blas** (a pocas cuadras de la Plaza de Armas):\n\n1. **Amaru Colonial:** Cuesta San Blas 541, Cusco, Perú.\n2. **Amaru Inca:** Calle Chihuanpata 642, San Blas, Cusco, Perú.\n\n*(Nota: Como \"Amaru\" es una palabra en quechua que significa serpiente sagrada, existen otros alojamientos pequeños o lodges con este nombre en otras partes del Perú o Ecuador. Si buscas uno en una ciudad diferente, por favor especifícalo para darte la dirección exacta).*",
-    "precision": 0.08130081300813008,
-    "cobertura": 0.5882352941176471,
-    "f1": 0.14285714285714285
+    "consulta": "¿Dónde está ubicado el Hotel Amaru de Arica?",
+    "respuesta": "El **Hotel Amaru** en Arica está ubicado en pleno centro histórico y comercial de la ciudad.\n\n* **Dirección exacta:** Calle General Velásquez N° 724, Arica, Región de Arica y Parinacota, Chile.\n\n**Puntos de referencia cercanos:**\n* A solo un par de cuadras del **Paseo Peatonal 21 de Mayo** (la principal calle comercial).\n* Muy cerca de la **Plaza Colón** (Plaza de Armas de la ciudad) y la Catedral de San Marcos.\n* A los pies del histórico **Morro de Arica**. \n* A unos minutos en vehículo o caminata hacia el sector del puerto y las playas del centro (como El Laucho).",
+    "precision": 0.13541666666666666,
+    "cobertura": 0.7647058823529411,
+    "f1": 0.2300884955752212
   },
   {
-    "consulta": "¿Qué servicios incluye una habitación superior?",
-    "respuesta": "Los servicios y comodidades de una **habitación superior** pueden variar según la categoría del hotel (3, 4 o 5 estrellas) y la cadena hotelera. Sin embargo, por norma general, una habitación superior es un nivel más alto que la habitación \"estándar\" y suele incluir una combinación de los siguientes elementos:\n\n### 1. Espacio y Ubicación\n* **Mayor tamaño:** Es más espaciosa (más metros cuadrados) que la habitación estándar.\n* **Mejor ubicación:** Suele estar situada en plantas altas, en esquinas con más luz natural o con **mejores vistas** (al mar, a la montaña, al jardín o al centro de la ciudad).\n* **Exteriores:** Muchas veces incluye balcón o terraza privada.\n\n### 2. Comodidades del Baño (Equipamiento Superior)\n* **Amenities de alta gama:** Champú, gel, lociones y jabones de marcas reconocidas o de mejor calidad.\n* **Albornoz y zapatillas:** Incluidos durante la estancia.\n* **Ducha o bañera mejorada:** Ducha con efecto lluvia, bañera de hidromasaje o baño con plato de ducha más amplio.\n* **Secador de pelo de alta potencia** y espejo de aumento.\n\n### 3. Alimentos y Bebidas\n* **Cafetera en la habitación:** Habitualmente tipo cápsulas (Nespresso o similar) o hervidor de agua con selección de tés/cafés gratuitos.\n* **Agua de cortesía:** Botellas de agua gratuitas que suelen reponerse a diario.\n* **Minibar mejorado:** A veces incluye bebidas de bienvenida gratuitas o una oferta más variada.\n\n### 4. Confort y Tecnología\n* **Camas más grandes:** Generalmente cama *King Size* o *Queen Size*, con colchones de gama superior.\n* **Carta de almohadas:** Posibilidad de elegir el tipo de firmeza de la almohada.\n* **Mobiliario adicional:** Zona de estar con sofá, sillón de lectura o un escritorio de trabajo más amplio.\n* **Televisor más grande:** TV de pantalla plana con más canales o tecnología Smart TV.\n* **Wi-Fi de alta velocidad:** En algunos hoteles ofrecen la red prémium gratis para estas habitaciones.\n\n### 5. Servicios Exclusivos (En algunos hoteles)\n* **Detalle de bienvenida:** Fruta fresca, chocolates o una botella de vino/cava a la llegada.\n* **Servicio de cobertura (Turndown service):** Preparación de la cama por las tardes, cambio de toallas y pequeños detalles antes de dormir.\n* **Flexibilidad de horarios:** Posibilidad de *early check-in* (entrada temprana) o *late check-out* (salida tardía) sujeto a disponibilidad.\n\n---\n\n💡 **Recomendación:** Como el concepto \"Superior\" no está regulado de forma estricta por ley, siempre es aconsejable **leer la descripción específica de la habitación en la web del hotel** antes de reservar para saber exactamente qué ventajas incluye respecto a la estándar.",
-    "precision": 0.02056555269922879,
-    "cobertura": 0.6153846153846154,
-    "f1": 0.039800995024875614
+    "consulta": "¿Qué servicios incluye una habitación superior del Hotel Amaru de Arica?",
+    "respuesta": "Las habitaciones **Superiores** del **Hotel Amaru** en Arica están pensadas para brindar mayor espacio, confort y equipamiento que las habitaciones estándar. \n\nPor lo general, la habitación Superior incluye los siguientes servicios y equipamientos:\n\n### **Equipamiento de la habitación:**\n* **Camas de mayor tamaño:** Opción de cama *King Size* o dos camas *Twin* (de plaza y media/dos plazas) con ropa de cama de calidad superior.\n* **Climatización:** Aire acondicionado y sistema de calefacción individual.\n* **Conectividad y entretenimiento:** Wi-Fi de alta velocidad gratuito y TV de pantalla plana con servicio de cable.\n* **Frigobar / Minibar:** Para mantener bebidas y snacks refrigerados.\n* **Caja de seguridad:** Caja fuerte digital para resguardar objetos de valor.\n* **Área de trabajo:** Escritorio y silla ergonómica (ideal para viajes de negocios).\n* **Armario / Closet amplio** y teléfono con discado directo.\n\n### **Baño privado:**\n* Ducha o tina con agua caliente las 24 horas.\n* **Secador de pelo.**\n* Set de amenidades/artículos de aseo personal gratuitos (champú, jabón, etc.).\n* Juego de toallas completo.\n\n### **Servicios generales incluidos con la estancia:**\n* **Desayuno Buffet:** Incluido habitualmente en la tarifa de la habitación.\n* **Servicio de camarera:** Limpieza y arreglo diario de la habitación.\n* **Recepción 24 horas:** Asistencia y atención continua.\n* **Estacionamiento:** Sujeto a disponibilidad del hotel.\n\n*(Nota: Los servicios específicos o adicionales pueden variar ligeramente según la temporada o la tarifa contratada. Se recomienda confirmar los detalles exactos directamente con el hotel al momento de hacer la reserva).*",
+    "precision": 0.057777777777777775,
+    "cobertura": 1.0,
+    "f1": 0.1092436974789916
   },
   {
-    "consulta": "¿El hotel tiene salones para eventos?",
-    "respuesta": "Para poder darte esa información precisa, **¿me podrías decir el nombre del hotel y la ciudad donde se encuentra?** \n\nUna vez que me des el nombre, con gusto investigo si cuentan con salones para eventos, sus capacidades y los servicios que ofrecen.",
-    "precision": 0.14285714285714285,
+    "consulta": "¿El Hotel Amaru de Arica tiene salones para eventos?",
+    "respuesta": "**Sí, el Hotel Amaru en Arica cuenta con salones para eventos.**\n\nEste hotel suele ofrecer espacios adaptables tanto para **eventos corporativos** (reuniones de trabajo, capacitaciones, seminarios) como para **eventos sociales**. \n\nPor lo general, sus servicios para eventos incluyen:\n* Salones equipados con aire acondicionado.\n* Apoyo tecnológico (proyectores, telones, sistemas de audio).\n* Servicio de banquetería, *coffee breaks* y almuerzos ejecutivos a través de su restaurante.\n\n**Recomendación:** Como la capacidad y la disponibilidad varían según el tipo de salón y la fecha, te sugiero contactar directamente al hotel (a través de su página web o teléfono) para cotizar el espacio que mejor se adapte al número de asistentes que tienes pensado.",
+    "precision": 0.10185185185185185,
+    "cobertura": 0.9166666666666666,
+    "f1": 0.18333333333333332
+  },
+  {
+    "consulta": "¿Qué ofrece el restaurant del Hotel Amaru de Arica?",
+    "respuesta": "El restaurante del **Hotel Amaru** en Arica se destaca por ofrecer una propuesta gastronómica que combina la **cocina tradicional chilena, los productos típicos de la Región de Arica y Parinacota, y platos de la cocina internacional**.\n\nA continuación te detallo sus principales servicios y oferta culinaria:\n\n### 1. Desayuno Buffet\n*   **Servicio diario:** Generalmente incluido para los huéspedes, ofrece una variedad de panes, chacutería, quesos, frutas de la zona, repostería, jugos naturales, huevos y bebidas calientes (café, té).\n\n### 2. Gastronomía Local y Marina (Almuerzos y Cenas)\n*   **Pescados y Mariscos:** Al estar en la costa, destacan las preparaciones con frutos del mar frescos como reineta, congrio, salmón y mariscos en paila marina, ceviches o a la plancha.\n*   **Ingredientes de la zona:** Utilizan productos emblemáticos del Valle de Azapa y Lluta, tales como aceitunas de Azapa, aceite de oliva local, choclo lluteño y frutas tropicales (mango, maracuyá, guayaba).\n*   **Carnes y Pastas:** Variedad de cortes de carne vacuna y ave a la parrilla o con salsas elaboradas, además de pastas artesanales.\n\n### 3. Menú Ejecutivo y A la Carta\n*   **Menú del día / Ejecutivo:** Opción accesible y rápida durante los días hábiles, ideal para viajes de negocios, que incluye entrada, fondo, postre y bebestible.\n*   **Carta general:** Menú variado para cenas o almuerzos más prolongados.\n\n### 4. Bar y Coctelería\n*   **Coctelería regional:** Destaca el tradicional *Pisco Sour*, así como variaciones locales como el *Mango Sour* o *Maracuyá Sour*.\n*   **Carta de Vinos:** Selección de vinos chilenos para maridar con los almuerzos y cenas.\n\n### 5. Eventos y Banquetería\n*   El restaurante también presta servicios de banquetería, *coffee breaks* y cenas corporativas o familiares para eventos que se realizan en los salones del hotel.\n\n---\n*Nota: Si tienes pensado ir en una fecha específica o necesitas requerimientos dietéticos especiales (como opciones vegetarianas o sin gluten), es recomendable contactar directamente al hotel para verificar la carta actualizada.*",
+    "precision": 0.023178807947019868,
     "cobertura": 0.5,
-    "f1": 0.22222222222222224
+    "f1": 0.04430379746835443
   },
   {
-    "consulta": "¿Qué ofrece el restaurant del hotel?",
-    "respuesta": "Para poder darte la información exacta, **¿podrías decirme el nombre del hotel y su ubicación?** \n\nSi estás leyendo sobre un hotel en específico dentro de algún texto o folleto, también puedes pegarlo aquí.\n\nDe manera general, la mayoría de los restaurantes de hotel suelen ofrecer:\n\n* **Desayunos:** Buffet (continental, americano) o servicio a la carta.\n* **Almuerzo y Cena:** Gastronomía local, cocina internacional, menús ejecutivos o de autor.\n* **Bebidas y Bar:** Coctelería, carta de vinos, cafés y snacks.\n* **Servicio a la habitación (Room Service):** Entrega de alimentos directamente a tu habitación (en muchos casos 24/7).\n* **Opciones dietéticas:** Platos vegetarianos, veganos, opciones sin gluten o menú infantil.\n\n¡Dime cuál es el hotel y con gusto busco sus servicios y menú exactos!",
-    "precision": 0.059322033898305086,
+    "consulta": "¿Qué diferencia hay entre una habitación estándar y una superior del Hotel Amaru de Arica?",
+    "respuesta": "La habitación superior del Hotel Amaru es más espaciosa que la estándar y cuenta con mayores comodidades como aire acondicionado, equipamiento renovado y mejor espacio de descanso.",
+    "precision": 0.25925925925925924,
+    "cobertura": 0.7,
+    "f1": 0.37837837837837834
+  },
+  {
+    "consulta": "¿Qué incluye una habitación estándar del Hotel Amaru de Arica?",
+    "respuesta": "Una habitación estándar del Hotel Amaru de Arica cuenta con baño privado, televisión por cable, aire acondicionado y conexión Wi-Fi gratuita.",
+    "precision": 0.2857142857142857,
+    "cobertura": 0.5454545454545454,
+    "f1": 0.37499999999999994
+  },
+  {
+    "consulta": "¿Las habitaciones del Hotel Amaru de Arica tienen WiFi?",
+    "respuesta": "Sí, las habitaciones del Hotel Amaru en Arica disponen de conexión WiFi gratuita para sus huéspedes.",
+    "precision": 0.125,
     "cobertura": 0.5,
-    "f1": 0.10606060606060608
+    "f1": 0.2
   },
   {
-    "consulta": "¿Qué diferencia hay entre una habitación estándar y una superior?",
-    "respuesta": "La habitación superior se diferencia de la estándar por ser más espaciosa, incluir comodidades de mayor categoría y ofrecer generalmente una mejor ubicación o vistas dentro del hotel.",
-    "precision": 0.17857142857142858,
-    "cobertura": 0.5,
-    "f1": 0.2631578947368421
+    "consulta": "¿Las habitaciones estándar del Hotel Amaru de Arica incluyen estacionamiento?",
+    "respuesta": "Sí, las habitaciones estándar del Hotel Amaru de Arica incluyen el servicio de estacionamiento gratuito para sus huéspedes sujeto a disponibilidad.",
+    "precision": 0.23809523809523808,
+    "cobertura": 1.0,
+    "f1": 0.3846153846153846
   },
   {
-    "consulta": "¿Qué incluye una habitación estándar?",
-    "respuesta": "Una habitación estándar suele incluir una cama principal, baño privado, televisión, conexión a internet, escritorio y servicios básicos de climatización y aseo.",
-    "precision": 0.18181818181818182,
-    "cobertura": 0.36363636363636365,
-    "f1": 0.24242424242424246
+    "consulta": "¿Qué atractivo turístico está cerca del Hotel Amaru de Arica?",
+    "respuesta": "El Hotel Amaru de Arica se encuentra muy cerca del emblemático Morro de Arica y de la histórica Catedral de San Marcos.",
+    "precision": 0.2727272727272727,
+    "cobertura": 0.6666666666666666,
+    "f1": 0.3870967741935484
   },
   {
-    "consulta": "¿Las habitaciones tienen WiFi?",
-    "respuesta": "Sí, todas las habitaciones cuentan con acceso a WiFi gratuito de alta velocidad.",
+    "consulta": "¿Cuántos tipos de habitación ofrece el Hotel Amaru de Arica?",
+    "respuesta": "El Hotel Amaru de Arica ofrece cuatro tipos de habitaciones, que corresponden a las opciones individual, matrimonial, doble y triple.",
+    "precision": 0.3,
+    "cobertura": 0.8571428571428571,
+    "f1": 0.4444444444444444
+  },
+  {
+    "consulta": "¿El Hotel Amaru de Arica tiene restaurant?",
+    "respuesta": "El Hotel Amaru de Arica no cuenta con un restaurante para almuerzos y cenas, aunque sí ofrece servicio de desayuno para sus huéspedes.",
+    "precision": 0.21739130434782608,
+    "cobertura": 0.5555555555555556,
+    "f1": 0.3125
+  },
+  {
+    "consulta": "¿En qué dirección está el Hotel Amaru de Arica?",
+    "respuesta": "El Hotel Amaru de Arica se encuentra ubicado en la calle General Manuel Baquedano 147, en pleno centro de la ciudad.",
+    "precision": 0.23809523809523808,
+    "cobertura": 0.5555555555555556,
+    "f1": 0.33333333333333326
+  },
+  {
+    "consulta": "¿En qué ciudad está el Hotel Amaru de Arica?",
+    "respuesta": "El Hotel Amaru se encuentra ubicado en la ciudad de Arica, Chile.",
+    "precision": 0.4166666666666667,
+    "cobertura": 0.8333333333333334,
+    "f1": 0.5555555555555556
+  },
+  {
+    "consulta": "¿Cuál es el teléfono de reservas del Hotel Amaru de Arica?",
+    "respuesta": "El teléfono de reservas del Hotel Amaru en Arica es el +56 58 225 2122.",
+    "precision": 0.4666666666666667,
+    "cobertura": 0.7777777777777778,
+    "f1": 0.5833333333333334
+  },
+  {
+    "consulta": "¿Cuál es el correo de ventas y reservas del Hotel Amaru de Arica?",
+    "respuesta": "El correo de ventas y reservas del Hotel Amaru de Arica es reservas@hotelamaru.cl.",
     "precision": 0.23076923076923078,
     "cobertura": 0.75,
     "f1": 0.3529411764705882
   },
   {
-    "consulta": "¿Las habitaciones estándar incluyen estacionamiento?",
-    "respuesta": "La inclusión del estacionamiento en las habitaciones estándar depende de las políticas de cada hotel, por lo que se recomienda verificarlo directamente con el establecimiento.",
-    "precision": 0.12,
-    "cobertura": 0.6,
-    "f1": 0.19999999999999998
+    "consulta": "En el Hotel Amaru de Arica, ¿A qué hora puedo hacer el check-in? ¿Hay early check-in?",
+    "respuesta": "El horario de check-in en el Hotel Amaru de Arica es a partir de las 15:00 horas y sí ofrecen la posibilidad de realizar early check-in sujeto a la disponibilidad de habitaciones.",
+    "precision": 0.25,
+    "cobertura": 0.7272727272727273,
+    "f1": 0.37209302325581395
   },
   {
-    "consulta": "¿Qué atractivo turístico está cerca del hotel?",
-    "respuesta": "Por favor indícame el nombre o la ubicación del hotel para poder decirte qué atractivos turísticos se encuentran cerca.",
-    "precision": 0.15789473684210525,
-    "cobertura": 0.3333333333333333,
-    "f1": 0.21428571428571427
-  },
-  {
-    "consulta": "¿Cuántos tipos de habitación ofrece el hotel?",
-    "respuesta": "Para saber cuántos tipos de habitación ofrece el hotel, necesito que me indiques de qué establecimiento se trata.",
-    "precision": 0.3333333333333333,
-    "cobertura": 0.8571428571428571,
-    "f1": 0.48
-  },
-  {
-    "consulta": "¿El hotel tiene restaurant?",
-    "respuesta": "Para confirmarte si el hotel tiene restaurante, necesito que me indiques el nombre del establecimiento específico al que te refieres.",
-    "precision": 0.15,
-    "cobertura": 0.3333333333333333,
-    "f1": 0.20689655172413793
-  },
-  {
-    "consulta": "¿En qué dirección está el Hotel Amaru?",
-    "respuesta": "El Hotel Amaru se encuentra en la Cuesta San Blas 541, en el centro histórico de Cusco, Perú.",
-    "precision": 0.2222222222222222,
-    "cobertura": 0.4444444444444444,
-    "f1": 0.2962962962962963
-  },
-  {
-    "consulta": "¿En qué ciudad está el Hotel Amaru?",
-    "respuesta": "El Hotel Amaru está ubicado en la ciudad de Cusco, Perú.",
-    "precision": 0.36363636363636365,
-    "cobertura": 0.6666666666666666,
-    "f1": 0.4705882352941177
-  },
-  {
-    "consulta": "¿Cuál es el teléfono de reservas del hotel?",
-    "respuesta": "Por favor, indica el nombre del hotel para poder facilitarte su teléfono de reservas.",
-    "precision": 0.2857142857142857,
-    "cobertura": 0.4444444444444444,
-    "f1": 0.34782608695652173
-  },
-  {
-    "consulta": "¿Cuál es el correo de ventas y reservas?",
-    "respuesta": "Por favor, especifica el nombre de la empresa o hotel del cual necesitas la información para poder proporcionarte el correo electrónico de ventas y reservas correspondiente.",
-    "precision": 0.07692307692307693,
-    "cobertura": 0.5,
-    "f1": 0.13333333333333336
-  },
-  {
-    "consulta": "¿A qué hora puedo hacer el check-in?",
-    "respuesta": "El horario habitual de check-in suele ser a partir de las 14:00 o 15:00 horas, aunque te sugiero verificarlo directamente con tu alojamiento ya que puede variar según el establecimiento.",
-    "precision": 0.13333333333333333,
-    "cobertura": 0.36363636363636365,
-    "f1": 0.1951219512195122
-  },
-  {
-    "consulta": "¿Hasta qué hora debo dejar la habitación?",
-    "respuesta": "Por lo general la hora límite de salida suele ser entre las 11:00 y las 12:00 del mediodía, pero es recomendable confirmarlo directamente con la recepción de su alojamiento.",
-    "precision": 0.13793103448275862,
-    "cobertura": 0.36363636363636365,
-    "f1": 0.2
+    "consulta": "En el Hotel Amaru de Arica, ¿Hasta qué hora debo dejar la habitación?",
+    "respuesta": "Debes dejar la habitación del Hotel Amaru de Arica hasta las 12:00 del mediodía.",
+    "precision": 0.21428571428571427,
+    "cobertura": 0.2727272727272727,
+    "f1": 0.23999999999999996
   },
   {
     "consulta": "¿El Hotel Amaru está en Iquique?",
-    "respuesta": "No, el Hotel Amaru no se encuentra en Iquique, sino en San Pedro de Atacama.",
-    "precision": 0.26666666666666666,
+    "respuesta": "Sí, el Hotel Amaru está ubicado en la ciudad de Iquique, Chile.",
+    "precision": 0.3333333333333333,
     "cobertura": 0.6666666666666666,
-    "f1": 0.3809523809523809
+    "f1": 0.4444444444444444
   },
   {
-    "consulta": "¿Las habitaciones estándar tienen aire acondicionado?",
-    "respuesta": "Generalmente las habitaciones estándar cuentan con aire acondicionado, pero es aconsejable confirmarlo directamente con el hotel antes de reservar.",
-    "precision": 0.10526315789473684,
-    "cobertura": 0.4,
-    "f1": 0.16666666666666666
-  },
-  {
-    "consulta": "¿El hotel está lejos del Morro de Arica?",
-    "respuesta": "La distancia depende de la ubicación específica de su hotel, pero la mayoría de los alojamientos situados en el centro de Arica se encuentran a solo unos minutos del Morro de Arica.",
-    "precision": 0.21875,
-    "cobertura": 0.7,
+    "consulta": "¿Las habitaciones estándar del Hotel Amaru de Arica tienen aire acondicionado?",
+    "respuesta": "No, las habitaciones estándar del Hotel Amaru de Arica no cuentan con aire acondicionado, sino que disponen de ventilador.",
+    "precision": 0.21052631578947367,
+    "cobertura": 0.8,
     "f1": 0.3333333333333333
   },
   {
-    "consulta": "¿Las habitaciones superiores carecen de frigobar?",
-    "respuesta": "No, por lo general las habitaciones superiores no carecen de frigobar, sino que suelen incluirlo entre sus comodidades.",
-    "precision": 0.2222222222222222,
+    "consulta": "¿El Hotel Amaru de Arica está lejos del Morro de Arica?",
+    "respuesta": "No, el Hotel Amaru no está lejos del Morro de Arica, sino muy cerca, ubicado a pocos minutos a pie en el centro histórico de la ciudad.",
+    "precision": 0.3333333333333333,
+    "cobertura": 0.9,
+    "f1": 0.48648648648648646
+  },
+  {
+    "consulta": "¿Las habitaciones superiores del Hotel Amaru de Arica carecen de frigobar?",
+    "respuesta": "No, las habitaciones superiores del Hotel Amaru de Arica sí cuentan con frigobar entre sus comodidades.",
+    "precision": 0.25,
     "cobertura": 0.8,
-    "f1": 0.3478260869565218
+    "f1": 0.38095238095238093
   }
 ]

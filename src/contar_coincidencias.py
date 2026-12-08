@@ -92,109 +92,109 @@ def calcular_metricas(
 casos: list[tuple] = [
     # --- respuestas largas, sin instrucción ---
     (
-        "¿Qué tipos de habitación ofrece el Hotel Amaru?",
+        "¿Qué tipos de habitación ofrece el Hotel Amaru de Arica?",
         "El Hotel Amaru ofrece habitaciones single, doble, triple y cuádruple, "
         "en versión estándar y superior.",
     ),
     (
-        "¿Dónde está ubicado el Hotel Amaru?",
+        "¿Dónde está ubicado el Hotel Amaru de Arica?",
         "El Hotel Amaru está en Rafael Sotomayor 490, en el centro de Arica, "
         "a pasos del Morro.",
     ),
     (
-        "¿Qué servicios incluye una habitación superior?",
+        "¿Qué servicios incluye una habitación superior del Hotel Amaru de Arica?",
         "La habitación superior incluye aire acondicionado, frigobar, baño "
         "privado, WiFi y TV cable.",
     ),
     (
-        "¿El hotel tiene salones para eventos?",
+        "¿El Hotel Amaru de Arica tiene salones para eventos?",
         "Sí, el Hotel Amaru tiene salones equipados para eventos sociales y "
         "corporativos.",
     ),
     (
-        "¿Qué ofrece el restaurant del hotel?",
+        "¿Qué ofrece el restaurant del Hotel Amaru de Arica?",
         "El restaurant del hotel renueva su carta cada temporada según los "
         "ingredientes de estación.",
     ),
     # --- respuestas de una frase (instrucción de brevedad) ---
     (
-        "¿Qué diferencia hay entre una habitación estándar y una superior?",
+        "¿Qué diferencia hay entre una habitación estándar y una superior del Hotel Amaru de Arica?",
         "La superior tiene aire acondicionado y frigobar; la estándar, "
         "ventilador.",
         BREVE,
     ),
     (
-        "¿Qué incluye una habitación estándar?",
+        "¿Qué incluye una habitación estándar del Hotel Amaru de Arica?",
         "La estándar incluye ventilador, baño privado, WiFi, TV cable y "
         "estacionamiento.",
         BREVE,
     ),
-    ("¿Las habitaciones tienen WiFi?", "Sí, todas incluyen WiFi.", BREVE),
+    ("¿Las habitaciones del Hotel Amaru de Arica tienen WiFi?", "Sí, todas incluyen WiFi.", BREVE),
     (
-        "¿Las habitaciones estándar incluyen estacionamiento?",
+        "¿Las habitaciones estándar del Hotel Amaru de Arica incluyen estacionamiento?",
         "Sí, las estándar incluyen estacionamiento.",
         BREVE,
     ),
     (
-        "¿Qué atractivo turístico está cerca del hotel?",
+        "¿Qué atractivo turístico está cerca del Hotel Amaru de Arica?",
         "El Morro de Arica está a pasos del hotel.",
         BREVE,
     ),
     (
-        "¿Cuántos tipos de habitación ofrece el hotel?",
+        "¿Cuántos tipos de habitación ofrece el Hotel Amaru de Arica?",
         "El hotel ofrece cuatro tipos de habitación.",
         BREVE,
     ),
     (
-        "¿El hotel tiene restaurant?",
+        "¿El Hotel Amaru de Arica tiene restaurant?",
         "Sí, el hotel tiene restaurant con carta de temporada.",
         BREVE,
     ),
     # --- datos verificables: dirección, contacto y horarios ---
     (
-        "¿En qué dirección está el Hotel Amaru?",
+        "¿En qué dirección está el Hotel Amaru de Arica?",
         "El Hotel Amaru está en Rafael Sotomayor 490, Arica.",
         BREVE,
     ),
     (
-        "¿En qué ciudad está el Hotel Amaru?",
+        "¿En qué ciudad está el Hotel Amaru de Arica?",
         "El hotel está en Arica, Chile.",
         BREVE,
     ),
     (
-        "¿Cuál es el teléfono de reservas del hotel?",
+        "¿Cuál es el teléfono de reservas del Hotel Amaru de Arica?",
         "El teléfono de reservas es +56 58 2 224444.",
         BREVE,
     ),
     (
-        "¿Cuál es el correo de ventas y reservas?",
+        "¿Cuál es el correo de ventas y reservas del Hotel Amaru de Arica?",
         "El correo es ventasyreservas@hotelamaru.cl.",
         BREVE,
     ),
     (
-        "¿A qué hora puedo hacer el check-in?",
+        "En el Hotel Amaru de Arica, ¿A qué hora puedo hacer el check-in? ¿Hay early check-in?",
         "El check-in es desde las 15:00 y hay early check-in consultando.",
         BREVE,
     ),
     (
-        "¿Hasta qué hora debo dejar la habitación?",
+        "En el Hotel Amaru de Arica, ¿Hasta qué hora debo dejar la habitación?",
         "El check-out es hasta las 12:00 y hay late check-out consultando.",
         BREVE,
     ),
     # --- respuestas de si/no con negación ---
     ("¿El Hotel Amaru está en Iquique?", "No, el hotel está en Arica.", BREVE),
     (
-        "¿Las habitaciones estándar tienen aire acondicionado?",
+        "¿Las habitaciones estándar del Hotel Amaru de Arica tienen aire acondicionado?",
         "No, las estándar tienen ventilador.",
         BREVE,
     ),
     (
-        "¿El hotel está lejos del Morro de Arica?",
+        "¿El Hotel Amaru de Arica está lejos del Morro de Arica?",
         "No, el hotel está a pasos del Morro de Arica.",
         BREVE,
     ),
     (
-        "¿Las habitaciones superiores carecen de frigobar?",
+        "¿Las habitaciones superiores del Hotel Amaru de Arica carecen de frigobar?",
         "No, las superiores incluyen frigobar.",
         BREVE,
     ),

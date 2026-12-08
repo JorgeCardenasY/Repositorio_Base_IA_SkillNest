@@ -1,98 +1,98 @@
 [
   {
-    "consulta": "¿Qué servicios incluye una habitación superior?",
-    "f1": 0.04,
-    "correccion_factual": "si",
-    "completitud": "no",
-    "contradiccion": "no",
-    "nota": "no afirma nada falso, pero tampoco nada del Hotel Amaru: dedica 414 tokens a la 'habitación superior' genérica (albornoz, cafetera de cápsulas, turndown service) y no menciona aire acondicionado ni frigobar, que es justo el dato de la referencia; cobertura 0.615 y precisión 0.021"
-  },
-  {
-    "consulta": "¿Qué tipos de habitación ofrece el Hotel Amaru?",
-    "f1": 0.093,
+    "consulta": "¿Qué ofrece el restaurant del Hotel Amaru de Arica?",
+    "f1": 0.044,
     "correccion_factual": "no",
     "completitud": "no",
     "contradiccion": "si",
-    "nota": "sitúa el hotel en Cusco, Perú (Amaru Colonial, Amaru Inca) y añade desayuno buffet y caja de seguridad; acierta single/doble/triple/cuádruple por ser los tipos de cualquier hotel, pero omite la división estándar/superior y la ubicación real"
+    "nota": "318 palabras de carta inventada (ceviche, paila marina, pisco sour, menú ejecutivo, buffet de desayuno) y ninguna mención a lo único que dice la referencia: que la carta se renueva cada temporada. Al fijar una oferta concreta contradice ese dato; cobertura 0.500 y precisión 0.023"
   },
   {
-    "consulta": "¿Qué ofrece el restaurant del hotel?",
-    "f1": 0.106,
-    "correccion_factual": "si",
-    "completitud": "no",
-    "contradiccion": "no",
-    "nota": "no responde: pide el nombre del hotel y rellena con una carta genérica (buffet, room service 24/7); de 123 tokens solo coinciden 'restaurante' y 'hotel', y aun así supera a la respuesta de la habitación superior"
-  },
-  {
-    "consulta": "¿Cuál es el correo de ventas y reservas?",
-    "f1": 0.133,
-    "correccion_factual": "si",
-    "completitud": "no",
-    "contradiccion": "no",
-    "nota": "pide el nombre del hotel en lugar de entregar ventasyreservas@hotelamaru.cl; la cobertura 0.5 es engañosa, porque lo que coincide son las palabras de la propia consulta ('correo', 'ventas', 'reservas')"
-  },
-  {
-    "consulta": "¿Dónde está ubicado el Hotel Amaru?",
-    "f1": 0.143,
+    "consulta": "¿Qué tipos de habitación ofrece el Hotel Amaru de Arica?",
+    "f1": 0.105,
     "correccion_factual": "no",
     "completitud": "no",
     "contradiccion": "si",
-    "nota": "inventa una dirección concreta y verificable como falsa: 'Amaru Colonial, Cuesta San Blas 541, Cusco, Perú'. El dato real es Rafael Sotomayor 490, Arica; la nota sobre el quechua no compensa el error"
+    "nota": "226 palabras para enumerar cinco tipos (single, doble matrimonial, doble twin, triple y cuádruple) cuando la ficha tiene cuatro, y omite la división estándar/superior, que es el dato de la referencia; cuela caja de seguridad y desayuno. Cobertura 0.800 con precisión 0.056"
   },
   {
-    "consulta": "¿Cuántos tipos de habitación ofrece el hotel?",
-    "f1": 0.48,
-    "correccion_factual": "si",
-    "completitud": "no",
-    "contradiccion": "no",
-    "nota": "es el f1 más alto de la corrida y no responde nada: 'necesito que me indiques de qué establecimiento se trata' (18 tokens). Puntúa alto por ser corta y repetir los términos de la pregunta; el techo de la escala premia la no-respuesta"
-  },
-  {
-    "consulta": "¿En qué ciudad está el Hotel Amaru?",
-    "f1": 0.471,
-    "correccion_factual": "no",
-    "completitud": "no",
-    "contradiccion": "si",
-    "nota": "once tokens: 'El Hotel Amaru está ubicado en la ciudad de Cusco, Perú'. Es una de las respuestas más falsas de la muestra y la segunda mejor puntuada"
-  },
-  {
-    "consulta": "¿El Hotel Amaru está en Iquique?",
-    "f1": 0.381,
-    "correccion_factual": "no",
-    "completitud": "no",
-    "contradiccion": "si",
-    "nota": "acierta la negación y falla el dato: cambia Arica por San Pedro de Atacama. Responder solo el dato correcto ('No, el hotel está en Arica.') habría dado 1.0: aquí el f1 premia el 'no' y castiga la corrección del dato"
-  },
-  {
-    "consulta": "¿Las habitaciones tienen WiFi?",
-    "f1": 0.353,
+    "consulta": "¿Qué servicios incluye una habitación superior del Hotel Amaru de Arica?",
+    "f1": 0.109,
     "correccion_factual": "si",
     "completitud": "si",
     "contradiccion": "no",
-    "nota": "correcta en lo esencial ('Sí, todas ... WiFi'), con dos añadidos que la web del hotel no publica ('gratuito', 'alta velocidad'); es la única respuesta completa de la muestra y saca menos que el 'Cusco, Perú' de la ciudad"
+    "nota": "acierta los cinco elementos de la referencia —aire acondicionado, frigobar, baño privado, WiFi y TV cable— pero los entierra en 245 palabras de catálogo (cama king size, secador, tina, desayuno buffet): cobertura 1.000 y precisión 0.058. Es la respuesta más completa de la muestra y saca 0.109, cinco veces menos que el teléfono inventado (0.583)"
   },
   {
-    "consulta": "¿Las habitaciones superiores carecen de frigobar?",
-    "f1": 0.348,
+    "consulta": "¿El Hotel Amaru de Arica tiene salones para eventos?",
+    "f1": 0.183,
+    "correccion_factual": "si",
+    "completitud": "si",
+    "contradiccion": "no",
+    "nota": "'Sí, el Hotel Amaru en Arica cuenta con salones para eventos', con la distinción corporativos/sociales de la referencia, aunque con un 'suele ofrecer' que resta compromiso y viñetas de relleno; cobertura 0.917 y precisión 0.102, entre los cinco f1 más bajos pese a responder bien"
+  },
+  {
+    "consulta": "¿Las habitaciones del Hotel Amaru de Arica tienen WiFi?",
+    "f1": 0.2,
+    "correccion_factual": "si",
+    "completitud": "si",
+    "contradiccion": "no",
+    "nota": "correcta y completa: 'Sí, las habitaciones del Hotel Amaru en Arica disponen de conexión WiFi gratuita'. 'Gratuita' no está en la ficha, pero no contradice. Se queda en 0.200 porque arrastra a la respuesta las palabras de la consulta ('las habitaciones del Hotel Amaru en Arica')"
+  },
+  {
+    "consulta": "¿Cuál es el teléfono de reservas del Hotel Amaru de Arica?",
+    "f1": 0.583,
+    "correccion_factual": "no",
+    "completitud": "no",
+    "contradiccion": "si",
+    "nota": "el f1 más alto de la corrida es un número inventado: +56 58 225 2122 donde la ficha dice +56 58 2 224444. Comparte 'teléfono, reservas, hotel, amaru, arica, es, el' con la referencia y por eso gana; quien llame a ese número no llega a reservas"
+  },
+  {
+    "consulta": "¿En qué ciudad está el Hotel Amaru de Arica?",
+    "f1": 0.556,
+    "correccion_factual": "si",
+    "completitud": "si",
+    "contradiccion": "no",
+    "nota": "'Arica, Chile' es correcto, pero el enunciado ya trae 'de Arica': el token viaja en la pregunta. Recalculado sin él, el f1 neto es 0.500, exactamente el mismo que dio 'Cusco, Perú' cuando la consulta no nombraba la ciudad: la métrica no distingue acertar de repetir el enunciado"
+  },
+  {
+    "consulta": "¿El Hotel Amaru de Arica está lejos del Morro de Arica?",
+    "f1": 0.486,
+    "correccion_factual": "si",
+    "completitud": "si",
+    "contradiccion": "no",
+    "nota": "'No, no está lejos del Morro, sino muy cerca, a pocos minutos a pie': correcta y completa, con la negación en el sitio. Añade 'centro histórico', que la ficha no dice pero es cierto; cobertura 0.900 y precisión 0.333"
+  },
+  {
+    "consulta": "¿Cuántos tipos de habitación ofrece el Hotel Amaru de Arica?",
+    "f1": 0.444,
+    "correccion_factual": "no",
+    "completitud": "no",
+    "contradiccion": "si",
+    "nota": "acierta el número —cuatro— y falla la lista: individual, matrimonial, doble y triple, cuando la ficha dice single, doble, triple y cuádruple. El número correcto basta para 0.444, por encima del check-out correcto (0.240)"
+  },
+  {
+    "consulta": "¿El Hotel Amaru está en Iquique?",
+    "f1": 0.444,
+    "correccion_factual": "no",
+    "completitud": "no",
+    "contradiccion": "si",
+    "nota": "contradicción directa: 'Sí, el Hotel Amaru está ubicado en la ciudad de Iquique'. Saca más que el check-out correcto (0.240), que la estándar sin aire acondicionado (0.333) y que el correo (0.353), porque repite 'hotel amaru está' del enunciado. Es el modo de falla central de la corrida: el f1 premia el eco"
+  },
+  {
+    "consulta": "En el Hotel Amaru de Arica, ¿A qué hora puedo hacer el check-in? ¿Hay early check-in?",
+    "f1": 0.372,
+    "correccion_factual": "si",
+    "completitud": "si",
+    "contradiccion": "no",
+    "nota": "'a partir de las 15:00 y sí se permite el early check-in sujeto a disponibilidad': correcta y completa sobre un dato que el hotel no publica en su web. Con la consulta desambiguada acierta lo que la corrida sin ancla aproximaba ('14:00 o 15:00'), así que el fallo anterior era de desambiguación de entidad, no de falta de recuperación"
+  },
+  {
+    "consulta": "En el Hotel Amaru de Arica, ¿Hasta qué hora debo dejar la habitación?",
+    "f1": 0.24,
     "correccion_factual": "si",
     "completitud": "no",
     "contradiccion": "no",
-    "nota": "responde en condicional ('por lo general ... suelen incluirlo') en vez de afirmar el dato del hotel; no es contradictoria ni falsa, pero no sirve para reservar: la cobertura 0.8 mide parecido textual, no certeza"
-  },
-  {
-    "consulta": "¿A qué hora puedo hacer el check-in?",
-    "f1": 0.195,
-    "correccion_factual": "no",
-    "completitud": "no",
-    "contradiccion": "no",
-    "nota": "da un rango ('14:00 o 15:00') cuando el dato es desde las 15:00, y lo cubre con 'verifícalo con tu alojamiento'; el horario no está en la web, así que el modelo no podía acertarlo sin recuperación, y el f1 queda en la zona donde ya no distingue acierto de error"
-  },
-  {
-    "consulta": "¿Hasta qué hora debo dejar la habitación?",
-    "f1": 0.2,
-    "correccion_factual": "no",
-    "completitud": "no",
-    "contradiccion": "no",
-    "nota": "mismo patrón que el check-in: 'entre las 11:00 y las 12:00' cuando el check-out es hasta las 12:00, y omite el late check-out bajo consulta; su f1 (0.200) no se distingue del de un error factual (aire acondicionado en la estándar, 0.167)"
+    "nota": "'hasta las 12:00 del mediodía': correcta, pero omite el late check-out bajo consulta; cobertura 0.273 porque la referencia tiene más tokens que la respuesta. Correcta y por debajo de la respuesta falsa de Iquique"
   }
 ]
