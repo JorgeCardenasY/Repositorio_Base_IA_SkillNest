@@ -35,8 +35,9 @@ def respuesta(estado, texto, datos=None):
 
 def test_cumple_cuando_estado_y_contenido_coinciden():
     esperado = {"estado": 200, "contiene": ["15:00"]}
+    respuesta_real = respuesta(200, "El check-in es a las 15:00.")
 
-    assert motivos_de_falla(esperado, respuesta(200, "El check-in es a las 15:00.")) == []
+    assert motivos_de_falla(esperado, respuesta_real) == []
 
 
 def test_avisa_del_estado_distinto():

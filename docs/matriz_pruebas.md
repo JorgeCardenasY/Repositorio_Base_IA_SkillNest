@@ -31,4 +31,3 @@ una matriz en verde.
 
 Este registro se regenera con `python ejecutar_matriz.py --escribir`; la sección
 de arriba es la única parte escrita a mano.
-

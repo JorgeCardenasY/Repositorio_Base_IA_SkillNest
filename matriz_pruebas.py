@@ -6,10 +6,10 @@ escenario. No repite lo que ya cubre ``matriz_modelo.py``.
 
 | Requisito | Técnica | Escenario | Tipo |
 |---|---|---|---|
-| RF-01, RF-02, RF-03 | representación (sin tildes ni mayúsculas) | hora de salida de la habitación | válido |
-| RF-01 | ausencia (cuerpo sin el campo ``pregunta``) | falta el campo obligatorio | inválido |
+| RF-01, RF-02, RF-03 | representación (sin tildes ni mayúsculas) | hora de salida | válido |
+| RF-01 | ausencia (cuerpo sin el campo ``pregunta``) | falta el campo | inválido |
 | RF-01 | límite y uno más | pregunta de 501 caracteres | borde |
-| RF-04 | existe en forma, no en el corpus | equipaje con el vocabulario del check-out | borde |
+| RF-04 | existe en forma, no en el corpus | equipaje y check-out | borde |
 
 Lo esperado sale de la ficha y del corpus, nunca de lo que el servicio hace hoy:
 el máximo de 500 caracteres está en ``servicio/esquemas.py`` y en RF-01, y el
