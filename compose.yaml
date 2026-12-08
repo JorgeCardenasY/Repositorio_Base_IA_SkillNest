@@ -1,0 +1,32 @@
+# Composición del Hotel Amaru (U3.3-05).
+# Dos servicios: la API que responde con fuentes y la interfaz que la consulta.
+# Las direcciones entre servicios usan el nombre del servicio, nunca localhost.
+name: hotel-amaru
+
+services:
+  api:
+    build: .
+    image: hotel-amaru/api:0.1
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ENTORNO: ${ENTORNO:-desarrollo}
+      MODELO: ${MODELO:-gemini-flash-latest}
+    ports:
+      - "8000:8000"
+    volumes:
+      # El índice se conserva entre arranques: los embeddings se pagan una vez.
+      - indice:/app/vectorstore
+
+  interfaz:
+    build: ./interfaz
+    image: hotel-amaru/interfaz:0.1
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  indice:

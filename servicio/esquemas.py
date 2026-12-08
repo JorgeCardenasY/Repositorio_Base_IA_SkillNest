@@ -62,9 +62,20 @@ class Documento(BaseModel):
 
 
 class Salud(BaseModel):
-    """Respuesta de la comprobación de salud."""
+    """Respuesta de la comprobación de salud.
+
+    Informa el entorno y si hay clave de modelo, nunca la clave: así quien
+    revisa el despliegue sabe qué configuración recibió el contenedor sin que
+    el secreto salga del proceso.
+    """
 
     estado: str = Field(description="ok cuando el servicio está atendiendo.")
+    entorno: str = Field(
+        description="Entorno declarado en la variable ENTORNO; por omisión, desarrollo."
+    )
+    modelo: str = Field(
+        description="configurado si hay clave de modelo; sin clave si no la hay."
+    )
 
 
 class CampoInvalido(BaseModel):

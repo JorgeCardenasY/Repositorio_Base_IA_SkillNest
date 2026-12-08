@@ -10,7 +10,7 @@ Arranque:
 
 from fastapi import FastAPI, HTTPException, Path
 
-from servicio import logica
+from servicio import config, logica
 from servicio.errores import registrar
 from servicio.esquemas import Consulta, Documento, Error, Respuesta, Salud
 
@@ -38,8 +38,9 @@ RESPUESTAS_DOCUMENTO = {
 
 @app.get("/salud", response_model=Salud, summary="Comprobacion de salud", tags=["servicio"])
 def salud():
-    """Responde ok mientras el servicio esté atendiendo."""
-    return {"estado": "ok"}
+    """Responde ok e informa entorno y si hay clave, nunca la clave."""
+    modelo = "configurado" if config.modelo_configurado() else "sin clave"
+    return {"estado": "ok", "entorno": config.entorno(), "modelo": modelo}
 
 
 @app.post(

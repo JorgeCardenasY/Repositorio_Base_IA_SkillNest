@@ -17,7 +17,7 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Costo y latencia | ✅ Operativos | `src/consulta_y_consumo.py`, `src/consumir_gemini.py` |
 | Consistencia | 🟡 Implementada; última corrida: `HotelAmaru` 3/3 y `HotelSpaLasTaguas` 1/3 | `prompts/registro.json` |
 | Comparativas Gemini/DeepSeek | ✅ Operativas | `src/comparativa_pricing_hotel.py`, `src/comparativa_pricing_img.py` |
-| Documentación por fichero | ✅ 35 fichas | `docs/readmes/` |
+| Documentación por fichero | ✅ 45 fichas | `docs/readmes/` |
 | Indexación del corpus | ✅ 42 chunks con embeddings reales | `src/indexar_corpus.py` |
 | Recuperación y citas | ✅ Operativa: contexto numerado y cita `[n]` | `src/recuperacion.py` |
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
@@ -25,18 +25,28 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Servicio HTTP | ✅ Cuatro endpoints FastAPI, con umbral y errores unificados | `servicio/main.py` |
 | Pruebas automatizadas | ✅ 138 casos en pytest | `src/test_*.py`, `tests/test_api.py` |
 | Registro de pruebas del servicio | ✅ 15 de 15 casos cumplidos | `docs/registro_pruebas.md` |
+| Imagen de la API | ✅ 7 de 7 reglas del Dockerfile y 6 de 6 de la imagen | `Dockerfile` |
+| Composición de servicios | ✅ API e interfaz en `healthy`; 7 de 7 del stack | `compose.yaml` |
+| Secretos fuera de la imagen | ✅ 5 de 5 comprobaciones | `buscar_secretos.py` |
+| Entrega completa | ✅ 7 de 7 comprobaciones | `verificar_entrega.py` |
 
 
-Pendiente además: integración continua y empaquetado. Las limitaciones y fallos conocidos se detallan en [Problemas conocidos](#problemas-conocidos).
+Pendiente además: integración continua y empaquetado. Las limitaciones y fallos conocidos se detallan en [Problemas frecuentes](#problemas-frecuentes).
 
 
 
 ## Requisitos
 
-Sigue las siguientes indicaciones:</br>
-1. Instalar git y un IDE acorde a tu sistema operativo.
+Para ejecutar la solución como se documenta aquí, con contenedores:
 
+- Docker con Compose. Comprueba con `docker compose version`.
+- Los puertos **8000** y **8080** libres en tu equipo.
+
+Para trabajar el código en tu equipo, además:
+
+1. Instalar git y un IDE acorde a tu sistema operativo.
 2. Obtén una llave de Google Gemini en https://aistudio.google.com/api-keys. Para las comparativas también necesitas una de DeepSeek: https://platform.deepseek.com/api_keys.
+3. Python 3.10 o superior (el servicio se prueba con 3.11).
 
 ## Cómo empezar (instalación)
 
@@ -59,10 +69,14 @@ Sigue las siguientes indicaciones:</br>
 5. Instala las dependencias del proyecto:
 
    ```bash
-   pip install -r requirements.txt
+   pip install -r requirements-dev.txt
    ```
 
-## Variables de entorno
+   `requirements.txt` es lo que instala la imagen de la API; `requirements-dev.txt`
+   agrega lo que solo se usa en tu equipo: `pytest`, el cliente HTTP de los
+   verificadores y la demo de `app.py`.
+
+## Configuración
 
 6. Copia `.env.example` a un fichero nuevo llamado `.env`:
 
@@ -70,7 +84,81 @@ Sigue las siguientes indicaciones:</br>
    cp .env.example .env
    ```
 
-   En PowerShell: `Copy-Item .env.example .env`. Luego completa las llaves y modelos (Gemini y, si vas a usar las comparativas, DeepSeek).
+   En PowerShell: `Copy-Item .env.example .env`. Ese archivo no se sube a git
+   (está en `.gitignore`) ni entra en la imagen (está en `.dockerignore`).
+
+7. Completa los valores en `.env`. Las tres primeras son las que lee el
+   contenedor de la API:
+
+| Variable | Tipo | De dónde sale | Si falta o queda vacía |
+|---|---|---|---|
+| `GEMINI_API_KEY` | Secreto | https://aistudio.google.com/api-keys | El servicio arranca igual y `/salud` informa `sin clave`; las consultas responden error |
+| `ENTORNO` | Configuración | Tú lo eliges: `desarrollo` o `produccion` | Vale `desarrollo` |
+| `MODELO` | Configuración | Nombre del modelo de Gemini | Vale `gemini-flash-latest` |
+| `DEEPSEEK_API_KEY` | Secreto | https://platform.deepseek.com/api_keys | Solo afecta a las comparativas de costo |
+
+   Las demás (`modelo_DS_Pro`, `modelo_DS_Flash`, `modelo`) son etiquetas de las
+   comparativas y no las lee el servicio.
+
+## Cómo arrancar
+
+8. Con Docker en marcha y los puertos libres, desde la raíz del repositorio:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   La composición de `compose.yaml` levanta dos servicios: la API del hotel y una
+   interfaz web mínima que la consulta. La primera vez se construyen las dos
+   imágenes y el contenedor de la API indexa el corpus (42 embeddings); las
+   siguientes veces reutiliza el índice guardado en el volumen `indice`.
+
+   Cuando termine, `docker compose ps` debe mostrar los dos servicios en
+   `healthy`, y quedan disponibles en:
+
+| Servicio | Dirección | Qué es |
+|---|---|---|
+| `api` | http://127.0.0.1:8000/docs | La API del hotel, con su documentación |
+| `interfaz` | http://127.0.0.1:8080 | La interfaz web mínima, para probarla desde el navegador |
+
+## Cómo comprobar que funciona
+
+Paso a paso, y qué debe aparecer en cada uno:
+
+1. `docker compose ps` muestra `api` e `interfaz` con estado `healthy`.
+2. `curl http://127.0.0.1:8000/salud` responde `{"estado":"ok",...}` e informa
+   el `entorno` y si hay clave (`modelo`), nunca la clave.
+3. Abre http://127.0.0.1:8080, escribe una pregunta del corpus y pulsa
+   Preguntar: debe aparecer la respuesta con sus fuentes.
+4. Los verificadores de la unidad, en este orden y desde la raíz:
+
+   ```bash
+   python verificar_dockerfile.py                  # 7 de 7 reglas cumplidas
+   python verificar_dockerfile.py interfaz/Dockerfile
+   python buscar_secretos.py hotel-amaru/api:0.1   # 5 de 5 comprobaciones cumplidas
+   python verificar_imagen.py                      # 6 de 6, sobre la imagen sola
+   python verificar_stack.py                       # 7 de 7, sobre la composición
+   python verificar_entrega.py                     # 7 de 7, sobre la entrega completa
+   ```
+
+   `verificar_stack.py` levanta la composición, ejecuta los casos de `casos.py`
+   contra la API y la apaga al terminar. `verificar_imagen.py` hace lo mismo con
+   un solo contenedor de la imagen, en el puerto 8099. Los dos gastan cuota.
+
+5. El registro de la revisión de un par está en
+   [`docs/verificacion_cruzada.md`](docs/verificacion_cruzada.md).
+
+## Cómo detener
+
+9. Apaga todo y elimina contenedores y red:
+
+   ```bash
+   docker compose down
+   ```
+
+   El volumen `indice` se conserva, así que el próximo arranque no vuelve a
+   indexar. Para borrarlo también y empezar de cero:
+   `docker compose down -v`.
 
 ## Scripts y costo en consultas
 
@@ -97,13 +185,19 @@ Sigue las siguientes indicaciones:</br>
    | `python verificar_servicio.py` | Seis comprobaciones: `/docs`, descripciones y CA-01 a CA-04 | 2 embeddings + 1 generación |
    | `python cliente_externo.py` | Los 15 casos de `casos.py` contra el servicio en marcha | 2 embeddings + 1 generación |
    | `python registrar_pruebas.py` | Lo anterior, y escribe `docs/registro_pruebas.md` | 2 embeddings + 1 generación |
+   | `docker compose up -d --build` | Levanta la API y la interfaz en contenedores (`8000` y `8080`) | 42 embeddings la primera vez |
+   | `python verificar_dockerfile.py` | Las siete reglas del Dockerfile; acepta la ruta de otro Dockerfile | 0 |
+   | `python buscar_secretos.py hotel-amaru/api:0.1` | Cinco comprobaciones de secretos, en el repositorio y en la imagen | 0 |
+   | `python verificar_imagen.py` | Seis comprobaciones sobre la imagen sola, en el puerto `8099` | 42 embeddings la primera vez + 15 casos |
+   | `python verificar_stack.py` | Siete comprobaciones sobre la composición; la levanta y la apaga | 42 embeddings la primera vez + 15 casos |
+   | `python verificar_entrega.py` | Siete comprobaciones sobre la entrega completa | 0 |
    | `python app.py` | Prueba con `cowsay` | 0 |
 
    La suite de pruebas (`src/test_*.py` y `tests/test_api.py`) no hace consultas reales: ver [Pruebas automatizadas](#pruebas-automatizadas).
 
 ## El servicio HTTP
 
-`servicio/` expone la funcionalidad del hotel con FastAPI en cuatro rutas: `GET /salud`, `POST /consulta`, `GET /documentos` y `GET /documentos/{nombre}`. La lógica RAG sigue en `src/`; el servicio solo la envuelve, aplica un umbral de similitud antes de generar y unifica los errores en `{codigo, mensaje}`.
+`servicio/` expone la funcionalidad del hotel con FastAPI en cuatro rutas: `GET /salud`, `POST /consulta`, `GET /documentos` y `GET /documentos/{nombre}`. La lógica RAG sigue en `src/`; el servicio solo la envuelve, aplica un umbral de similitud antes de generar y unifica los errores en `{codigo, mensaje}`. `GET /salud` responde `estado`, `entorno` y `modelo` (`configurado` o `sin clave`), nunca la clave: el servicio arranca sin ella y la lectura del entorno vive en `servicio/config.py`.
 
 ```bash
 uvicorn servicio.main:app --reload                 # desde la raíz, no desde servicio/
@@ -117,22 +211,28 @@ El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/reg
 ## Estructura de carpetas
 
 - `src/` : almacena el código fuente del proyecto: cliente, pipeline, corpus, recuperación y medición.
-- `servicio/` : la capa HTTP del hotel (`main.py`, `logica.py`, `esquemas.py`, `errores.py`).
+- `servicio/` : la capa HTTP del hotel (`main.py`, `logica.py`, `esquemas.py`, `errores.py`, `config.py`).
+- `interfaz/` : el segundo servicio, una interfaz web mínima con su `Dockerfile`, su `requirements.txt` y su `.dockerignore`.
 - `docs/` : documentación técnica del proyecto y de orientación en la fase de proyecto (**!= PRODUCCIÓN**).
+- `docs/verificacion_cruzada.md` : el registro de la revisión de un par, con los seis criterios y las decisiones.
 - `tests/` : la suite del servicio HTTP (`test_api.py`); las unitarias del núcleo viven junto al código (`src/test_*.py`).
 - `datos/corpus_hotel/` : los 10 documentos del corpus, con front-matter.
-- `vectorstore/` : el índice persistido de Chroma (fuera de git; se reconstruye con `src/indexar_corpus.py`).
+- `vectorstore/` : el índice persistido de Chroma (fuera de git; se reconstruye con `src/indexar_corpus.py`). Dentro de la composición vive en el volumen `indice`.
 - `imgs/` : imagenes de prueba para la consulta de reconocimiento de patentes por IA.
-- `requirements.txt` : listado dependencias de Python del proyecto. Facilita la reproductibilidad del entorno.
+- `Dockerfile` y `.dockerignore` : la receta de la imagen de la API y lo que no debe entrar en ella.
+- `compose.yaml` : la composición de los dos servicios, con versión fija de imagen y `depends_on`.
+- `arranque.sh` : lo que ejecuta el contenedor de la API al arrancar; indexa el corpus si aún no hay índice.
+- `requirements.txt` : las dependencias que instala la imagen de la API (reproductibilidad).
+- `requirements-dev.txt` : lo anterior más lo que solo se usa en el equipo (`pytest`, cliente HTTP, demo).
 - `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a las suites de `src/` y a `tests/test_api.py`.
-- `.env.example` : plantilla de las variables de entorno requeridas por el proyecto.
+- `.env.example` : plantilla de las variables de entorno requeridas por el proyecto, sin valores secretos.
 - `.gitignore` : restringe el acceso a los ficheros y carpetas listadas en el archivo `.gitignore`, de modo que no sean almacenados ni publicados en el servidor Git.
 
 ## Documentación
 
-Cada fichero `.py` tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado. El índice completo, con la lectura sugerida, está en [`docs/readmes/README.md`](docs/readmes/README.md).
+Cada fichero del repositorio tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado: las 45 fichas están en `docs/readmes/`, y el índice completo, con la lectura sugerida, en [`docs/readmes/README.md`](docs/readmes/README.md).
 
-La ficha de diseño funcional del proyecto está en [`docs/ficha_diseno_funcional.md`](docs/ficha_diseno_funcional.md), con su diagrama en [`docs/diagrama_arquitectura.png`](docs/diagrama_arquitectura.png) (fuente `.dot` versionada al lado) y el registro de la revisión cruzada del alcance en [`docs/revision_alcance.md`](docs/revision_alcance.md). Los scripts que la crean y la comprueban viven en la raíz y no gastan cuota de API:
+La ficha de diseño funcional del proyecto está en [`docs/ficha_diseno_funcional.md`](docs/ficha_diseno_funcional.md), con su diagrama en [`docs/diagrama_arquitectura.png`](docs/diagrama_arquitectura.png) (fuente `.dot` versionada al lado) y el registro de la revisión cruzada del alcance en [`docs/revision_alcance.md`](docs/revision_alcance.md). El registro de la verificación cruzada del despliegue, con los seis criterios y la decisión de cada hallazgo, está en [`docs/verificacion_cruzada.md`](docs/verificacion_cruzada.md). Los scripts que crean y comprueban la documentación viven en la raíz y no gastan cuota de API:
 
 ```bash
 python crear_ficha.py              # escribe el esqueleto; no sobrescribe una ficha existente
@@ -147,11 +247,12 @@ python presupuesto_alcance.py      # qué funcionalidades caben en las horas dis
 La suite de pruebas usa **pytest** y no consume cuota: reemplaza `requests.post`, `time.sleep` y las funciones del proyecto por dobles de prueba, y los índices vectoriales de prueba se construyen con `DeterministicFakeEmbedding` en un directorio temporal, así que no hace ninguna llamada real. La suite del servicio va por el mismo camino: `tests/test_api.py` recorre la tabla de `casos.py` y sustituye `servicio.logica.responder` por una respuesta fija.
 
 ```bash
-pip install -r requirements.txt   # ya incluye pytest y fastapi
+pip install -r requirements-dev.txt   # la suite necesita pytest, no está en requirements.txt
 pytest                            # 138 casos (pytest.ini lista 10 archivos de src/ y tests/test_api.py)
 pytest src/test_cliente.py -v     # un solo archivo, con el nombre de cada caso
 pytest tests/test_api.py -v       # los 25 casos del contrato HTTP, uno por caso V-/I-
 ```
+
 
 Qué cubre cada caso, y por qué se mockea así, está en [`docs/readmes/test_cliente.md`](docs/readmes/test_cliente.md). Los quince casos de la tabla, con su corrida real, están en [`docs/registro_pruebas.md`](docs/registro_pruebas.md).
 
@@ -180,6 +281,12 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 | `python verificar_servicio.py` | `PASA`/`FALLA` por comprobación y el total | Ninguno |
 | `python cliente_externo.py` | `PASA`/`FALLA` por caso y `N de 15 casos cumplidos` | Ninguno |
 | `python registrar_pruebas.py` | `Registro escrito en docs/registro_pruebas.md: 15 de 15 casos` | `docs/registro_pruebas.md` |
+| `docker compose up -d --build` | Descarga y construcción de las dos imágenes, y el arranque de los servicios | Volumen `indice` con el índice |
+| `python verificar_dockerfile.py` | `PASA`/`FALLA` por regla y `7 de 7 reglas cumplidas` | Ninguno |
+| `python buscar_secretos.py hotel-amaru/api:0.1` | `PASA`/`FALLA` por comprobación y el total | Ninguno |
+| `python verificar_imagen.py` | `PASA`/`FALLA` por comprobación y el total | Volumen `volumen-verificacion-imagen` |
+| `python verificar_stack.py` | `PASA`/`FALLA` por comprobación y el total | Volumen `hotel-amaru_indice` |
+| `python verificar_entrega.py` | `PASA`/`FALLA` por comprobación y el total | Ninguno |
 | `python app.py` | Dos bloques ASCII de `cowsay` | Ninguno |
 
 `prompts/registro.json` tiene esta forma:
@@ -197,9 +304,36 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 }
 ```
 
-## Problemas conocidos
+## Problemas frecuentes
 
-> Cada consulta consume cuota. Si aparece un 429, espera o cambia `MODELO` en el `.env`. `consistencia.py` no tiene guardia `__main__`: se ejecuta al importarlo. `pipeline_2.py` tampoco la tiene: imprime la coincidencia al importarse.
+> **Bind for 0.0.0.0:8000 failed: port is already allocated.** Otro programa o
+> contenedor usa el puerto. Detén lo que lo ocupa (`docker ps --filter
+> publish=8000`) o cambia el número de la izquierda en `ports` de `compose.yaml`
+> y en las direcciones del inicio de `verificar_stack.py`.
+
+> **La interfaz responde 502.** La API no está disponible: mira
+> `docker compose logs api`. Si el contenedor de la API está reiniciándose, el
+> healthcheck la marca `unhealthy` y la interfaz no arranca (`depends_on`).
+
+> **`/salud` dice `sin clave`.** Es normal si no completaste `GEMINI_API_KEY` en
+> `.env`. Si la completaste, recrea los contenedores: `docker compose up -d`.
+
+> **`No indexes found` o respuestas vacías.** El volumen del índice está vacío y
+> la clave faltaba en el primer arranque: `docker compose down -v` y vuelve a
+> levantarlo con la clave en `.env`.
+
+> **`network default not found`.** Red inconsistente de Compose:
+> `docker compose down` y `docker compose up -d`.
+
+> **El build se queda en `pip install`.** `requirements.txt` se generó con
+> `pip freeze` sobre otra versión de Python y puede fijar una dependencia que no
+> tiene ruedas para la de la imagen: baja esa línea a la última versión que la
+> soporte (`numpy==2.4.6` para Python 3.11) y vuelve a construir. Con
+> `docker build --progress=plain` se ve en qué paso se queda.
+
+> Cada consulta consume cuota. Si aparece un 429, espera o cambia `MODELO` en el
+> `.env`. `consistencia.py` no tiene guardia `__main__`: se ejecuta al importarlo.
+> `pipeline_2.py` tampoco la tiene: imprime la coincidencia al importarse.
 
 > Hay una sola implementación del cliente modular (`src/cliente.py`) y una sola suite (`src/test_cliente.py`, apuntada por `pytest.ini`), así que `pytest` a secas ya ejecuta las pruebas del cliente. La versión de referencia de la política de reintentos sigue siendo `src/cliente_reintento.py`.
 
@@ -296,6 +430,17 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 - Encontrado: el README seguía declarando 18 fichas y fijaba la última verificación en 17/11/2026, dos fechas que dejaron de ser ciertas al cerrar la U2.5.
 - Corregido: la tabla de estado pasa a 22 fichas, la línea de Estado apunta a 08/12/2026 y el índice aclara que `test_cliente.py` son 20 casos dentro de las 10 suites que suman 113.
 - Resultado tras la corrección: los conteos del README coinciden con el contenido real de `docs/readmes/` y con `pytest -q`; los enlaces del índice resuelven a ficheros existentes.
+
+> **Fecha: 08/12/2026**
+- Encontrado: al cerrar la unidad 3.3 el repositorio no tenía imagen de la API, ni composición de servicios, ni verificadores del despliegue, y el `README` no permitía levantar la solución sin conocer el proyecto.
+- Corregido: se agregaron `Dockerfile` y `.dockerignore` (Python 3.11 fijo, usuario `app` sin privilegios, `HEALTHCHECK` y el índice en un volumen), `arranque.sh`, `requirements-dev.txt` (la imagen ya no instala `pytest`, `httpx2` ni `cowsay`), `servicio/config.py` con la configuración leída dentro de funciones, `GET /salud` ampliado con `entorno` y `modelo` (nunca la clave), el segundo servicio en `interfaz/` con su propio `Dockerfile`, `.dockerignore` y `requirements.txt`, la composición en `compose.yaml` (`depends_on` con `service_healthy` y direcciones por nombre de servicio) y los verificadores `verificar_dockerfile.py`, `verificar_imagen.py`, `buscar_secretos.py`, `verificar_stack.py` y `verificar_entrega.py`. El `README` pasó a tener las seis secciones que documentan el procedimiento: Requisitos, Configuración, Cómo arrancar, Cómo comprobar que funciona, Cómo detener y Problemas frecuentes.
+- Resultado tras la corrección: `verificar_dockerfile.py` da 7 de 7 en el `Dockerfile` de la API y en el de `interfaz/`; `buscar_secretos.py` da 4 de 5 (SEC-4 espera la imagen construida); `pytest` sigue en 138 casos aprobados y el `.env.example` quedó sin valores secretos. Las comprobaciones que necesitan Docker (`verificar_imagen.py`, `verificar_stack.py`, `verificar_entrega.py`) quedan pendientes de una corrida en un equipo con Docker Compose instalado.
+
+> **Fecha: 09/12/2026**
+- Encontrado: la unidad 3.3 quedó cerrada con los verificadores del despliegue sin correr. El daemon de Docker no era accesible desde la sesión (`permission denied` sobre el socket), `docker compose` no estaba instalado y `requirements.txt`, generado con `pip freeze` sobre Python 3.14, fijaba `numpy==2.5.5`, versión que exige Python 3.12 y detenía la construcción sobre `python:3.11-slim`. Con la imagen construida, además, `SEC-4` marcaba como secreto el `GPG_KEY` que la imagen oficial de Python hereda en su `ENV`.
+- Corregido: se instaló el plugin oficial de Compose (v5.8.1), se abrió una sesión con el grupo `docker` activo y `requirements.txt` pasó a `numpy==2.4.6`, la última con ruedas para 3.11, con el motivo escrito en el archivo. `SEC-4` de `buscar_secretos.py` descuenta ahora los pares que ya trae la imagen base del `FROM` y solo informa lo que añade la imagen propia; la prueba negativa con una imagen que declara una clave propia sigue dando `FALLA`.
+- Resultado tras la corrección: `verificar_dockerfile.py` 7 de 7 en el `Dockerfile` de la API y en el de `interfaz/`; `buscar_secretos.py` 5 de 5 con la imagen de la API y con la de la interfaz; `verificar_imagen.py` 6 de 6 (15 de 15 casos); `verificar_stack.py` 7 de 7 y `down` sin restos; `verificar_entrega.py` 7 de 7; `pytest` 138 casos aprobados. Las imágenes son `hotel-amaru/api:0.1` (715 MB) y `hotel-amaru/interfaz:0.1` (154 MB).
+- Verificado además en un clon limpio (`git clone` en /tmp, sin `.env` ni `venv`): `verificar_dockerfile.py` 7 de 7 en los dos `Dockerfile`, `buscar_secretos.py` 5 de 5, `verificar_entrega.py` 7 de 7 y `pytest` 138 casos aprobados. Para lograrlo, `src/test_orquestacion.py` fija una clave de relleno antes de importar `enrutamiento`, que construye el modelo al importarse y sin `.env` impedía la recolección.
 
 ## Autor
 

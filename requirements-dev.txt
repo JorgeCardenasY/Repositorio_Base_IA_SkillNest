@@ -1,0 +1,16 @@
+# Dependencias para desarrollar y probar el repositorio en tu equipo.
+# La imagen de la API instala solo requirements.txt; esto es para el entorno
+# local: pytest, el cliente HTTP externo y los verificadores.
+#
+#   pip install -r requirements-dev.txt
+-r requirements.txt
+
+# Suite de pruebas automatizadas
+pytest==9.2.0
+
+# Cliente HTTP de los verificadores (cliente_externo.py, verificar_imagen.py,
+# verificar_stack.py)
+httpx2==2.13.1
+
+# Demo de consola de app.py
+cowsay==6.1

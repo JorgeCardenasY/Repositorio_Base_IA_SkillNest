@@ -5,7 +5,15 @@ CMID 15700 / U2.3-09: cubre el checklist completo del Bloque 20
 ejecuta y fallo fuera de cualquier ruta concreta).
 """
 
+import os
 from unittest.mock import MagicMock
+
+# ``enrutamiento`` construye el modelo al importarse y el cliente exige una clave
+# de Gemini, así que sin ``.env`` la suite no se puede ni recolectar. Estas
+# pruebas sustituyen el modelo por dobles y no hacen llamadas, de modo que una
+# clave de relleno alcanza para que el clon limpio se pueda probar.
+os.environ.setdefault("GEMINI_API_KEY", "clave-de-prueba-sin-uso-real")
+os.environ.setdefault("GOOGLE_API_KEY", "clave-de-prueba-sin-uso-real")
 
 from langchain_core.runnables import RunnableLambda
 

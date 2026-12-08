@@ -1,6 +1,6 @@
-# README de los ficheros .py
+# README de los ficheros del repositorio
 
-Este índice lleva a la explicación de cada fichero Python del repositorio. La idea es la misma en todos: qué hace, cómo se usa y con qué hay que tener cuidado.
+Este índice lleva a la explicación de cada fichero del repositorio. La idea es la misma en todos: qué hace, cómo se usa y con qué hay que tener cuidado.
 
 ## Raíz
 
@@ -15,6 +15,17 @@ Este índice lleva a la explicación de cada fichero Python del repositorio. La 
 - [`resumen_ficha.py`](resumen_ficha.md): imprime los hechos objetivos para el revisor, sin juzgar.
 - [`verificar_ficha_completa.py`](verificar_ficha_completa.md): las cinco secciones de la ficha y el registro de la revisión.
 - [`presupuesto_alcance.py`](presupuesto_alcance.md): reparte las horas disponibles y dice qué queda fuera del MVP.
+- [`verificar_dockerfile.py`](verificar_dockerfile.md): las siete reglas de la receta de una imagen, sin construirla.
+- [`buscar_secretos.py`](buscar_secretos.md): cinco comprobaciones de secretos, en el repositorio y en la imagen.
+- [`verificar_imagen.py`](verificar_imagen.md): seis comprobaciones sobre la imagen sola, en el puerto `8099`.
+- [`verificar_stack.py`](verificar_stack.md): siete comprobaciones sobre la composición; la levanta y la apaga.
+- [`verificar_entrega.py`](verificar_entrega.md): siete comprobaciones sobre la entrega completa (composición, `README`, secretos y registro de revisión).
+
+## Despliegue
+
+- [`compose.yaml`](compose.md): los dos servicios, el volumen del índice y el `depends_on` que espera a la API sana.
+- `Dockerfile` y `interfaz/Dockerfile`: la receta de cada imagen; se revisan con `verificar_dockerfile.py`.
+- `arranque.sh`: lo que ejecuta el contenedor de la API al arrancar; indexa el corpus si aún no hay índice.
 
 ## servicio/
 
@@ -22,6 +33,11 @@ Este índice lleva a la explicación de cada fichero Python del repositorio. La 
 - [`logica.py`](servicio_logica.md): responde con fuentes, aplica el umbral de similitud y describe el corpus.
 - [`esquemas.py`](servicio_esquemas.md): el contrato de entrada y salida, con las restricciones de la pregunta.
 - [`errores.py`](servicio_errores.md): un único formato de error para 422, 404, 405 y 500.
+- [`config.py`](config.md): el entorno y la clave, leídos dentro de funciones para que el servicio arranque sin clave.
+
+## interfaz/
+
+- [`main.py`](interfaz_main.md): el formulario que consulta la API por el nombre del servicio, nunca por `localhost`.
 
 ## src/
 
