@@ -1,0 +1,17 @@
+Fecha: 2026-12-08
+Configuracion: k=3, chunk_size=320, chunk_overlap=40
+
+0.33  1.00  ¿A que hora es el check-in en el Hotel Amaru?
+0.33  1.00  ¿Cual es el telefono de reservas del hotel?
+0.33  1.00  ¿Que incluye una habitacion superior?
+0.33  1.00  ¿Que diferencia hay entre la habitacion estandar y la superior?
+0.33  1.00  ¿El hotel tiene salones para eventos corporativos?
+0.33  1.00  ¿Cada cuanto se renueva la carta del restaurant?
+0.33  0.50  ¿Que pasa si la API responde con un error 429?
+0.33  1.00  ¿Cuantos intentos hace el cliente antes de rendirse?
+0.33  1.00  ¿De donde salen los tokens para calcular el costo de una llamada?
+0.67  1.00  ¿Quien aprueba que se active una version nueva del prompt?
+0.33  1.00  ¿La pregunta del huesped se escribe en el log?
+0.00  n/a  ¿Cual es la politica de cancelacion de vuelos de la aerolinea?
+
+promedio -> precision: 0.333  recall: 0.955
