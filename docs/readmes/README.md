@@ -23,6 +23,7 @@ Este índice lleva a la explicación de cada fichero Python del repositorio. La 
 - [`parsear_respuesta.py`](parsear_respuesta.md): texto del modelo -> diccionario.
 - [`pipeline.py`](pipeline.md): limpieza, tokenización y conteo de palabras.
 - [`pipeline_2.py`](pipeline_2.md): comparación de similitud entre dos textos procesados.
+- [`recuperacion.py`](recuperacion.md): recupera los chunks más parecidos y arma el prompt con cita de fuente.
 - [`test_cliente.py`](test_cliente.md): suite de 20 casos del cliente modular, con mocks y sin llamadas reales.
 
 ## prompts/
