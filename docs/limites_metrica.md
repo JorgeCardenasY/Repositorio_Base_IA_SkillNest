@@ -48,8 +48,9 @@ si el orden del discurso tiene sentido, ni si la negación es la correcta.
   consultas con "de Arica", el token "arica" viaja en la pregunta. En
   ciudad el f1 sube de 0.471 a 0.556, pero recalculado sin "arica" es
   0.500 en las dos versiones: el número se movió por el token regalado,
-  no por el acierto. En dirección pasa lo contrario: el f1 sube de 0.286
-  a 0.303 mientras el f1 neto baja de 0.296 a 0.267.
+  no por el acierto. En una prueba previa de tres casos (ciudad,
+  dirección y check-in, con y sin ancla) dirección va al revés: el f1
+  sube de 0.286 a 0.303 mientras el f1 neto baja de 0.296 a 0.267.
 
 - **El ancla reencuadra el diagnóstico: el fallo era de entidad, no de
   recuperación.** Con la consulta desambiguada el modelo acierta los dos
