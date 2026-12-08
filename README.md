@@ -18,7 +18,11 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Consistencia | 🟡 Implementada; última corrida: `HotelAmaru` 3/3 y `HotelSpaLasTaguas` 1/3 | `prompts/registro.json` |
 | Comparativas Gemini/DeepSeek | ✅ Operativas | `src/comparativa_pricing_hotel.py`, `src/comparativa_pricing_img.py` |
 | Documentación por fichero | ✅ 18 fichas | `docs/readmes/` |
-| Pruebas automatizadas | ✅ 20 casos en pytest | `src/test_cliente.py` |
+| Indexación del corpus | ✅ 42 chunks con embeddings reales | `src/indexar_corpus.py` |
+| Recuperación y citas | ✅ Operativa: contexto numerado y cita `[n]` | `src/recuperacion.py` |
+| Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
+| Latencia y costo del flujo RAG | ✅ Medidos con tokens reales por etapa | `registros_latencia_costo.jsonl` |
+| Pruebas automatizadas | ✅ 113 casos en pytest | `src/test_*.py` |
 
 
 Pendiente además: integración continua y empaquetado. Las limitaciones y fallos conocidos se detallan en [Problemas conocidos](#problemas-conocidos).
@@ -83,9 +87,13 @@ Sigue las siguientes indicaciones:</br>
    | `python src/cliente.py` | Cliente modular: una consulta con reintentos, costo y texto | 1 (hasta 3 si hay 429) |
    | `python src/pipeline.py` | Limpieza, tokenización y conteo de palabras | 0 |
    | `python src/pipeline_2.py` | Coincidencia entre dos textos procesados | 0 |
+   | `python src/indexar_corpus.py` | Indexa y persiste el corpus del hotel en `vectorstore/` | 42 embeddings |
+   | `python src/recuperacion.py` | Recupera para dos preguntas y muestra el prompt con sus citas | 2 embeddings |
+   | `python src/evaluacion_recuperacion.py` | precision@k y recall@k sobre 12 preguntas del corpus | 24 embeddings |
+   | `python src/registro_rag.py` | Latencia por etapa, tokens y costo de 4 consultas completas | 4 embeddings + 4 generaciones |
    | `python app.py` | Prueba con `cowsay` | 0 |
 
-   La suite de pruebas (`src/test_cliente.py`) no hace consultas reales: ver [Pruebas automatizadas](#pruebas-automatizadas).
+   La suite de pruebas (`src/test_*.py`) no hace consultas reales: ver [Pruebas automatizadas](#pruebas-automatizadas).
 
 ## Estructura de carpetas
 
@@ -104,19 +112,19 @@ Cada fichero `.py` tiene su propio README con qué hace, cómo se usa y con qué
 
 ## Pruebas automatizadas
 
-La suite del cliente usa **pytest** y no consume cuota: reemplaza `requests.post`, `time.sleep` y las funciones del proyecto por dobles de prueba, así que no hace ninguna llamada real.
+La suite de pruebas usa **pytest** y no consume cuota: reemplaza `requests.post`, `time.sleep` y las funciones del proyecto por dobles de prueba, y los índices vectoriales de prueba se construyen con `DeterministicFakeEmbedding` en un directorio temporal, así que no hace ninguna llamada real.
 
 ```bash
 pip install -r requirements.txt   # ya incluye pytest
-pytest                            # 20 casos (pytest.ini apunta a src/test_cliente.py)
-pytest src/test_cliente.py -v     # lo mismo, con el nombre de cada caso
+pytest                            # 113 casos (pytest.ini lista los 10 archivos de src/test_*.py)
+pytest src/test_cliente.py -v     # un solo archivo, con el nombre de cada caso
 ```
 
 Qué cubre cada caso, y por qué se mockea así, está en [`docs/readmes/test_cliente.md`](docs/readmes/test_cliente.md).
 
 ## Salidas
 
-La mayoría de los comandos **imprimen en consola** y no generan ficheros. El único artefacto de datos que escribe el código es `prompts/registro.json`, que `consistencia.py` reescribe en cada corrida. Python puede crear `__pycache__/`, que está ignorado por Git.
+La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe el código son `prompts/registro.json` (lo reescribe `consistencia.py` en cada corrida), `vectorstore/` (el índice persistido, ignorado por Git), `resultados_evaluacion.txt` (una corrida de evaluación por archivo) y `registros_latencia_costo.jsonl` (una línea por consulta medida). Python puede crear `__pycache__/`, que está ignorado por Git.
 
 | Comando | Salida en consola | Fichero generado |
 |---|---|---|
@@ -131,6 +139,10 @@ La mayoría de los comandos **imprimen en consola** y no generan ficheros. El ú
 | `python src/cliente.py` | Cliente modular: costo de la operación y acumulado + respuesta | Ninguno |
 | `python src/pipeline.py` | Conteo de palabras + lista de tokens | Ninguno |
 | `python src/pipeline_2.py` | `Coincidencia: …%` entre la referencia y la respuesta | Ninguno |
+| `python src/indexar_corpus.py` | Resumen de chunks indexados y omitidos | `vectorstore/` (ignorado por Git) |
+| `python src/recuperacion.py` | Prompt con el contexto numerado y el mapa de citas | Ninguno |
+| `python src/evaluacion_recuperacion.py` | Una línea de precisión y recall por pregunta + promedio | `resultados_evaluacion.txt` |
+| `python src/registro_rag.py` | Tokens, latencia por etapa y costo de cada consulta | `registros_latencia_costo.jsonl` |
 | `python app.py` | Dos bloques ASCII de `cowsay` | Ninguno |
 
 `prompts/registro.json` tiene esta forma:
