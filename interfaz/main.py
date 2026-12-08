@@ -74,7 +74,12 @@ def preguntar(texto: str = "¿A qué hora puedo hacer el check-in?"):
         )
 
     if respuesta.status_code != 200:
-        return JSONResponse(status_code=502, content=respuesta.json())
+        # Se reenvía el estado real de la API: un 422 de validación no es un
+        # 502 de pasarela, y decir "la API no está disponible" cuando sí lo está
+        # manda a revisar la red en lugar del cuerpo de la petición.
+        return JSONResponse(
+            status_code=respuesta.status_code, content=respuesta.json()
+        )
 
     datos = respuesta.json()
     return {"pregunta": texto, "respuesta": datos["respuesta"], "fuentes": datos["fuentes"]}

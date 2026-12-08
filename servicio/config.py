@@ -39,3 +39,18 @@ def clave_modelo() -> str:
             "Falta la variable de entorno GEMINI_API_KEY."
         )
     return clave
+
+
+def usar_modelo_simulado() -> bool:
+    """True si la cadena debe responder con el doble en vez del modelo real.
+
+    Dos casos lo activan: la variable ``MODELO_SIMULADO`` está en marcha —lo que
+    hace determinista la corrida de escenarios de U3.4-04— o no hay clave de
+    modelo. Sin clave el servicio responde con el doble en lugar de fallar:
+    ``/salud`` ya informa ``sin clave`` y el sitio sigue contestando, que es lo
+    que permite revisar el proyecto sin credenciales.
+    """
+    marcador = os.environ.get("MODELO_SIMULADO", "").strip().lower()
+    if marcador in ("1", "si", "sí", "true"):
+        return True
+    return not modelo_configurado()

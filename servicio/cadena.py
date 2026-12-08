@@ -46,6 +46,7 @@ from indexar_corpus import abrir_indice  # noqa: E402
 from recuperacion import PROMPT_TEMPLATE, formatear_contexto  # noqa: E402
 from registro_rag import modelo_de_chat  # noqa: E402
 
+from servicio import config  # noqa: E402
 from servicio.contratos import ContratoIncumplido, Fragmento, exigir  # noqa: E402
 
 K_POR_DEFECTO = 3
@@ -164,8 +165,12 @@ def generar(prompt: str, modelo=None) -> str:
     Acepta un doble con ``generar`` o un chat de LangChain con ``invoke``: los
     dos formatos existen en el repositorio, y el componente no debería obligar
     a quien lo usa a adaptar su objeto.
+
+    Sin ``modelo`` la elección es de ``config.usar_modelo_simulado()``: el doble
+    cuando la corrida es simulada o no hay clave, y el modelo real cuando la hay.
     """
-    modelo = ModeloReal() if modelo is None else modelo
+    if modelo is None:
+        modelo = ModeloSimulado() if config.usar_modelo_simulado() else ModeloReal()
 
     if hasattr(modelo, "generar"):
         contenido = modelo.generar(prompt)

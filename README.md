@@ -92,9 +92,10 @@ Para trabajar el código en tu equipo, además:
 
 | Variable | Tipo | De dónde sale | Si falta o queda vacía |
 |---|---|---|---|
-| `GEMINI_API_KEY` | Secreto | https://aistudio.google.com/api-keys | El servicio arranca igual y `/salud` informa `sin clave`; las consultas responden error |
+| `GEMINI_API_KEY` | Secreto | https://aistudio.google.com/api-keys | El servicio arranca igual, `/salud` informa `sin clave` y las consultas responden con el modelo simulado |
 | `ENTORNO` | Configuración | Tú lo eliges: `desarrollo` o `produccion` | Vale `desarrollo` |
 | `MODELO` | Configuración | Nombre del modelo de Gemini | Vale `gemini-flash-latest` |
+| `MODELO_SIMULADO` | Configuración | `1` para responder con el doble simulado | Vacía: usa el modelo real, o el doble si no hay clave |
 | `DEEPSEEK_API_KEY` | Secreto | https://platform.deepseek.com/api_keys | Solo afecta a las comparativas de costo |
 
    Las demás (`modelo_DS_Pro`, `modelo_DS_Flash`, `modelo`) son etiquetas de las

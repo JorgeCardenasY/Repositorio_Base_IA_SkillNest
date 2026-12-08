@@ -11,6 +11,9 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ENTORNO: ${ENTORNO:-desarrollo}
       MODELO: ${MODELO:-gemini-flash-latest}
+      # Con MODELO_SIMULADO=1 la cadena responde con el doble: la corrida de
+      # escenarios de U3.4-04 es determinista y no gasta cuota.
+      MODELO_SIMULADO: ${MODELO_SIMULADO:-}
     ports:
       - "8000:8000"
     volumes:
