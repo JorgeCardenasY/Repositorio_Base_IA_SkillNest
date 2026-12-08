@@ -40,7 +40,27 @@ El diagrama de la solución está en docs/diagrama_arquitectura.png: el corpus e
 - Empaquetado: un contenedor que instala dependencias, monta el índice y levanta el servicio con un comando, siguiendo solo el README.
 
 ## 4. Criterios de aceptación
-[PENDIENTE: se completa en el Bloque 34]
+
+Cada criterio se comprueba al cerrar el hito que lo declara, sobre el corpus real de datos/corpus_hotel/ y con la respuesta visible, no con una impresión.
+
+- CA-01 (RF-01): una petición POST /consulta con la pregunta "¿A qué hora puedo hacer el check-in?" responde 200 y el cuerpo trae el campo "respuesta" y el campo "fuentes".
+- CA-02 (RF-02): la respuesta a esa misma pregunta contiene "15:00", que es el horario que declara datos/corpus_hotel/03_horarios.md.
+- CA-03 (RF-03): la lista "fuentes" de esa respuesta incluye "03_horarios.md", que es el documento del que sale el dato.
+- CA-04 (RF-04): ante la pregunta "¿Tienen servicio de traslado al aeropuerto?", que el corpus no cubre, la respuesta dice "no encuentro" y la lista "fuentes" viene vacía. Caso negativo del alcance.
+- CA-05 (RNF-01): en 10 consultas reales seguidas con el servicio levantado, al menos 9 terminan por debajo de 8 s, medido con el registro de latencia.
+- CA-06 (RNF-02): python src/evaluacion_recuperacion.py --k 3 reporta precisión@3 de al menos 0,30 y recall@3 de al menos 0,90 sobre las 12 preguntas etiquetadas.
+- CA-07 (RNF-03): en un equipo limpio, siguiendo solo el README, el contenedor levanta y responde CA-01 en 10 min o menos, sin pasos manuales.
 
 ## 5. Plan de construcción por hitos
-[PENDIENTE: se completa en el Bloque 34]
+
+Horas disponibles: 20 h
+Margen de imprevistos: 4 h
+
+El plan usa las 16 h que quedan después del margen: 10 h de construcción, que es la línea "Presupuesto" de presupuesto_alcance.py, y 6 h de reserva para evaluación, documentación y ensayo. Los dos deseables (RF-05 y RF-06) no tienen hito: entran solo si sobra tiempo.
+
+- H1 (3 h): servicio HTTP con el endpoint de consulta, que llama a las funciones de src/ sin duplicar lógica. Cubre: RF-01. Se comprueba con: CA-01.
+- H2 (3 h): respuestas desde el índice persistido, con la fuente citada y el caso de la pregunta que el corpus no cubre. Cubre: RF-02, RF-03, RF-04. Se comprueba con: CA-02, CA-03, CA-04.
+- H3 (2 h): servicio empaquetado que levanta con un comando y queda documentado en el README. Cubre: RNF-03. Se comprueba con: CA-07.
+- H4 (2 h): medición de latencia y costo por etapa sobre consultas reales. Cubre: RNF-01. Se comprueba con: CA-05.
+- H5 (4 h): evaluación de la recuperación con las 12 preguntas etiquetadas y ajuste de k con los números a la vista. Cubre: RNF-02. Se comprueba con: CA-06.
+- H6 (2 h): documentación de cierre y ensayo de la defensa, incluido el arranque en limpio. Cubre: RNF-03. Se comprueba con: CA-07.
