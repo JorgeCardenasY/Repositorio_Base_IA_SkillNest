@@ -269,7 +269,7 @@ El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/reg
 
 Cada fichero del repositorio tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado: las 50 fichas están en `docs/readmes/`, y el índice completo, con la lectura sugerida, en [`docs/readmes/README.md`](docs/readmes/README.md).
 
-La referencia de la API está en [`docs/api.md`](docs/api.md): las cuatro operaciones con sus estados y siete respuestas ejecutadas contra el servicio. No se edita a mano —el propio documento lo dice— porque la escribe `generar_api_md.py` a partir del contrato y de `ejemplos_api.py`, y `--comprobar` falla si quedó vieja.
+La referencia de la API está en [`docs/api.md`](docs/api.md): las cuatro operaciones con sus estados y ocho respuestas ejecutadas contra el servicio. No se edita a mano —el propio documento lo dice— porque la escribe `generar_api_md.py` a partir del contrato y de `ejemplos_api.py`, y `--comprobar` falla si quedó vieja.
 
 El diario de fricción del caso modelo está en [`docs/diario_de_friccion.md`](docs/diario_de_friccion.md): trece momentos en que un lector nuevo se detuvo al seguir un README de seis líneas, cada uno con la sección que lo habría evitado. Se cuenta con `contar_friccion.py`, que además comprueba que este README tenga las diez secciones que el diario pide.
 
@@ -368,6 +368,12 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 
 > **`/salud` dice `sin clave`.** Es normal si no completaste `GEMINI_API_KEY` en
 > `.env`. Si la completaste, recrea los contenedores: `docker compose up -d`.
+
+> **En Windows PowerShell `curl` no es `curl`.** Es un alias de
+> `Invoke-WebRequest` y además no agrupa el cuerpo JSON con comillas simples, así
+> que los ejemplos de `docs/api.md` fallan con un `422`. Escribe `curl.exe` o usa
+> la línea `python -c "import httpx2; ..."` que acompaña a cada ejemplo: da la
+> misma respuesta sin depender de la consola.
 
 > **`/consulta` responde 500 y `/salud` dice `sin clave`.** Los embeddings de la
 > recuperación necesitan la clave: sin ella el servicio arranca y responden
