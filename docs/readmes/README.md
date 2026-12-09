@@ -13,6 +13,7 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`transferencia.py`](transferencia.md): los datos de la prueba de transferencia: lector, meta, pasadas y observaciones con su causa y su arreglo.
 - [`registrar_transferencia.py`](registrar_transferencia.md): escribe `docs/prueba_transferencia.md` con su huella y su resumen.
 - [`verificar_transferencia.py`](verificar_transferencia.md): seis reglas sobre la prueba; falla si un arreglo no está o si el registro quedó viejo.
+- [`verificar_decisiones.py`](verificar_decisiones.md): siete reglas sobre decisiones y limitaciones; las cruza con el código, el `README` y la matriz de riesgos.
 - [`crear_ficha.py`](crear_ficha.md): escribe el esqueleto de la ficha de diseño funcional y se niega a sobrescribir una existente.
 - [`registrar_pruebas.py`](registrar_pruebas.md): comprueba la cobertura de la tabla y escribe `docs/registro_pruebas.md`.
 - [`verificar_servicio.py`](verificar_servicio.md): comprueba `/docs`, las descripciones y los criterios CA-01 a CA-04 de la ficha.

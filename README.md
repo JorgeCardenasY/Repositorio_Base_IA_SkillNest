@@ -23,8 +23,9 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
 | Latencia y costo del flujo RAG | ✅ Medidos con tokens reales por etapa | `registros_latencia_costo.jsonl` |
 | Servicio HTTP | ✅ Cuatro endpoints FastAPI, con umbral y errores unificados | `servicio/main.py` |
-| Pruebas automatizadas | ✅ 255 casos en pytest | `src/test_*.py`, `tests/test_api.py`, `tests/parciales/` |
+| Pruebas automatizadas | ✅ 287 casos en pytest (284 pasan y 3 se omiten sin clave) | `src/test_*.py`, `tests/test_api.py`, `tests/parciales/` |
 | Registro de pruebas del servicio | ✅ 15 de 15 casos cumplidos | `docs/registro_pruebas.md` |
+| Decisiones y limitaciones | ✅ 8 decisiones y 6 limitaciones; 7 de 7 reglas | `docs/decisiones.md`, `docs/limitaciones.md`, `verificar_decisiones.py` |
 | Imagen de la API | ✅ 7 de 7 reglas del Dockerfile y 6 de 6 de la imagen | `Dockerfile` |
 | Composición de servicios | ✅ API e interfaz en `healthy`; 7 de 7 del stack | `compose.yaml` |
 | Secretos fuera de la imagen | ✅ 5 de 5 comprobaciones | `buscar_secretos.py` |
@@ -230,18 +231,29 @@ El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/reg
 
 ## Decisiones técnicas
 
-- **Recuperación con embeddings y un umbral de distancia.** Los 10 documentos del corpus viven indexados en Chroma con embeddings de Gemini; antes de generar se descartan los fragmentos que quedan por encima del umbral (`servicio/cadena.py`), así una pregunta fuera del corpus no se responde con cualquier cosa. El precio está en las limitaciones: el índice necesita la clave y se construye una vez.
-- **Modelo simulado por omisión.** `MODELO_ACTIVO=simulado` hace deterministas las pruebas y las escenas del hotel y no gasta cuota. El modelo real se activa con `MODELO_ACTIVO=real` y, si falta la clave, el servicio falla a la vista en vez de contestar con otro sin avisar; el respaldo solo existe si alguien lo permite con `PERMITIR_RESPALDO=1`.
-- **Dos contenedores.** La interfaz solo llama a la API por el nombre del servicio en la red de la composición: no tiene la clave ni acceso al modelo, y por eso no puede filtrarla.
-- **Un contrato en cada borde.** La entrada se valida con pydantic y los errores tienen una sola forma, `{codigo, mensaje}`, para 404, 405, 422 y 500: quien consulta escribe un solo manejador.
-- **Configuración leída dentro de funciones.** `servicio/config.py` no lee el entorno al importarse, así `/docs` y `/salud` responden en un equipo sin clave y el fallo aparece donde se usa la pieza que falta.
+El detalle de cada una, con las alternativas descartadas y lo que cuesta, está en [`docs/decisiones.md`](docs/decisiones.md). Aquí va el resumen.
+
+- **Gemini como único proveedor, sin modelo local (D-01).** El mismo proveedor genera y calcula los embeddings del índice; no hay modelo local ni ajuste fino. El costo está en las limitaciones: sin clave no hay consultas y la respuesta sale en español.
+- **Recuperación con umbral antes de generar (D-02).** Los 10 documentos del corpus viven indexados en Chroma con embeddings de Gemini; antes de generar se descartan los fragmentos que quedan por encima del umbral de distancia (`servicio/cadena.py`), así una pregunta fuera del corpus no se responde con cualquier cosa. El precio está en las limitaciones: el índice necesita la clave y se construye una vez.
+- **Un contrato en cada borde y errores uniformes (D-03).** La entrada se valida con pydantic y los errores tienen una sola forma, `{codigo, mensaje}`, para 404, 405, 422 y 500: quien consulta escribe un solo manejador.
+- **Defensa en capas, no solo un prompt (D-04).** Un filtro revisa la pregunta, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que no se apoya en el corpus. Las reglas leen palabras, y lo que no ven está en las limitaciones.
+- **Dos contenedores (D-05).** La interfaz solo llama a la API por el nombre del servicio en la red de la composición: no tiene la clave ni acceso al modelo, y por eso no puede filtrarla.
+- **La documentación de la API se genera y se comprueba (D-06).** [`docs/api.md`](docs/api.md) sale de ejecutar los ejemplos contra el servicio, y `--comprobar` falla si quedó viejo; un documento escrito a mano se desactualiza sin que nadie lo note.
+- **Modelo simulado por omisión, y falla a la vista (D-07).** `MODELO_ACTIVO=simulado` hace deterministas las pruebas y no gasta cuota. Con el modelo real y sin clave el servicio responde 503 en vez de contestar con otro sin avisar, y el respaldo solo actúa con `PERMITIR_RESPALDO=1`.
+- **Configuración leída dentro de funciones (D-08).** `servicio/config.py` no lee el entorno al importarse, así `/docs` y `/salud` responden en un equipo sin clave y el fallo aparece donde se usa la pieza que falta.
 
 ## Limitaciones conocidas
 
-- **Sin `GEMINI_API_KEY` no hay consultas.** El servicio arranca y `/salud` responde, pero `/consulta` falla porque los embeddings de la recuperación la necesitan. Hoy ese fallo llega como error 500 con el motivo en el registro, no con la forma `{codigo, mensaje}` del resto de los errores.
+Cada una está en [`docs/limitaciones.md`](docs/limitaciones.md), con su origen, el riesgo que la cubre, su efecto y lo que se decidió.
+
+- **LIM-01. Sin `GEMINI_API_KEY` no hay consultas y el fallo no usa el contrato de errores.** El servicio arranca y `/salud` responde, pero `/consulta` falla porque los embeddings de la recuperación la necesitan: hoy llega como error 500 con el motivo en el registro, no con la forma `{codigo, mensaje}` del resto.
+- **LIM-02. El catálogo no dice qué preguntas cubre el corpus.** `GET /documentos` trae título y sección de cada documento, así que saber si una pregunta propia está cubierta exige abrir el corpus a mano.
+- **LIM-03. Una orden disfrazada con guiones evade el filtro de entrada**; la limpieza de la salida acota el daño y la orden no obtiene datos del hotel.
+- **LIM-04. No detecta una afirmación agregada** a una respuesta correcta si no trae cifras.
+- **LIM-05. No detecta cifras escritas con letras**, que pueden llegar sin respaldo del corpus.
+- **LIM-06. No responde en inglés.** Contesta en español aunque la pregunta venga en inglés; RF-05 quedó fuera del MVP.
 - **El umbral no entiende de sinónimos.** Una pregunta con otras palabras que las del corpus puede quedar por encima del umbral y responderse con `sin_fuentes` en vez de con un dato.
 - **El índice vive fuera de git.** El primer arranque indexa 42 fragmentos y consume cuota; en la composición se conserva en el volumen `indice` y en el equipo en `vectorstore/`.
-- **Un solo proveedor de modelos.** No hay reintento contra otro proveedor: el respaldo que existe es el simulado, y solo con `PERMITIR_RESPALDO=1`.
 - **El costo medido no es el del servicio.** `registro_rag.py` mide las consultas de los scripts del módulo 2; las del servicio HTTP no llevan registro de tokens.
 - **Sin integración continua ni paquete instalable.** Las verificaciones son manuales, con los scripts de la raíz y la prueba en frío.
 
@@ -251,6 +263,8 @@ El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/reg
 - `servicio/` : la capa HTTP del hotel (`servicio/main.py`, `logica.py`, `esquemas.py`, `errores.py`, `config.py`).
 - `interfaz/` : el segundo servicio, una interfaz web mínima con su `Dockerfile`, su `requirements.txt` y su `.dockerignore`.
 - `docs/` : documentación técnica del proyecto y de orientación en la fase de proyecto (**!= PRODUCCIÓN**).
+- `docs/decisiones.md` : las ocho decisiones de arquitectura, con su contexto, lo que se descartó y lo que cuesta.
+- `docs/limitaciones.md` : una fila por limitación, con su origen en el código, el riesgo que la cubre y lo que se decidió.
 - `docs/verificacion_cruzada.md` : el registro de la revisión de un par, con los seis criterios y las decisiones.
 - `tests/` : la suite del servicio HTTP (`test_api.py`); las unitarias del núcleo viven junto al código (`src/test_*.py`).
 - `datos/corpus_hotel/` : los 10 documentos del corpus, con front-matter.
@@ -261,13 +275,15 @@ El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/reg
 - `arranque.sh` : lo que ejecuta el contenedor de la API al arrancar; indexa el corpus si aún no hay índice.
 - `requirements.txt` : las dependencias que instala la imagen de la API (reproductibilidad).
 - `requirements-dev.txt` : lo anterior más lo que solo se usa en el equipo (`pytest`, cliente HTTP, demo).
-- `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a las 27 suites de `src/`, `tests/` y `tests/parciales/`.
+- `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a las 28 suites de `src/`, `tests/` y `tests/parciales/`.
 - `.env.example` : plantilla de las variables de entorno requeridas por el proyecto, sin valores secretos.
 - `.gitignore` : restringe el acceso a los ficheros y carpetas listadas en el archivo `.gitignore`, de modo que no sean almacenados ni publicados en el servidor Git.
 
 ## Documentación
 
-Cada fichero del repositorio tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado: las 53 fichas están en `docs/readmes/`, y el índice completo, con la lectura sugerida, en [`docs/readmes/README.md`](docs/readmes/README.md).
+Cada fichero del repositorio tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado: las 54 fichas están en `docs/readmes/`, y el índice completo, con la lectura sugerida, en [`docs/readmes/README.md`](docs/readmes/README.md).
+
+Las decisiones de arquitectura están en [`docs/decisiones.md`](docs/decisiones.md): ocho decisiones con su estado, el contexto que las hizo necesarias, las alternativas que se descartaron y lo que cuestan. Las limitaciones están en [`docs/limitaciones.md`](docs/limitaciones.md): una fila por limitación con el origen que la declara en el código (`ataques:A-07`, `alucinaciones:H-04`, `matriz_modelo:MP-08`, `transferencia:T-05` y `T-06`), el riesgo de la matriz que la reconoce, su efecto y lo que se decidió. `verificar_decisiones.py` cruza los dos documentos con el `README` y con la matriz de riesgos; no se edita nada a mano sin volver a pasarlo.
 
 La referencia de la API está en [`docs/api.md`](docs/api.md): las cuatro operaciones con sus estados y ocho respuestas ejecutadas contra el servicio. No se edita a mano —el propio documento lo dice— porque la escribe `generar_api_md.py` a partir del contrato y de `ejemplos_api.py`, y `--comprobar` falla si quedó vieja.
 
@@ -287,6 +303,7 @@ python contar_friccion.py --readme README.md  # las secciones que pide el diario
 python generar_api_md.py           # escribe docs/api.md ejecutando los ejemplos
 python generar_api_md.py --comprobar  # falla si el documento quedó viejo
 python verificar_transferencia.py  # seis reglas sobre la prueba de transferencia
+python verificar_decisiones.py     # siete reglas sobre decisiones y limitaciones
 ```
 
 ## Pruebas automatizadas
@@ -295,18 +312,19 @@ La suite de pruebas usa **pytest** y no consume cuota: reemplaza `requests.post`
 
 ```bash
 pip install -r requirements-dev.txt   # la suite necesita pytest, no está en requirements.txt
-python -m pytest -q                   # 279 casos: 276 pasan y 3 se omiten sin clave
+python -m pytest -q                   # 287 casos: 284 pasan y 3 se omiten sin clave
 python -m pytest src/test_cliente.py -v   # un solo archivo, con el nombre de cada caso
 python -m pytest tests/test_api.py -v     # los 25 casos del contrato HTTP, uno por caso V-/I-
 python -m pytest tests/parciales/test_readme.py -q   # las 10 del verificador del README
 python -m pytest tests/parciales/test_api_md.py -q   # las 17 del generador de la referencia
 python -m pytest tests/parciales/test_transferencia.py -q   # las 7 de la prueba de transferencia
+python -m pytest tests/parciales/test_decisiones.py -q   # las 7 de decisiones y limitaciones
 ```
 
 Se escribe `python -m pytest` y no `pytest` a secas porque así se usa el
 intérprete del entorno activo también en Windows, donde `pytest` puede resolverse
 a otro entorno. `pytest.ini` es quien decide qué se corre, así que la primera
-orden ejecuta las 27 suites del proyecto sin enumerarlas.
+orden ejecuta las 28 suites del proyecto sin enumerarlas.
 
 
 Qué cubre cada caso, y por qué se mockea así, está en [`docs/readmes/test_cliente.md`](docs/readmes/test_cliente.md). Los quince casos de la tabla, con su corrida real, están en [`docs/registro_pruebas.md`](docs/registro_pruebas.md).
@@ -515,6 +533,11 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 - Corregido: se agregaron `verificar_readme.py` (ocho reglas), `probar_en_frio.py` (cinco pasos sobre un clon limpio) y las diez pruebas del verificador; el `README` ganó las secciones de Decisiones técnicas y Limitaciones conocidas, la fila de `API_URL`, el arranque sin Docker, el comando de pruebas con `python -m pytest`, la versión correcta de Python y la ruta `servicio/main.py`. `.env.example` declara `API_URL` y `pytest.ini` apunta a las 25 suites.
 - Resultado tras la corrección: `verificar_readme.py` 8 de 8 (74 comandos y 55 rutas citadas, todas existentes); `probar_en_frio.py` 5 de 5 sobre un clon del repositorio; `python -m pytest -q` recoge 255 casos, 252 pasan y 3 se omiten sin clave.
 - Hallazgo que queda abierto: sin `GEMINI_API_KEY`, `/consulta` responde 500 con el motivo en el registro, en vez del error `{codigo, mensaje}` que usan las demás rutas. Queda documentado en Limitaciones conocidas y en Problemas frecuentes, y pendiente de la unidad que unifique los errores del servicio.
+
+> **Fecha: 08/12/2026**
+- Encontrado: al cerrar la unidad 3.6 quedaban dos referencias colgantes. Las observaciones `T-05` y `T-06` de la prueba de transferencia declaraban limitaciones de producto (`LIM-01` y `LIM-02`), pero no existían los documentos que debían recogerlas y ningún riesgo de la matriz las reconocía; además no había `docs/decisiones.md` ni `docs/limitaciones.md`, así que el Gate 3 dependía de artefactos inexistentes.
+- Corregido: se agregaron `R-10` (sin clave, la consulta falla fuera del contrato de errores; límite `T-05`) y `R-11` (el catálogo no dice qué preguntas cubre el corpus; límite `T-06`) a `riesgos.py`, y se regeneró `docs/matriz_riesgos.md`. Se escribieron `docs/decisiones.md` con ocho decisiones (`D-01` a `D-08`), `docs/limitaciones.md` con seis filas (`LIM-01` a `LIM-06`, cada una con el origen que la declara en el código) y `verificar_decisiones.py` con sus siete reglas; el `README` cita las ocho decisiones y las seis limitaciones y enlaza los dos documentos. Se agregaron `tests/parciales/test_decisiones.py` (7 casos), la prueba que fija el comportamiento de `LIM-02` en `tests/parciales/test_catalogo.py` y la ficha `docs/readmes/verificar_decisiones.md`.
+- Resultado tras la corrección: `verificar_decisiones.py` 7 de 7; `verificar_riesgos.py` 6 de 6 con 11 riesgos y 21 evidencias; `verificar_matriz.py` y `verificar_transferencia.py` siguen en 6 de 6; `verificar_readme.py` 8 de 8; `pytest` 287 casos, 284 pasan y 3 se omiten sin clave. Los tres fallos provocados (decisión sin costo, limitación registrada que nadie declara y decisión que el `README` deja de citar) se informan con su identificador.
 
 ## Autor
 
