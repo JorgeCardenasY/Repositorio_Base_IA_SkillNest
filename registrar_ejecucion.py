@@ -73,14 +73,21 @@ def comando(*args):
     return resultado.returncode, (resultado.stdout + resultado.stderr).strip()
 
 
+# Documentos que no forman parte de lo que se ejecuta. El registro se excluye a
+# sí mismo porque escribirlo es el acto de confirmarlo; TODO.md es el cuaderno de
+# trabajo y cambia al cerrar cada actividad, sin tocar una línea de código.
+FUERA_DEL_REGISTRO = (REGISTRO, Path("TODO.md"))
+
+
 def commit_del_codigo():
-    """Hash del commit y si hay cambios sin confirmar, sin contar el registro."""
+    """Hash del commit y si hay cambios sin confirmar, sin contar el cuaderno."""
     codigo, hash_corto = comando("git", "rev-parse", "--short", "HEAD")
     if codigo != 0:
         return "sin repositorio git"
 
+    exclusiones = [f":!{ruta}" for ruta in FUERA_DEL_REGISTRO]
     _, cambios = comando(
-        "git", "status", "--porcelain", "--", ".", f":!{REGISTRO}"
+        "git", "status", "--porcelain", "--", ".", *exclusiones
     )
     estado = "con cambios sin confirmar" if cambios else "sin cambios"
     return f"{hash_corto} ({estado})"
