@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-09 10:36:45 |
-| Commit del código | 34a71d4 (sin cambios) |
+| Fecha (UTC) | 2026-12-09 10:53:11 |
+| Commit del código | 57928e4 (sin cambios) |
 | Python | 3.14.10 |
 | Imágenes | hotel-amaru/api:0.1 (healthy), hotel-amaru/interfaz:0.1 (healthy) |
 
@@ -23,7 +23,7 @@
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 285 pasan, 0 fallan.
+- Pruebas automáticas: 288 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
