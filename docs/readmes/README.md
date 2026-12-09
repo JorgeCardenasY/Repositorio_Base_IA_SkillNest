@@ -31,6 +31,22 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`verificar_todo.py`](verificar_todo.md): la puerta única; corre los verificadores en orden, resume `n de m` por script y deja fuera los de Docker o cuota salvo `--completo`.
 - [`probar_en_frio.py`](probar_en_frio.md): sigue el `README` al pie de la letra sobre un clon limpio y comprueba que el servicio arranca y responde.
 
+## Scripts de evidencia, por familia
+
+Estos diecinueve scripts de la raíz no llevan ficha individual, y es una decisión, no un olvido: su documento de evidencia es otro documento del repositorio, y repetirlo en una ficha daría dos fuentes que se contradicen en cuanto una cambie.
+
+| Familia | Scripts | Dónde está su evidencia |
+| --- | --- | --- |
+| Matriz de pruebas | `matriz_pruebas.py`, `ejecutar_matriz.py`, `verificar_matriz.py` | `docs/matriz_pruebas.md` y `docs/registro_pruebas.md` |
+| Matriz de riesgos | `riesgos.py`, `matriz_modelo.py`, `verificar_riesgos.py`, `verificar_mitigaciones.py` | `docs/matriz_riesgos.md` y `docs/matriz_modelo.md` |
+| Ataques y alucinaciones | `ataques.py`, `alucinaciones.py`, `registrar_alucinaciones.py` | `docs/matriz_pruebas.md` (escenarios de ataque) y `docs/registro_alucinaciones.md` |
+| Ejecución de extremo a extremo | `escenarios.py`, `ejecutar_escenarios.py`, `registrar_ejecucion.py`, `verificar_ejecucion.py` | `docs/registro_ejecucion.md` |
+| Plan de pruebas parciales | `verificar_parciales.py`, `verificar_registro.py` | `docs/pruebas_parciales.md` |
+| Dobles y diagnóstico | `dobles.py`, `diagnostico.py` | `docs/diagnosticos.md` y las pruebas de `tests/` |
+| Herramientas de verificación | `verificar_defectos.py` | Se usa a mano: pide archivo, texto viejo, texto nuevo y prueba |
+
+Los verificadores que no aparecen en esta tabla tienen su ficha en la sección Raíz; esta tabla es la que justifica los que no la tienen.
+
 ## Despliegue
 
 - [`compose.yaml`](compose.md): los dos servicios, el volumen del índice y el `depends_on` que espera a la API sana.
@@ -44,6 +60,11 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`esquemas.py`](servicio_esquemas.md): el contrato de entrada y salida, con las restricciones de la pregunta.
 - [`errores.py`](servicio_errores.md): un único formato de error para 422, 404, 405 y 500.
 - [`config.py`](config.md): el entorno y la clave, leídos dentro de funciones para que el servicio arranque sin clave.
+- [`cadena.py`](servicio_cadena.md): la cadena RAG completa (recuperar, prompt, generar, limpiar, comprobar respaldo) y `ModeloNoDisponible`.
+- [`contratos.py`](servicio_contratos.md): el contrato del recuperador y del modelo, comprobado en las fronteras de la cadena.
+- [`seguridad.py`](servicio_seguridad.md): filtro de inyección de entrada y limpieza de la salida por palabras.
+- [`fundamentacion.py`](servicio_fundamentacion.md): tres reglas que comprueban que la respuesta se apoya en lo recuperado.
+- [`respaldo.py`](servicio_respaldo.md): elige el modelo que atiende y deja el camino del respaldo a la vista.
 
 ## interfaz/
 
@@ -69,9 +90,20 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`pipeline_2.py`](pipeline_2.md): comparación de similitud entre dos textos procesados.
 - [`recuperacion.py`](recuperacion.md): recupera los chunks más parecidos y arma el prompt con cita de fuente.
 - [`registro_rag.py`](registro_rag.md): latencia por etapa, tokens y costo de consultas RAG, en JSON Lines.
+- [`enrutamiento.py`](enrutamiento.md): clasifica el mensaje y lo manda por una de tres cadenas, con *fallback* registrado.
+- [`cadena.py`](cadena.md): la primera cadena del módulo; plantilla, modelo y salida de texto.
+- [`cadena_tres_pasos.py`](cadena_tres_pasos.md): extraer, simplificar y formatear en tres llamadas encadenadas.
+- [`grafo_supervision.py`](grafo_supervision.md): un `interrupt()` entre proponer una versión de prompt y activarla.
+- [`logging_rag.py`](logging_rag.md): trazas JSON con `trace_id`, consumo del modelo y filtro de inyección del contexto.
+- [`matriz_riesgos.py`](matriz_riesgos.md): la matriz del Bloque 32 con puntaje, categoría y marca de límite.
+- [`pipeline_texto.py`](pipeline_texto.md): cuánta coincidencia gana un texto al procesarlo, con dos frases fijas.
+- [`registro_prompts.py`](registro_prompts.md): versiones del prompt con huella, autor y diff palabra por palabra.
+- [`revision_manual.py`](revision_manual.md): 12 respuestas calificadas a mano con la rúbrica de tres preguntas.
+- [`laboratorio_dataset.py`](laboratorio_dataset.md): dataset de tuning, su validación de forma y el balance por categoría.
+- [`contar_coincidencias.py`](contar_coincidencias.md): precisión, cobertura y F1 por caso, con el JSON guardado tras cada uno.
 - [`test_cliente.py`](test_cliente.md): suite de 20 casos del cliente modular, con mocks y sin llamadas reales.
 
-Son 27 suites en total (`pytest` recoge 279 casos: 276 pasan y 3 se omiten sin clave). Los módulos de la U2.5 (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) tienen además su `test_*.py`, sin ficha propia.
+Son 27 suites en total (`pytest` recoge 288 casos: 285 pasan y 3 se omiten sin clave). Los módulos de la U2.5 (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) tienen además su `test_*.py`, sin ficha propia.
 
 ## tests/
 
