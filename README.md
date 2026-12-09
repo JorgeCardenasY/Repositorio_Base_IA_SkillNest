@@ -17,12 +17,14 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Costo y latencia | ✅ Operativos | `src/consulta_y_consumo.py`, `src/consumir_gemini.py` |
 | Consistencia | 🟡 Implementada; última corrida: `HotelAmaru` 3/3 y `HotelSpaLasTaguas` 1/3 | `prompts/registro.json` |
 | Comparativas Gemini/DeepSeek | ✅ Operativas | `src/comparativa_pricing_hotel.py`, `src/comparativa_pricing_img.py` |
-| Documentación por fichero | ✅ 22 fichas | `docs/readmes/` |
+| Documentación por fichero | ✅ 35 fichas | `docs/readmes/` |
 | Indexación del corpus | ✅ 42 chunks con embeddings reales | `src/indexar_corpus.py` |
 | Recuperación y citas | ✅ Operativa: contexto numerado y cita `[n]` | `src/recuperacion.py` |
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
 | Latencia y costo del flujo RAG | ✅ Medidos con tokens reales por etapa | `registros_latencia_costo.jsonl` |
-| Pruebas automatizadas | ✅ 113 casos en pytest | `src/test_*.py` |
+| Servicio HTTP | ✅ Cuatro endpoints FastAPI, con umbral y errores unificados | `servicio/main.py` |
+| Pruebas automatizadas | ✅ 138 casos en pytest | `src/test_*.py`, `tests/test_api.py` |
+| Registro de pruebas del servicio | ✅ 15 de 15 casos cumplidos | `docs/registro_pruebas.md` |
 
 
 Pendiente además: integración continua y empaquetado. Las limitaciones y fallos conocidos se detallan en [Problemas conocidos](#problemas-conocidos).
@@ -91,18 +93,38 @@ Sigue las siguientes indicaciones:</br>
    | `python src/recuperacion.py` | Recupera para dos preguntas y muestra el prompt con sus citas | 2 embeddings |
    | `python src/evaluacion_recuperacion.py` | precision@k y recall@k sobre 12 preguntas del corpus | 24 embeddings |
    | `python src/registro_rag.py` | Latencia por etapa, tokens y costo de 4 consultas completas | 4 embeddings + 4 generaciones |
+   | `uvicorn servicio.main:app --reload` | Levanta el servicio HTTP del hotel (documentado en `/docs`) | 0 |
+   | `python verificar_servicio.py` | Seis comprobaciones: `/docs`, descripciones y CA-01 a CA-04 | 2 embeddings + 1 generación |
+   | `python cliente_externo.py` | Los 15 casos de `casos.py` contra el servicio en marcha | 2 embeddings + 1 generación |
+   | `python registrar_pruebas.py` | Lo anterior, y escribe `docs/registro_pruebas.md` | 2 embeddings + 1 generación |
    | `python app.py` | Prueba con `cowsay` | 0 |
 
-   La suite de pruebas (`src/test_*.py`) no hace consultas reales: ver [Pruebas automatizadas](#pruebas-automatizadas).
+   La suite de pruebas (`src/test_*.py` y `tests/test_api.py`) no hace consultas reales: ver [Pruebas automatizadas](#pruebas-automatizadas).
+
+## El servicio HTTP
+
+`servicio/` expone la funcionalidad del hotel con FastAPI en cuatro rutas: `GET /salud`, `POST /consulta`, `GET /documentos` y `GET /documentos/{nombre}`. La lógica RAG sigue en `src/`; el servicio solo la envuelve, aplica un umbral de similitud antes de generar y unifica los errores en `{codigo, mensaje}`.
+
+```bash
+uvicorn servicio.main:app --reload                 # desde la raíz, no desde servicio/
+python cliente_externo.py                          # 15 de 15 casos, por HTTP real
+python verificar_servicio.py                       # 6 de 6 comprobaciones de la ficha
+python registrar_pruebas.py                        # deja docs/registro_pruebas.md
+```
+
+El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/registro_pruebas.md): fecha, servicio probado, resultado y una fila por caso.
 
 ## Estructura de carpetas
 
-- `src/` : almacena el código fuente del proyecto.
+- `src/` : almacena el código fuente del proyecto: cliente, pipeline, corpus, recuperación y medición.
+- `servicio/` : la capa HTTP del hotel (`main.py`, `logica.py`, `esquemas.py`, `errores.py`).
 - `docs/` : documentación técnica del proyecto y de orientación en la fase de proyecto (**!= PRODUCCIÓN**).
-- `tests/` : reservado para pruebas de integración; las unitarias viven junto al código (`src/test_cliente.py`).
+- `tests/` : la suite del servicio HTTP (`test_api.py`); las unitarias del núcleo viven junto al código (`src/test_*.py`).
+- `datos/corpus_hotel/` : los 10 documentos del corpus, con front-matter.
+- `vectorstore/` : el índice persistido de Chroma (fuera de git; se reconstruye con `src/indexar_corpus.py`).
 - `imgs/` : imagenes de prueba para la consulta de reconocimiento de patentes por IA.
 - `requirements.txt` : listado dependencias de Python del proyecto. Facilita la reproductibilidad del entorno.
-- `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a `src/test_cliente.py`.
+- `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a las suites de `src/` y a `tests/test_api.py`.
 - `.env.example` : plantilla de las variables de entorno requeridas por el proyecto.
 - `.gitignore` : restringe el acceso a los ficheros y carpetas listadas en el archivo `.gitignore`, de modo que no sean almacenados ni publicados en el servidor Git.
 
@@ -122,19 +144,20 @@ python presupuesto_alcance.py      # qué funcionalidades caben en las horas dis
 
 ## Pruebas automatizadas
 
-La suite de pruebas usa **pytest** y no consume cuota: reemplaza `requests.post`, `time.sleep` y las funciones del proyecto por dobles de prueba, y los índices vectoriales de prueba se construyen con `DeterministicFakeEmbedding` en un directorio temporal, así que no hace ninguna llamada real.
+La suite de pruebas usa **pytest** y no consume cuota: reemplaza `requests.post`, `time.sleep` y las funciones del proyecto por dobles de prueba, y los índices vectoriales de prueba se construyen con `DeterministicFakeEmbedding` en un directorio temporal, así que no hace ninguna llamada real. La suite del servicio va por el mismo camino: `tests/test_api.py` recorre la tabla de `casos.py` y sustituye `servicio.logica.responder` por una respuesta fija.
 
 ```bash
-pip install -r requirements.txt   # ya incluye pytest
-pytest                            # 113 casos (pytest.ini lista los 10 archivos de src/test_*.py)
+pip install -r requirements.txt   # ya incluye pytest y fastapi
+pytest                            # 138 casos (pytest.ini lista 10 archivos de src/ y tests/test_api.py)
 pytest src/test_cliente.py -v     # un solo archivo, con el nombre de cada caso
+pytest tests/test_api.py -v       # los 25 casos del contrato HTTP, uno por caso V-/I-
 ```
 
-Qué cubre cada caso, y por qué se mockea así, está en [`docs/readmes/test_cliente.md`](docs/readmes/test_cliente.md).
+Qué cubre cada caso, y por qué se mockea así, está en [`docs/readmes/test_cliente.md`](docs/readmes/test_cliente.md). Los quince casos de la tabla, con su corrida real, están en [`docs/registro_pruebas.md`](docs/registro_pruebas.md).
 
 ## Salidas
 
-La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe el código son `prompts/registro.json` (lo reescribe `consistencia.py` en cada corrida), `vectorstore/` (el índice persistido, ignorado por Git), `resultados_evaluacion.txt` (una corrida de evaluación por archivo) y `registros_latencia_costo.jsonl` (una línea por consulta medida). Python puede crear `__pycache__/`, que está ignorado por Git.
+La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe el código son `prompts/registro.json` (lo reescribe `consistencia.py` en cada corrida), `vectorstore/` (el índice persistido, ignorado por Git), `resultados_evaluacion.txt` (una corrida de evaluación por archivo), `registros_latencia_costo.jsonl` (una línea por consulta medida) y `docs/registro_pruebas.md` (lo reescribe `registrar_pruebas.py` en cada corrida). Python puede crear `__pycache__/`, que está ignorado por Git.
 
 | Comando | Salida en consola | Fichero generado |
 |---|---|---|
@@ -153,6 +176,10 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 | `python src/recuperacion.py` | Prompt con el contexto numerado y el mapa de citas | Ninguno |
 | `python src/evaluacion_recuperacion.py` | Una línea de precisión y recall por pregunta + promedio | `resultados_evaluacion.txt` |
 | `python src/registro_rag.py` | Tokens, latencia por etapa y costo de cada consulta | `registros_latencia_costo.jsonl` |
+| `uvicorn servicio.main:app --reload` | Una línea por petición atendida; el detalle queda en `/docs` | Ninguno |
+| `python verificar_servicio.py` | `PASA`/`FALLA` por comprobación y el total | Ninguno |
+| `python cliente_externo.py` | `PASA`/`FALLA` por caso y `N de 15 casos cumplidos` | Ninguno |
+| `python registrar_pruebas.py` | `Registro escrito en docs/registro_pruebas.md: 15 de 15 casos` | `docs/registro_pruebas.md` |
 | `python app.py` | Dos bloques ASCII de `cowsay` | Ninguno |
 
 `prompts/registro.json` tiene esta forma:

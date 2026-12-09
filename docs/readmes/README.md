@@ -5,12 +5,23 @@ Este índice lleva a la explicación de cada fichero Python del repositorio. La 
 ## Raíz
 
 - [`app.py`](app.md): punto de entrada; una consulta real a Gemini con costo estimado.
+- [`casos.py`](casos.md): tabla de casos válidos e inválidos que comparten pytest, el cliente HTTP y el registro de pruebas.
+- [`cliente_externo.py`](cliente_externo.md): ejecuta esa tabla contra el servicio en marcha, por HTTP real, y termina con código 0 o 1.
 - [`crear_ficha.py`](crear_ficha.md): escribe el esqueleto de la ficha de diseño funcional y se niega a sobrescribir una existente.
+- [`registrar_pruebas.py`](registrar_pruebas.md): comprueba la cobertura de la tabla y escribe `docs/registro_pruebas.md`.
+- [`verificar_servicio.py`](verificar_servicio.md): comprueba `/docs`, las descripciones y los criterios CA-01 a CA-04 de la ficha.
 - [`verificar_ficha.py`](verificar_ficha.md): comprueba la forma de las secciones 1 a 3 de la ficha.
 - [`ficha_datos.py`](ficha_datos.md): lee la ficha como diccionario (requerimientos, cajones, criterios e hitos).
 - [`resumen_ficha.py`](resumen_ficha.md): imprime los hechos objetivos para el revisor, sin juzgar.
 - [`verificar_ficha_completa.py`](verificar_ficha_completa.md): las cinco secciones de la ficha y el registro de la revisión.
 - [`presupuesto_alcance.py`](presupuesto_alcance.md): reparte las horas disponibles y dice qué queda fuera del MVP.
+
+## servicio/
+
+- [`main.py`](servicio_main.md): la aplicación FastAPI y sus cuatro endpoints; sin lógica de negocio.
+- [`logica.py`](servicio_logica.md): responde con fuentes, aplica el umbral de similitud y describe el corpus.
+- [`esquemas.py`](servicio_esquemas.md): el contrato de entrada y salida, con las restricciones de la pregunta.
+- [`errores.py`](servicio_errores.md): un único formato de error para 422, 404, 405 y 500.
 
 ## src/
 
@@ -34,7 +45,11 @@ Este índice lleva a la explicación de cada fichero Python del repositorio. La 
 - [`registro_rag.py`](registro_rag.md): latencia por etapa, tokens y costo de consultas RAG, en JSON Lines.
 - [`test_cliente.py`](test_cliente.md): suite de 20 casos del cliente modular, con mocks y sin llamadas reales.
 
-Son 10 suites en total (`pytest` recoge 113 casos). Los módulos de la U2.5 (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) tienen además su `test_*.py`, sin ficha propia.
+Son 11 suites en total (`pytest` recoge 138 casos). Los módulos de la U2.5 (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) tienen además su `test_*.py`, sin ficha propia.
+
+## tests/
+
+- [`test_api.py`](../../tests/test_api.py): el contrato HTTP del servicio; ejecuta la tabla de `casos.py` con el cliente de pruebas de FastAPI y sin llamar al modelo. Sin ficha propia, como el resto de las suites.
 
 ## prompts/
 
