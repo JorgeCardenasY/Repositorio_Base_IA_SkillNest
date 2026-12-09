@@ -22,13 +22,16 @@ Desviaciones conscientes respecto de la lección 25341, todas por este proyecto:
   problemas distintos para quien lee la salida.
 """
 
+import contextlib
 import json
+import os
 import sys
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from ejemplos_api import EJEMPLOS
+from ejemplos_api import EJEMPLOS, SALUD_CAMPOS
+from servicio import logica
 from servicio.main import app
 
 SALIDA = Path("docs/api.md")
@@ -74,9 +77,89 @@ def curl(ej):
 
 
 def ejecutar(cliente, ej):
-    """El estado y el cuerpo que el servicio devuelve para ese ejemplo."""
-    respuesta = cliente.request(ej["metodo"], ej["ruta"], json=ej.get("json"))
+    """El estado y el cuerpo que el servicio devuelve para ese ejemplo.
+
+    Si el ejemplo declara variables de entorno, se fijan durante la petición y se
+    restauran al salir: un ejemplo con ``MODELO_ACTIVO=real`` no contamina a los
+    siguientes.
+    """
+    with con_entorno(ej.get("entorno", {})):
+        respuesta = cliente.request(ej["metodo"], ej["ruta"], json=ej.get("json"))
     return respuesta.status_code, respuesta.json()
+
+
+@contextlib.contextmanager
+def con_entorno(entorno):
+    """Fija variables de entorno y las deja como estaban al salir."""
+    antes = {nombre: os.environ.get(nombre) for nombre in entorno}
+    for nombre, valor in entorno.items():
+        if valor is None:
+            os.environ.pop(nombre, None)
+        else:
+            os.environ[nombre] = valor
+    try:
+        yield
+    finally:
+        for nombre, valor in antes.items():
+            if valor is None:
+                os.environ.pop(nombre, None)
+            else:
+                os.environ[nombre] = valor
+
+
+def condicion(ej):
+    """La frase que dice con qué variables se obtiene ese ejemplo, o ``None``."""
+    partes = [
+        f"sin `{nombre}`" if valor is None else f"con `{nombre}={valor}`"
+        for nombre, valor in ej.get("entorno", {}).items()
+    ]
+    if not partes:
+        return None
+    if len(partes) == 1:
+        return f"Se obtiene arrancando el servicio {partes[0]}."
+    return f"Se obtiene arrancando el servicio {', '.join(partes[:-1])} y {partes[-1]}."
+
+
+def python_de(ej):
+    """El mismo ejemplo como una línea de Python, sin comillas simples."""
+    url = f"{BASE}{ej['ruta']}"
+    if "json" in ej:
+        llamada = f"httpx2.post('{url}', json={ej['json']!r})"
+    else:
+        llamada = f"httpx2.get('{url}')"
+    return (
+        'python -c "import httpx2; '
+        f'r = {llamada}; print(r.status_code, r.json())"'
+    )
+
+
+def datos_extra(ruta):
+    """Tablas que el contrato no trae y quien usa la API necesita.
+
+    Los documentos salen del catálogo del servicio, no de una lista escrita
+    aparte: si mañana se agrega uno al corpus, la referencia lo muestra.
+    """
+    if ruta == "/salud":
+        lineas = ["**Campos de la respuesta**", "", "| Campo | Significado |"]
+        lineas.append("|-------|-------------|")
+        for nombre, texto in SALUD_CAMPOS.items():
+            lineas.append(f"| `{nombre}` | {texto} |")
+        return lineas + [""]
+    if ruta == "/documentos/{nombre}":
+        lineas = [
+            "**Documentos que existen**",
+            "",
+            "| Nombre | Título | Sección |",
+            "|--------|--------|---------|",
+        ]
+        for documento in logica.listar_documentos():
+            lineas.append(
+                f"| `{documento['nombre']}` | {documento['titulo']} | "
+                f"{documento['seccion']} |"
+            )
+        return lineas + ["", "Un nombre con el formato correcto que no esté en la "
+                         "tabla responde 404; uno con otro formato responde 422.", ""]
+    return []
 
 
 def ruta_de(ejemplo_ruta):
@@ -91,11 +174,18 @@ def seccion_ejemplo(cliente, ej):
     """La petición del ejemplo y la respuesta que produce ahora mismo."""
     estado, cuerpo = ejecutar(cliente, ej)
     texto = json.dumps(cuerpo, ensure_ascii=False, indent=2)
-    return [
-        f"#### {ej['id']}. {ej['titulo']}",
-        "",
+    lineas = [f"#### {ej['id']}. {ej['titulo']}", ""]
+    if condicion(ej):
+        lineas += [condicion(ej), ""]
+    lineas += [
         "```",
         curl(ej),
+        "```",
+        "",
+        "En Windows PowerShell, o si prefieres Python:",
+        "",
+        "```",
+        python_de(ej),
         "```",
         "",
         f"Respuesta: estado **{estado}**.",
@@ -105,6 +195,7 @@ def seccion_ejemplo(cliente, ej):
         "```",
         "",
     ]
+    return lineas
 
 
 def seccion_operacion(cliente, spec, metodo, ruta, op):
@@ -138,6 +229,7 @@ def seccion_operacion(cliente, spec, metodo, ruta, op):
                 f"| `{nombre}` | {regla(esquema)} | {esquema['description']} |"
             )
         lineas.append("")
+    lineas += datos_extra(ruta)
     lineas += [
         "**Respuestas**",
         "",

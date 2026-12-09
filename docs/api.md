@@ -18,6 +18,16 @@ Si no hay ningún modelo disponible y nadie permitió el respaldo, responde
 503 con el motivo: el control de salud de Docker marcará el contenedor como
 no sano, que es exactamente lo que debe pasar cuando falta una pieza.
 
+**Campos de la respuesta**
+
+| Campo | Significado |
+|-------|-------------|
+| `estado` | `ok` si hay un modelo que puede atender; `error` si no hay ninguno. |
+| `entorno` | Valor de `ENTORNO`: `desarrollo` o `produccion`. |
+| `modelo` | `configurado` si hay `GEMINI_API_KEY`; `sin clave` si no la hay. |
+| `modelo_activo` | Quién atiende ahora: `simulado`, `real`, `respaldo` o `ninguno`. `simulado` y `respaldo` no gastan cuota. |
+| `motivo` | Solo cuando `estado` es `error`: por qué no hay modelo, sin la clave. |
+
 **Respuestas**
 
 | Estado | Significado |
@@ -33,6 +43,12 @@ no sano, que es exactamente lo que debe pasar cuando falta una pieza.
 curl -s http://127.0.0.1:8000/salud
 ```
 
+En Windows PowerShell, o si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/salud'); print(r.status_code, r.json())"
+```
+
 Respuesta: estado **200**.
 
 ```json
@@ -42,6 +58,32 @@ Respuesta: estado **200**.
   "modelo": "configurado",
   "modelo_activo": "simulado",
   "motivo": null
+}
+```
+
+#### E-08. El servicio pide un modelo que no esta disponible
+
+Se obtiene arrancando el servicio sin `GEMINI_API_KEY`, con `MODELO_ACTIVO=real` y con `PERMITIR_RESPALDO=0`.
+
+```
+curl -s http://127.0.0.1:8000/salud
+```
+
+En Windows PowerShell, o si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/salud'); print(r.status_code, r.json())"
+```
+
+Respuesta: estado **503**.
+
+```json
+{
+  "estado": "error",
+  "modelo_activo": "ninguno",
+  "motivo": "falta GEMINI_API_KEY",
+  "entorno": "desarrollo",
+  "modelo": "sin clave"
 }
 ```
 
@@ -77,6 +119,12 @@ curl -s -X POST http://127.0.0.1:8000/consulta \
   -d '{"question": "A que hora es el check-in?"}'
 ```
 
+En Windows PowerShell, o si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consulta', json={'question': 'A que hora es el check-in?'}); print(r.status_code, r.json())"
+```
+
 Respuesta: estado **422**.
 
 ```json
@@ -98,6 +146,12 @@ Respuesta: estado **422**.
 curl -s -X POST http://127.0.0.1:8000/consulta \
   -H "Content-Type: application/json" \
   -d '{"pregunta": "ok"}'
+```
+
+En Windows PowerShell, o si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consulta', json={'pregunta': 'ok'}); print(r.status_code, r.json())"
 ```
 
 Respuesta: estado **422**.
@@ -133,6 +187,12 @@ Devuelve el catálogo de documentos que respaldan las respuestas.
 
 ```
 curl -s http://127.0.0.1:8000/documentos
+```
+
+En Windows PowerShell, o si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/documentos'); print(r.status_code, r.json())"
 ```
 
 Respuesta: estado **200**.
@@ -204,6 +264,23 @@ Busca el documento en el catálogo; si no está, responde 404.
 |--------|-------|-------------|
 | `nombre` | formato `^\d{2}_[a-z_]+\.md$` | Nombre del documento, con el formato del corpus: 03_horarios.md |
 
+**Documentos que existen**
+
+| Nombre | Título | Sección |
+|--------|--------|---------|
+| `01_habitaciones.md` | Tipos de habitación | habitaciones |
+| `02_ubicacion_contacto.md` | Ubicación y contacto | ubicacion |
+| `03_horarios.md` | Horarios de check-in y check-out | horarios |
+| `04_restaurant_eventos.md` | Restaurant y salones de eventos | servicios |
+| `05_cliente_reintentos.md` | Reintentos y clasificación de errores del cliente | cliente |
+| `06_costo_consumo.md` | Cálculo de costo y consumo de tokens | costo |
+| `07_supervision.md` | Supervisión humana antes de activar un prompt | supervision |
+| `08_pruebas.md` | Qué cubren las pruebas del proyecto | pruebas |
+| `09_indice.md` | Cómo se indexa y se guarda el corpus | indice |
+| `10_privacidad_logs.md` | Logs, datos personales y defensa ante inyección | privacidad |
+
+Un nombre con el formato correcto que no esté en la tabla responde 404; uno con otro formato responde 422.
+
 **Respuestas**
 
 | Estado | Significado |
@@ -218,6 +295,12 @@ Busca el documento en el catálogo; si no está, responde 404.
 
 ```
 curl -s http://127.0.0.1:8000/documentos/03_horarios.md
+```
+
+En Windows PowerShell, o si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/documentos/03_horarios.md'); print(r.status_code, r.json())"
 ```
 
 Respuesta: estado **200**.
@@ -236,6 +319,12 @@ Respuesta: estado **200**.
 curl -s http://127.0.0.1:8000/documentos/99_inventado.md
 ```
 
+En Windows PowerShell, o si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/documentos/99_inventado.md'); print(r.status_code, r.json())"
+```
+
 Respuesta: estado **404**.
 
 ```json
@@ -249,6 +338,12 @@ Respuesta: estado **404**.
 
 ```
 curl -s http://127.0.0.1:8000/documentos/1001
+```
+
+En Windows PowerShell, o si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/documentos/1001'); print(r.status_code, r.json())"
 ```
 
 Respuesta: estado **422**.

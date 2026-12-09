@@ -57,4 +57,31 @@ EJEMPLOS = [
         "ruta": "/consulta",
         "json": {"pregunta": "ok"},
     },
+    {
+        "id": "E-08",
+        "titulo": "El servicio pide un modelo que no esta disponible",
+        "metodo": "GET",
+        "ruta": "/salud",
+        "entorno": {
+            "GEMINI_API_KEY": None,
+            "MODELO_ACTIVO": "real",
+            "PERMITIR_RESPALDO": "0",
+        },
+    },
 ]
+
+# Qué significa cada campo de la respuesta de /salud. El contrato declara los
+# nombres y los tipos, no qué quieren decir, así que esta tabla se escribe a mano
+# aquí y el generador la copia a la referencia (T-01 de la prueba de
+# transferencia).
+SALUD_CAMPOS = {
+    "estado": "`ok` si hay un modelo que puede atender; `error` si no hay ninguno.",
+    "entorno": "Valor de `ENTORNO`: `desarrollo` o `produccion`.",
+    "modelo": "`configurado` si hay `GEMINI_API_KEY`; `sin clave` si no la hay.",
+    "modelo_activo": (
+        "Quién atiende ahora: `simulado`, `real`, `respaldo` o `ninguno`. "
+        "`simulado` y `respaldo` no gastan cuota."
+    ),
+    "motivo": "Solo cuando `estado` es `error`: por qué no hay modelo, sin la clave.",
+}
+
