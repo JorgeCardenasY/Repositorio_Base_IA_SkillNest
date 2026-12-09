@@ -55,9 +55,9 @@ def test_contrato_la_respuesta_del_modelo_es_texto(modelo):
     assert texto == CHECKIN
 
 
-def test_sin_modelo_se_usa_el_simulado_cuando_se_pide(monkeypatch):
-    """Con ``MODELO_SIMULADO`` la cadena no toca la red y el resultado es fijo."""
-    monkeypatch.setenv("MODELO_SIMULADO", "1")
+def test_sin_modelo_se_usa_el_simulado(monkeypatch):
+    """``generar`` sin modelo nunca llama a Gemini: usa el doble."""
+    monkeypatch.delenv("MODELO_ACTIVO", raising=False)
 
     assert generar(PROMPT) == CHECKIN
 

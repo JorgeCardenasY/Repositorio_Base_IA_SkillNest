@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from servicio.contratos import ContratoIncumplido
+from servicio.respaldo import ModeloNoDisponible
 
 logger = logging.getLogger("servicio")
 
@@ -75,8 +76,29 @@ async def error_interno(request, exc):
     return error(500, "error_interno", "Ocurrio un error inesperado.")
 
 
+async def modelo_no_disponible(request, exc):
+    """503: el modelo pedido no está y nadie permitió el respaldo.
+
+    Es un estado distinto de 500: el servicio está sano, lo que falta es una
+    pieza, y el cuerpo lo dice con un código estable para que un programa pueda
+    distinguirlo sin leer el mensaje.
+    """
+    logger.warning(
+        "modelo no disponible en %s %s: %s",
+        request.method,
+        request.url.path,
+        exc,
+    )
+    return error(
+        503,
+        "modelo_no_disponible",
+        f"El modelo no esta disponible: {exc}.",
+    )
+
+
 def registrar(app) -> None:
-    """Registra los tres manejadores; se llama justo después de crear la app."""
+    """Registra los manejadores; se llama justo después de crear la app."""
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(StarletteHTTPException, error_http)
+    app.add_exception_handler(ModeloNoDisponible, modelo_no_disponible)
     app.add_exception_handler(Exception, error_interno)

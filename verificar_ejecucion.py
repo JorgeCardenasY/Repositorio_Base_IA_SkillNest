@@ -13,10 +13,10 @@ Cinco comprobaciones sobre la solución y su documentación:
 - EJE-5: dos corridas dan los mismos estados y motivos, y la cifra de la última
   iteración conservada coincide con lo que da hoy la solución.
 
-Requiere la composición levantada en modo determinista, que es el de la corrida
-de escenarios:
+Requiere la composición levantada en su modo determinista, que es el de la
+corrida de escenarios: el doble atiende por omisión.
 
-    MODELO_SIMULADO=1 docker compose up -d --build --wait
+    docker compose up -d --build --wait
     python verificar_ejecucion.py
 """
 

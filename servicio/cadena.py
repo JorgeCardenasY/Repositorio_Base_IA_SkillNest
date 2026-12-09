@@ -44,9 +44,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 
 from indexar_corpus import abrir_indice  # noqa: E402
 from recuperacion import formatear_contexto  # noqa: E402
-from registro_rag import modelo_de_chat  # noqa: E402
 
-from servicio import config  # noqa: E402
 from servicio.contratos import ContratoIncumplido, Fragmento, exigir  # noqa: E402
 
 K_POR_DEFECTO = 3
@@ -179,11 +177,12 @@ def generar(prompt: str, modelo=None) -> str:
     dos formatos existen en el repositorio, y el componente no debería obligar
     a quien lo usa a adaptar su objeto.
 
-    Sin ``modelo`` la elección es de ``config.usar_modelo_simulado()``: el doble
-    cuando la corrida es simulada o no hay clave, y el modelo real cuando la hay.
+    Sin ``modelo`` usa el simulado, nunca el real: quien quiera la pieza real la
+    pide a ``servicio/respaldo.elegir_modelo()`` y la pasa. Así ninguna prueba
+    ni script puede llamar a Gemini por descuido.
     """
     if modelo is None:
-        modelo = ModeloSimulado() if config.usar_modelo_simulado() else ModeloReal()
+        modelo = ModeloSimulado()
 
     if hasattr(modelo, "generar"):
         contenido = modelo.generar(prompt)
@@ -238,16 +237,6 @@ def ejecutar(
     return empaquetar(texto, fragmentos)
 
 
-class ModeloReal:
-    """Adapta el chat de ``registro_rag.modelo_de_chat`` a ``generar``."""
-
-    def __init__(self, chat=None):
-        self.chat = modelo_de_chat() if chat is None else chat
-
-    def generar(self, prompt: str) -> str:
-        return getattr(self.chat.invoke(prompt), "content", "")
-
-
 class ModeloSimulado:
     """Hace de modelo sin red ni clave: responde con el primer parrafo util.
 
@@ -255,7 +244,11 @@ class ModeloSimulado:
     contexto tal como lo numera ``formatear_contexto`` (``[1] ...``) y devuelve
     el primer párrafo con contenido de cada bloque: el encabezado del documento
     no es una respuesta, el dato está debajo.
+
+    ``nombre`` es lo que ``/salud`` publica como modelo activo: el doble se ve.
     """
+
+    nombre = "simulado"
 
     def generar(self, prompt: str) -> str:
         instruccion, _, resto = prompt.partition("Contexto:\n")

@@ -11,9 +11,14 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ENTORNO: ${ENTORNO:-desarrollo}
       MODELO: ${MODELO:-gemini-flash-latest}
-      # Con MODELO_SIMULADO=1 la cadena responde con el doble: la corrida de
-      # escenarios de U3.4-04 es determinista y no gasta cuota.
-      MODELO_SIMULADO: ${MODELO_SIMULADO:-}
+      # MODELO_ACTIVO elige quién atiende: "simulado" (por omisión) o "real".
+      # PERMITIR_RESPALDO=1 permite que el respaldo reemplace al modelo real
+      # cuando este no está disponible; por omisión, 0: falla a la vista.
+      MODELO_ACTIVO: ${MODELO_ACTIVO:-simulado}
+      PERMITIR_RESPALDO: ${PERMITIR_RESPALDO:-0}
+      # Simula la caída del proveedor con la clave presente (cuota agotada),
+      # para demostrar el respaldo sin romper los embeddings.
+      MODELO_CAIDO: ${MODELO_CAIDO:-0}
     ports:
       - "8000:8000"
     volumes:

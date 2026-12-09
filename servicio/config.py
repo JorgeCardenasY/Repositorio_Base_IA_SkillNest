@@ -41,16 +41,26 @@ def clave_modelo() -> str:
     return clave
 
 
-def usar_modelo_simulado() -> bool:
-    """True si la cadena debe responder con el doble en vez del modelo real.
+def modelo_pedido() -> str:
+    """Qué modelo se quiere: ``"simulado"`` (por omisión) o ``"real"``.
 
-    Dos casos lo activan: la variable ``MODELO_SIMULADO`` está en marcha —lo que
-    hace determinista la corrida de escenarios de U3.4-04— o no hay clave de
-    modelo. Sin clave el servicio responde con el doble en lugar de fallar:
-    ``/salud`` ya informa ``sin clave`` y el sitio sigue contestando, que es lo
-    que permite revisar el proyecto sin credenciales.
+    ``MODELO`` sigue siendo el nombre del modelo de Gemini (lo usan los scripts
+    del Módulo 2), así que la elección tiene su propia variable: reutilizar
+    ``MODELO`` para dos cosas distintas habría roto el resto del repositorio.
     """
-    marcador = os.environ.get("MODELO_SIMULADO", "").strip().lower()
-    if marcador in ("1", "si", "sí", "true"):
-        return True
-    return not modelo_configurado()
+    return os.environ.get("MODELO_ACTIVO", "simulado").strip().lower()
+
+
+def respaldo_permitido() -> bool:
+    """El respaldo solo se activa si alguien lo permite a propósito."""
+    return os.environ.get("PERMITIR_RESPALDO", "0").strip() == "1"
+
+
+def modelo_caido() -> bool:
+    """Simula que el proveedor no responde, para la demostración del respaldo.
+
+    Es la forma de reproducir "se agotó la cuota" con la clave presente: sin
+    clave, además, fallarían los embeddings de la recuperación, y entonces el
+    experimento mediría dos piezas incompletas a la vez.
+    """
+    return os.environ.get("MODELO_CAIDO", "0").strip() == "1"

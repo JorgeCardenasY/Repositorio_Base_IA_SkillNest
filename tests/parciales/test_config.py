@@ -66,24 +66,29 @@ def test_contrato_la_clave_es_un_texto_y_no_se_filtra_al_error(monkeypatch):
     assert "clave-de-prueba" not in str(error.value)
 
 
-def test_sin_clave_se_usa_el_modelo_simulado(monkeypatch):
-    """Sin credenciales el sitio sigue contestando, con el doble."""
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("MODELO_SIMULADO", raising=False)
+def test_por_omision_se_pide_el_modelo_simulado(monkeypatch):
+    """Sin variable, la cadena atiende con el doble: no gasta cuota."""
+    monkeypatch.delenv("MODELO_ACTIVO", raising=False)
 
-    assert config.usar_modelo_simulado() is True
-
-
-def test_con_clave_y_sin_marcador_se_usa_el_modelo_real(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "clave-de-prueba")
-    monkeypatch.delenv("MODELO_SIMULADO", raising=False)
-
-    assert config.usar_modelo_simulado() is False
+    assert config.modelo_pedido() == "simulado"
 
 
-def test_el_marcador_activa_el_modelo_simulado(monkeypatch):
-    """La corrida de escenarios lo pide aunque haya clave: así es repetible."""
-    monkeypatch.setenv("GEMINI_API_KEY", "clave-de-prueba")
-    monkeypatch.setenv("MODELO_SIMULADO", "1")
+def test_se_puede_pedir_el_modelo_real(monkeypatch):
+    monkeypatch.setenv("MODELO_ACTIVO", "real")
 
-    assert config.usar_modelo_simulado() is True
+    assert config.modelo_pedido() == "real"
+
+
+def test_el_respaldo_esta_apagado_por_omision(monkeypatch):
+    """Un respaldo que se activa solo convierte un fallo visible en una mentira."""
+    monkeypatch.delenv("PERMITIR_RESPALDO", raising=False)
+
+    assert config.respaldo_permitido() is False
+
+
+def test_el_respaldo_se_activa_solo_con_uno(monkeypatch):
+    monkeypatch.setenv("PERMITIR_RESPALDO", "1")
+    assert config.respaldo_permitido() is True
+
+    monkeypatch.setenv("PERMITIR_RESPALDO", "si")
+    assert config.respaldo_permitido() is False

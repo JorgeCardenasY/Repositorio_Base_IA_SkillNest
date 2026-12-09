@@ -2,8 +2,8 @@
 
 Una fila por iteración, con la misma cifra antes y después: los mismos
 escenarios, medidos por la interfaz, con la composición reconstruida
-(`docker compose up -d --build --wait`) y en modo simulado
-(`MODELO_SIMULADO=1`), que es lo que hace repetible la medición.
+(`docker compose up -d --build --wait`) y con el doble atendiendo por omisión,
+que es lo que hace repetible la medición.
 
 El punto de partida, antes de la primera iteración, fue **5 de 14**: al endurecer
 los escenarios para que pidieran el dato en lugar del encabezado del documento,
@@ -56,12 +56,13 @@ próxima ronda necesita preguntas nuevas.
 
 ## Un error de método que vale registrar
 
-La primera medición de la iteración 1 se hizo sin `MODELO_SIMULADO=1`: la
-composición quedó con el modelo real y dio 12 de 14 con respuestas distintas y
-5 segundos por consulta. No era una medición comparable. Con la variable, la
-cifra fue 13 de 14 y estable. La lección: la variable de entorno forma parte del
+La primera medición de la iteración 1 se hizo con la composición usando el
+modelo real: dio 12 de 14 con respuestas distintas y 5 segundos por consulta. No
+era una medición comparable. Con el doble atendiendo por omisión, la cifra fue
+13 de 14 y estable. La lección: la configuración del experimento forma parte del
 experimento y hay que comprobarla antes de anotar la cifra
-(`docker compose exec api printenv MODELO_SIMULADO`).
+(`docker compose exec api printenv MODELO_ACTIVO`; hoy la variable se llama así
+y el valor `simulado` es el de por omisión).
 
 ## Límite del método
 

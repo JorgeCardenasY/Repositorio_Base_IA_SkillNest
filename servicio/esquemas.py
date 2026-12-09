@@ -64,9 +64,10 @@ class Documento(BaseModel):
 class Salud(BaseModel):
     """Respuesta de la comprobación de salud.
 
-    Informa el entorno y si hay clave de modelo, nunca la clave: así quien
-    revisa el despliegue sabe qué configuración recibió el contenedor sin que
-    el secreto salga del proceso.
+    Informa el entorno, si hay clave y **qué modelo está atendiendo**. Nadie
+    debe enterarse de que hay un respaldo por casualidad: el nombre viaja en el
+    cuerpo, y si no hay ningún modelo disponible la respuesta es 503 con el
+    motivo.
     """
 
     estado: str = Field(description="ok cuando el servicio está atendiendo.")
@@ -75,6 +76,13 @@ class Salud(BaseModel):
     )
     modelo: str = Field(
         description="configurado si hay clave de modelo; sin clave si no la hay."
+    )
+    modelo_activo: str = Field(
+        description="simulado, respaldo, real o ninguno: quién está atendiendo ahora."
+    )
+    motivo: str | None = Field(
+        default=None,
+        description="Por qué no hay modelo activo; solo cuando la respuesta es 503.",
     )
 
 

@@ -33,6 +33,8 @@ FIN = "<!-- AUTO:FIN -->"
 
 # Lo declara una persona, no el script: cada pieza es "real" o "simulado".
 # Declarar real lo simulado convertiría el registro en una afirmación falsa.
+# La fila del modelo no está aquí: se le pregunta a la API, que es la única que
+# sabe qué está atendiendo (simulado, respaldo o real).
 COMPONENTES = [
     ("Interfaz web", "real", "contenedor hotel-amaru/interfaz:0.1"),
     ("API", "real", "contenedor hotel-amaru/api:0.1"),
@@ -42,12 +44,14 @@ COMPONENTES = [
         "índice Chroma persistido en vectorstore/, embeddings de Gemini",
     ),
     ("Catálogo del corpus", "real", "datos/corpus_hotel/*.md"),
-    (
-        "Modelo",
-        "simulado",
-        "ModeloSimulado con la corrida en modo simulado, sin red ni cuota",
-    ),
 ]
+
+DETALLE_MODELO = {
+    "simulado": "ModeloSimulado, sin red ni cuota",
+    "respaldo": "ModeloRespaldo, porque el modelo real no esta disponible",
+    "real": "modelo real de Gemini",
+    "ninguno": "ningun modelo disponible",
+}
 
 PARTE_MANUAL = """## Qué se observó
 
@@ -116,6 +120,15 @@ def iteraciones():
     return len(filas), conservadas
 
 
+def modelo_activo():
+    """Pregunta a la API qué modelo atiende: no lo declara el script."""
+    try:
+        datos = httpx2.get(ee.DESTINOS["api"] + "/salud", timeout=5).json()
+    except (httpx2.HTTPError, ValueError):
+        return "desconocido"
+    return datos.get("modelo_activo", "desconocido")
+
+
 def zona_automatica():
     """Arma la zona automática con lo medido en este momento."""
     resultados = ee.correr("interfaz")
@@ -123,6 +136,9 @@ def zona_automatica():
     pasan, fallan = pruebas()
     hechas, conservadas = iteraciones()
     ahora = datetime.datetime.now(datetime.timezone.utc)
+
+    modelo = modelo_activo()
+    filas = COMPONENTES + [("Modelo", modelo, DETALLE_MODELO.get(modelo, "no se pudo consultar"))]
 
     lineas = [
         "## Ejecución",
@@ -139,7 +155,7 @@ def zona_automatica():
         "| Componente | Modo | Detalle |",
         "|---|---|---|",
     ]
-    lineas += [f"| {componente} | {modo} | {detalle} |" for componente, modo, detalle in COMPONENTES]
+    lineas += [f"| {componente} | {modo} | {detalle} |" for componente, modo, detalle in filas]
     lineas += [
         "",
         "## Resultados",

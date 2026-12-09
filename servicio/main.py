@@ -9,8 +9,9 @@ Arranque:
 """
 
 from fastapi import FastAPI, HTTPException, Path
+from fastapi.responses import JSONResponse
 
-from servicio import config, logica
+from servicio import config, logica, respaldo
 from servicio.errores import registrar
 from servicio.esquemas import Consulta, Documento, Error, Respuesta, Salud
 
@@ -36,11 +37,38 @@ RESPUESTAS_DOCUMENTO = {
 }
 
 
-@app.get("/salud", response_model=Salud, summary="Comprobacion de salud", tags=["servicio"])
+@app.get(
+    "/salud",
+    response_model=Salud,
+    summary="Comprobacion de salud",
+    tags=["servicio"],
+    responses={503: {"model": Salud, "description": "No hay modelo disponible."}},
+)
 def salud():
-    """Responde ok e informa entorno y si hay clave, nunca la clave."""
-    modelo = "configurado" if config.modelo_configurado() else "sin clave"
-    return {"estado": "ok", "entorno": config.entorno(), "modelo": modelo}
+    """Responde ok e informa entorno, si hay clave y qué modelo atiende.
+
+    Si no hay ningún modelo disponible y nadie permitió el respaldo, responde
+    503 con el motivo: el control de salud de Docker marcará el contenedor como
+    no sano, que es exactamente lo que debe pasar cuando falta una pieza.
+    """
+    datos = {
+        "entorno": config.entorno(),
+        "modelo": "configurado" if config.modelo_configurado() else "sin clave",
+    }
+    try:
+        activo = respaldo.elegir_modelo().nombre
+    except respaldo.ModeloNoDisponible as error:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "estado": "error",
+                "modelo_activo": "ninguno",
+                "motivo": str(error),
+                **datos,
+            },
+        )
+
+    return {"estado": "ok", "modelo_activo": activo, **datos}
 
 
 @app.post(

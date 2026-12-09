@@ -32,7 +32,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 
 from indexar_corpus import CORPUS, leer_front_matter  # noqa: E402
 
-from servicio import cadena  # noqa: E402
+from servicio import cadena, respaldo  # noqa: E402
 from servicio.cadena import (  # noqa: E402
     K_POR_DEFECTO,
     UMBRAL_DISTANCIA,
@@ -83,11 +83,16 @@ def responder(
     Delega la secuencia completa en ``cadena.ejecutar`` y devuelve el contrato
     del servicio: un diccionario con la respuesta y la lista de fuentes.
 
+    El modelo lo elige ``respaldo.elegir_modelo()``: si no hay ninguno
+    disponible y nadie permitió el respaldo, la excepción llega a la API y se
+    responde 503, en lugar de inventar una respuesta.
+
     ``generador`` y ``store`` se inyectan desde las pruebas para no llamar al
     modelo ni depender del índice persistido; sin ellos se usan los reales.
     """
+    modelo = respaldo.elegir_modelo() if generador is None else generador
     texto, fuentes = cadena.ejecutar(
-        pregunta, modelo=generador, k=k, store=store, umbral=umbral
+        pregunta, modelo=modelo, k=k, store=store, umbral=umbral
     )
     return {"respuesta": texto, "fuentes": fuentes}
 
