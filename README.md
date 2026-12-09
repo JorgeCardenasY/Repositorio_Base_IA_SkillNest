@@ -9,7 +9,7 @@ El presente es la documentación general para acceder al proyecto hasta su estad
 ## Estado
 
 
-Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3. Última verificación registrada en la bitácora: **08/12/2026**.
+Repositorio **operativo en local**, con el Gate 3 documentado: el informe está en [`docs/gate3.md`](docs/gate3.md) y el ensayo de la demo en [`docs/demo_respaldo.md`](docs/demo_respaldo.md). Última verificación registrada en la bitácora: **09/12/2026**.
 
 | Área | Estado | Evidencia |
 |---|---|---|
@@ -657,6 +657,10 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 - Encontrado: `LIM-01` seguía abierta. Sin `GEMINI_API_KEY`, `POST /consulta` no devolvía el contrato `{codigo, mensaje}`: el recorrido llegaba a `crear_embeddings()`, que lanza `SystemExit` —un `BaseException` que ningún manejador de la API captura— y la petición se cortaba sin cuerpo. «500 en texto plano» describía el síntoma; la causa era el tipo de excepción y el lugar donde se lanzaba.
 - Corregido: `servicio/cadena.py` comprueba la clave antes de abrir el índice y lanza `ModeloNoDisponible`, la excepción que `servicio/errores.py` ya traducía a `503 modelo_no_disponible`; la clase vive ahora en la cadena y `servicio/respaldo.py` la reexporta para no romper a quien la importaba de ahí. Se agregó el caso a `tests/test_api.py` (sin clave y con `PERMITIR_RESPALDO=0`), la fila de `docs/limitaciones.md` pasa a resuelta conservándose como historia, y la sección de problemas frecuentes del README dice el síntoma nuevo y su salida.
 - Resultado tras la corrección: `/consulta` sin clave responde `503` con `{"codigo":"modelo_no_disponible","mensaje":"El modelo no esta disponible: falta GEMINI_API_KEY."}`; `pytest` sube un caso y sigue en verde; `verificar_decisiones.py` 7 de 7 y `verificar_readme.py` 8 de 8.
+
+## Licencia
+
+Este repositorio es **propietario**: todos los derechos están reservados y no se concede ninguna licencia, ni expresa ni implícita, para usar, copiar, modificar o distribuir su contenido. El texto completo está en [`LICENSE`](LICENSE). El acceso al repositorio no constituye cesión de derechos; para cualquier permiso, escriba a jorge@elabs.cl.
 
 ## Autor
 

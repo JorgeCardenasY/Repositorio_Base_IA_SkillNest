@@ -4,6 +4,7 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 
 ## Raíz
 
+- `LICENSE`: la licencia propietaria del repositorio, con todos los derechos reservados y sin permiso de uso.
 - [`app.py`](app.md): punto de entrada; una consulta real a Gemini con costo estimado.
 - [`casos.py`](casos.md): tabla de casos válidos e inválidos que comparten pytest, el cliente HTTP y el registro de pruebas.
 - [`cliente_externo.py`](cliente_externo.md): ejecuta esa tabla contra el servicio en marcha, por HTTP real, y termina con código 0 o 1.
@@ -56,6 +57,7 @@ Los verificadores que no aparecen en esta tabla tienen su ficha en la sección R
 - [`compose.yaml`](compose.md): los dos servicios, el volumen del índice y el `depends_on` que espera a la API sana.
 - `Dockerfile` y `interfaz/Dockerfile`: la receta de cada imagen; se revisan con `verificar_dockerfile.py`.
 - `arranque.sh`: lo que ejecuta el contenedor de la API al arrancar; indexa el corpus si aún no hay índice.
+- `.github/workflows/verificar.yml`: corre en cada push los verificadores que no necesitan Docker ni clave; los que sí, se ejecutan en local.
 
 ## servicio/
 

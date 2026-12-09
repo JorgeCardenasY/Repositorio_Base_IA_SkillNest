@@ -1,0 +1,27 @@
+name: verificar
+
+# Corre la puerta de verificacion en cada push y en cada pull request.
+# No usa Docker, no gasta cuota y no necesita GEMINI_API_KEY: los verificadores
+# que dependen de la imagen, del indice o del modelo se omiten a proposito y se
+# ejecutan en local. La lista es explicita para que un verificador nuevo no
+# entre en CI sin decidir antes si puede correr sin secretos.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Verificadores que no necesitan Docker ni clave
+        run: >-
+          python verificar_todo.py --seguir --solo
+          decisiones dockerfile ficha ficha_completa matriz parciales
+          transferencia readme
