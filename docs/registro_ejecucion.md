@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-08 21:18:37 |
-| Commit del código | b9af646 (con cambios sin confirmar) |
+| Fecha (UTC) | 2026-12-08 21:23:13 |
+| Commit del código | d78de51 (sin cambios) |
 | Python | 3.14.10 |
 | Imágenes | hotel-amaru/api:0.1 (healthy), hotel-amaru/interfaz:0.1 (healthy) |
 
