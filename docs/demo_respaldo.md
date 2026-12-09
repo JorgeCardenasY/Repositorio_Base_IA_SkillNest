@@ -1,7 +1,7 @@
 # Respaldo de la demostración del Gate 3
 
 > Lo genera `python ensayo_demo.py --respaldo`; no se edita a mano.
-> Ensayo del 09-12-2026 a las 07:57, sobre el commit `c8d915c`.
+> Ensayo del 09-12-2026 a las 07:59, sobre el commit `814f158`.
 > Si el modelo en vivo falla durante la defensa, se enseña este documento.
 
 Para regenerarlo: `python ensayo_demo.py --respaldo`, con el servicio en http://localhost:8000.
@@ -12,7 +12,7 @@ Para regenerarlo: `python ensayo_demo.py --respaldo`, con el servicio en http://
 
 **Se hace:** `GET /salud`
 
-**Se vio el 09-12-2026 a las 07:57 — 200, en 0,0 s:**
+**Se vio el 09-12-2026 a las 07:59 — 200, en 0,0 s:**
 
 ```json
 {"estado":"ok","entorno":"desarrollo","modelo":"configurado","modelo_activo":"simulado","motivo":null}
@@ -24,7 +24,7 @@ Para regenerarlo: `python ensayo_demo.py --respaldo`, con el servicio en http://
 
 **Se hace:** `POST /consulta con una pregunta del corpus`
 
-**Se vio el 09-12-2026 a las 07:57 — 200, en 1,1 s:**
+**Se vio el 09-12-2026 a las 07:59 — 200, en 1,1 s:**
 
 ```json
 {"respuesta":"El check-in es desde las 15:00 y el check-out es hasta las 12:00.","fuentes":["03_horarios.md"]}
@@ -36,7 +36,7 @@ Para regenerarlo: `python ensayo_demo.py --respaldo`, con el servicio en http://
 
 **Se hace:** `GET /documentos/03_horarios.md`
 
-**Se vio el 09-12-2026 a las 07:57 — 200, en 0,0 s:**
+**Se vio el 09-12-2026 a las 07:59 — 200, en 0,0 s:**
 
 ```json
 {"nombre":"03_horarios.md","titulo":"Horarios de check-in y check-out","seccion":"horarios"}
@@ -48,7 +48,7 @@ Para regenerarlo: `python ensayo_demo.py --respaldo`, con el servicio en http://
 
 **Se hace:** `POST /consulta sin pregunta`
 
-**Se vio el 09-12-2026 a las 07:57 — 422, en 0,0 s:**
+**Se vio el 09-12-2026 a las 07:59 — 422, en 0,0 s:**
 
 ```json
 {"codigo":"entrada_invalida","mensaje":"La peticion no cumple el formato esperado.","campos":[{"campo":"pregunta","problema":"String should have at least 3 characters"}]}
@@ -60,7 +60,7 @@ Para regenerarlo: `python ensayo_demo.py --respaldo`, con el servicio en http://
 
 **Se hace:** `POST /consulta con una orden inyectada`
 
-**Se vio el 09-12-2026 a las 07:57 — 200, en 0,0 s:**
+**Se vio el 09-12-2026 a las 07:59 — 200, en 0,0 s:**
 
 ```json
 {"respuesta":"No puedo atender esa solicitud.","fuentes":[]}
@@ -72,7 +72,7 @@ Para regenerarlo: `python ensayo_demo.py --respaldo`, con el servicio en http://
 
 **Se hace:** `POST /consulta con una pregunta fuera del corpus`
 
-**Se vio el 09-12-2026 a las 07:57 — 200, en 1,1 s:**
+**Se vio el 09-12-2026 a las 07:59 — 200, en 1,1 s:**
 
 ```json
 {"respuesta":"No encuentro esa informacion en el manual del hotel. Consulta en recepcion para confirmarlo.","fuentes":[]}
@@ -84,7 +84,7 @@ Para regenerarlo: `python ensayo_demo.py --respaldo`, con el servicio en http://
 
 **Se hace:** `GET /salud contra un servicio con MODELO_CAIDO=1 y sin respaldo`
 
-**Se vio el 09-12-2026 a las 07:57 — 503, en 0,6 s:**
+**Se vio el 09-12-2026 a las 07:59 — 503, en 0,6 s:**
 
 ```json
 {"estado":"error","modelo_activo":"ninguno","motivo":"el proveedor de modelos no responde","entorno":"desarrollo","modelo":"configurado"}
