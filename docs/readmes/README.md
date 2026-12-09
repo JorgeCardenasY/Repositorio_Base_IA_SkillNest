@@ -8,6 +8,8 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`casos.py`](casos.md): tabla de casos válidos e inválidos que comparten pytest, el cliente HTTP y el registro de pruebas.
 - [`cliente_externo.py`](cliente_externo.md): ejecuta esa tabla contra el servicio en marcha, por HTTP real, y termina con código 0 o 1.
 - [`contar_friccion.py`](contar_friccion.md): cuenta las fricciones del diario por sección y comprueba que el `README` tenga cada sección pedida.
+- [`ejemplos_api.py`](ejemplos_api.md): las siete peticiones que ilustran la API, sin respuestas escritas a mano.
+- [`generar_api_md.py`](generar_api_md.md): escribe `docs/api.md` desde el contrato y los ejemplos, y con `--comprobar` avisa si quedó viejo.
 - [`crear_ficha.py`](crear_ficha.md): escribe el esqueleto de la ficha de diseño funcional y se niega a sobrescribir una existente.
 - [`registrar_pruebas.py`](registrar_pruebas.md): comprueba la cobertura de la tabla y escribe `docs/registro_pruebas.md`.
 - [`verificar_servicio.py`](verificar_servicio.md): comprueba `/docs`, las descripciones y los criterios CA-01 a CA-04 de la ficha.
@@ -64,12 +66,12 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`registro_rag.py`](registro_rag.md): latencia por etapa, tokens y costo de consultas RAG, en JSON Lines.
 - [`test_cliente.py`](test_cliente.md): suite de 20 casos del cliente modular, con mocks y sin llamadas reales.
 
-Son 25 suites en total (`pytest` recoge 255 casos: 252 pasan y 3 se omiten sin clave). Los módulos de la U2.5 (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) tienen además su `test_*.py`, sin ficha propia.
+Son 26 suites en total (`pytest` recoge 268 casos: 265 pasan y 3 se omiten sin clave). Los módulos de la U2.5 (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) tienen además su `test_*.py`, sin ficha propia.
 
 ## tests/
 
 - [`test_api.py`](../../tests/test_api.py): el contrato HTTP del servicio; ejecuta la tabla de `casos.py` con el cliente de pruebas de FastAPI y sin llamar al modelo. Sin ficha propia, como el resto de las suites.
-- `tests/parciales/`: las suites de cada pieza del servicio y la del verificador del `README` (`test_readme.py`); sin ficha propia.
+- `tests/parciales/`: las suites de cada pieza del servicio, la del verificador del `README` (`test_readme.py`) y la del generador de la referencia (`test_api_md.py`); sin ficha propia.
 
 ## prompts/
 

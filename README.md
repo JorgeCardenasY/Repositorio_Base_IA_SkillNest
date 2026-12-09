@@ -17,7 +17,7 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Costo y latencia | ✅ Operativos | `src/consulta_y_consumo.py`, `src/consumir_gemini.py` |
 | Consistencia | 🟡 Implementada; última corrida: `HotelAmaru` 3/3 y `HotelSpaLasTaguas` 1/3 | `prompts/registro.json` |
 | Comparativas Gemini/DeepSeek | ✅ Operativas | `src/comparativa_pricing_hotel.py`, `src/comparativa_pricing_img.py` |
-| Documentación por fichero | ✅ 48 fichas | `docs/readmes/` |
+| Documentación por fichero | ✅ 50 fichas | `docs/readmes/` |
 | Indexación del corpus | ✅ 42 chunks con embeddings reales | `src/indexar_corpus.py` |
 | Recuperación y citas | ✅ Operativa: contexto numerado y cita `[n]` | `src/recuperacion.py` |
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
@@ -261,13 +261,15 @@ El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/reg
 - `arranque.sh` : lo que ejecuta el contenedor de la API al arrancar; indexa el corpus si aún no hay índice.
 - `requirements.txt` : las dependencias que instala la imagen de la API (reproductibilidad).
 - `requirements-dev.txt` : lo anterior más lo que solo se usa en el equipo (`pytest`, cliente HTTP, demo).
-- `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a las 25 suites de `src/`, `tests/` y `tests/parciales/`.
+- `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a las 26 suites de `src/`, `tests/` y `tests/parciales/`.
 - `.env.example` : plantilla de las variables de entorno requeridas por el proyecto, sin valores secretos.
 - `.gitignore` : restringe el acceso a los ficheros y carpetas listadas en el archivo `.gitignore`, de modo que no sean almacenados ni publicados en el servidor Git.
 
 ## Documentación
 
-Cada fichero del repositorio tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado: las 48 fichas están en `docs/readmes/`, y el índice completo, con la lectura sugerida, en [`docs/readmes/README.md`](docs/readmes/README.md).
+Cada fichero del repositorio tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado: las 50 fichas están en `docs/readmes/`, y el índice completo, con la lectura sugerida, en [`docs/readmes/README.md`](docs/readmes/README.md).
+
+La referencia de la API está en [`docs/api.md`](docs/api.md): las cuatro operaciones con sus estados y siete respuestas ejecutadas contra el servicio. No se edita a mano —el propio documento lo dice— porque la escribe `generar_api_md.py` a partir del contrato y de `ejemplos_api.py`, y `--comprobar` falla si quedó vieja.
 
 El diario de fricción del caso modelo está en [`docs/diario_de_friccion.md`](docs/diario_de_friccion.md): trece momentos en que un lector nuevo se detuvo al seguir un README de seis líneas, cada uno con la sección que lo habría evitado. Se cuenta con `contar_friccion.py`, que además comprueba que este README tenga las diez secciones que el diario pide.
 
@@ -280,6 +282,8 @@ python resumen_ficha.py            # hechos objetivos para el revisor
 python verificar_ficha_completa.py # las cinco secciones y la revisión
 python presupuesto_alcance.py      # qué funcionalidades caben en las horas disponibles
 python contar_friccion.py --readme README.md  # las secciones que pide el diario de fricción
+python generar_api_md.py           # escribe docs/api.md ejecutando los ejemplos
+python generar_api_md.py --comprobar  # falla si el documento quedó viejo
 ```
 
 ## Pruebas automatizadas
@@ -288,16 +292,17 @@ La suite de pruebas usa **pytest** y no consume cuota: reemplaza `requests.post`
 
 ```bash
 pip install -r requirements-dev.txt   # la suite necesita pytest, no está en requirements.txt
-python -m pytest -q                   # 255 casos: 252 pasan y 3 se omiten sin clave
+python -m pytest -q                   # 268 casos: 265 pasan y 3 se omiten sin clave
 python -m pytest src/test_cliente.py -v   # un solo archivo, con el nombre de cada caso
 python -m pytest tests/test_api.py -v     # los 25 casos del contrato HTTP, uno por caso V-/I-
 python -m pytest tests/parciales/test_readme.py -q   # las 10 del verificador del README
+python -m pytest tests/parciales/test_api_md.py -q   # las 13 del generador de la referencia
 ```
 
 Se escribe `python -m pytest` y no `pytest` a secas porque así se usa el
 intérprete del entorno activo también en Windows, donde `pytest` puede resolverse
 a otro entorno. `pytest.ini` es quien decide qué se corre, así que la primera
-orden ejecuta las 25 suites del proyecto sin enumerarlas.
+orden ejecuta las 26 suites del proyecto sin enumerarlas.
 
 
 Qué cubre cada caso, y por qué se mockea así, está en [`docs/readmes/test_cliente.md`](docs/readmes/test_cliente.md). Los quince casos de la tabla, con su corrida real, están en [`docs/registro_pruebas.md`](docs/registro_pruebas.md).
