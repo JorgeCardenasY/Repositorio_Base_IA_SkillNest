@@ -40,6 +40,7 @@ el doble que permite probar toda la cadena sin red, sin clave y sin cuota.
 from __future__ import annotations
 
 import logging
+import re
 import sys
 from pathlib import Path
 
@@ -75,6 +76,11 @@ K_POR_DEFECTO = 3
 UMBRAL_DISTANCIA = 0.62
 
 SIN_FUENTE = "desconocida"
+
+#La cita que ``formatear_contexto`` pone delante del bloque: ``[1] Titulo · seccion
+#(fuente.md)``. Solo se consume si termina en un fichero con extensión, para no
+#comerse un paréntesis que sea parte de la respuesta.
+PREFIJO_CITA = re.compile(r"^\[\d+\]\s*(?:.*\.(?:md|txt|docx?|pdf)\)\s*)?", re.I)
 
 # La instrucción del prompt vive aquí, con nombre, y no dentro de la función: es
 # la palanca que se ajusta y se mide (U3.4-05). Pide usar **todo** el contexto
@@ -164,6 +170,8 @@ def recuperar(
         {
             "fuente": str(documento.metadata.get("fuente", SIN_FUENTE)),
             "texto": str(documento.page_content),
+            "titulo": str(documento.metadata.get("titulo") or ""),
+            "seccion": str(documento.metadata.get("seccion") or ""),
         }
         for documento, distancia in pares
         if distancia <= umbral
@@ -175,13 +183,18 @@ def _chunks(fragmentos: list[dict[str, str]]):
 
     El formateador del Módulo 2 numera los chunks y devuelve el mapa de citas,
     así que se le entrega un objeto con la misma forma (``metadata`` y
-    ``page_content``) en vez de repetir aquí el formato ``[1] ...``.
+    ``page_content``) en vez de repetir aquí el formato ``[1] ...``. La metadata
+    viaja entera: si el índice trae título y sección, la cita los dice.
     """
     from types import SimpleNamespace
 
     return [
         SimpleNamespace(
-            metadata={"fuente": fragmento["fuente"]},
+            metadata={
+                clave: fragmento[clave]
+                for clave in ("fuente", "titulo", "seccion")
+                if fragmento.get(clave)
+            },
             page_content=fragmento["texto"],
         )
         for fragmento in fragmentos
@@ -339,7 +352,10 @@ def _parrafos_del_contexto(contexto: str) -> list[str]:
         if linea.startswith("[") and "] " in linea:
             if actual:
                 bloques.append(actual)
-            actual = [linea.split("] ", 1)[1]]
+            #La cita delante del bloque no es contenido: se quita para que el
+            #doble no devuelva la etiqueta como si fuera la respuesta.
+            contenido = PREFIJO_CITA.sub("", linea)
+            actual = [contenido] if contenido else []
         elif actual:
             actual.append(linea)
     if actual:

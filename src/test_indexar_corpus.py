@@ -91,6 +91,22 @@ def test_cada_chunk_conserva_la_fuente_de_su_documento(documentos):
     assert fuentes == {documento["fuente"] for documento in documentos}
 
 
+def test_las_cuatro_claves_de_la_cita_sobreviven_al_troceado_y_al_indice(
+    documentos, embeddings, indice
+):
+    """Título, sección y procedencia no se pierden entre el .md y la cita."""
+    claves = {"fuente", "titulo", "seccion", "procedencia"}
+
+    for chunk in trocear(documentos):
+        assert claves <= set(chunk)
+
+    indexar(persist=indice, embeddings=embeddings)
+    metadatos = abrir_indice(indice, embeddings=embeddings).get()["metadatas"]
+    assert metadatos
+    for metadata in metadatos:
+        assert claves <= set(metadata)
+
+
 def test_el_id_de_chunk_es_determinista_y_depende_del_texto():
     primero = id_de_chunk("a.md", "texto del chunk")
     segundo = id_de_chunk("a.md", "texto del chunk")

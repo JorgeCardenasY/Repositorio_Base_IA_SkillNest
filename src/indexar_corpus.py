@@ -135,6 +135,9 @@ def trocear(
                 "texto": pieza.page_content,
                 "fuente": documento["fuente"],
                 "posicion": str(posicion),
+                "titulo": documento["titulo"],
+                "seccion": documento["seccion"],
+                "procedencia": documento["procedencia"],
             })
     return chunks
 
@@ -290,6 +293,9 @@ def indexar(
                     metadata={
                         "fuente": chunk["fuente"],
                         "posicion": chunk["posicion"],
+                        "titulo": chunk["titulo"],
+                        "seccion": chunk["seccion"],
+                        "procedencia": chunk["procedencia"],
                     },
                 )
                 for chunk, _ in nuevos

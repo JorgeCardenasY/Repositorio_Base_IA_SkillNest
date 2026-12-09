@@ -30,13 +30,14 @@ recuperar no cumple su contrato: 0.texto: Field required; 0.contenido: Extra inp
 
 | Pieza | Qué hace |
 | --- | --- |
-| `Fragmento` | El contrato del recuperador: `fuente` y `texto`, ambos `str`, sin campos extra |
+| `Fragmento` | El contrato del recuperador: `fuente` y `texto` obligatorios; `titulo` y `seccion` opcionales, para la cita; ningún campo más |
 | `ContratoIncumplido` | La excepción que señala un componente que entregó algo distinto de lo prometido |
 | `exigir(tipo, valor, componente)` | Valida con `TypeAdapter` y, si falla, arma el mensaje con la ubicación y la descripción de cada problema |
 
 ## Ojo con
 
 - **El mensaje no repite el valor recibido.** Solo lleva la ubicación (`0.texto`) y la descripción (`Field required`). Ese valor puede ser una pregunta de un huésped o un secreto, y el registro del servidor no es lugar para ninguno de los dos.
+- **`titulo` y `seccion` son opcionales, no sobrantes.** Un índice anterior a la unidad 2.5 no los traía, y exigirlos habría dejado el servicio sin arrancar contra un índice viejo. Con `extra="forbid"` siguen sin colarse campos que nadie declaró.
 - **`extra="forbid"` es deliberado:** sin él, un `contenido` renombrado pasaría la validación como campo ignorado y el prompt se armaría sin texto, con el fallo lejos de su causa.
 - **Valida forma, no verdad:** que el fragmento sea un fragmento no dice que sea el fragmento correcto. Eso lo miden `evaluacion_recuperacion.py` y la matriz de pruebas.
 - **Requiere Pydantic 2** (`TypeAdapter`, `ConfigDict`), que el proyecto fija en `requirements.txt`; con Pydantic 1 este módulo no importa.

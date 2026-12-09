@@ -25,6 +25,24 @@ def test_el_modelo_simulado_admite_cuando_no_hay_contexto():
     assert ModeloSimulado().generar(prompt_vacio) == SIN_INFORMACION
 
 
+def test_el_modelo_simulado_no_devuelve_la_etiqueta_de_la_cita():
+    """Con título y sección en la cita, la respuesta sigue siendo el fragmento."""
+    prompt = construir_prompt(
+        PREGUNTA,
+        [{
+            "fuente": CHECKIN_FUENTE,
+            "texto": CHECKIN,
+            "titulo": "Horarios",
+            "seccion": "Check-in y check-out",
+        }],
+    )
+
+    respuesta = ModeloSimulado().generar(prompt)
+
+    assert respuesta == CHECKIN
+    assert CHECKIN_FUENTE not in respuesta
+
+
 class Bloque:
     """Objeto con la forma de una respuesta de LangChain."""
 

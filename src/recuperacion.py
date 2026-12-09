@@ -45,21 +45,43 @@ Respuesta:"""
 PATRON_CITA = re.compile(r"\[(\d+)\]")
 
 
+def cita_de_chunk(chunk) -> str:
+    """Devuelve la etiqueta de cita de un chunk: título, sección y fichero.
+
+    Con metadata completa queda ``"Titulo · Seccion (fuente.md)"``; con un índice
+    viejo, sin título ni sección, queda solo el fichero, y sin ``fuente`` queda
+    ``"desconocida"``. El formato es el mismo que se escribe en el contexto, para
+    que el número que cita el modelo y la fuente que se devuelve digan lo mismo.
+    """
+    fuente = chunk.metadata.get("fuente", SIN_FUENTE)
+    partes = [str(chunk.metadata[clave]) for clave in ("titulo", "seccion")
+              if chunk.metadata.get(clave)]
+    if not partes:
+        return fuente
+    return f"{' · '.join(partes)} ({fuente})"
+
+
 def formatear_contexto(chunks_recuperados) -> tuple[str, dict[int, str]]:
     """Numera los chunks y devuelve ``(contexto, citas)``.
 
-    ``citas`` tiene una entrada por chunk, con claves 1..k y el nombre del
-    fichero de origen como valor. Si un chunk llegara sin la clave ``fuente``
-    (índice viejo, del Bloque 24, sin metadata) el valor sería
-    ``"desconocida"``: la prueba comprueba que en el índice actual eso no pasa.
+    ``citas`` tiene una entrada por chunk, con claves 1..k y la etiqueta de
+    :func:`cita_de_chunk` como valor: fichero, y también título y sección cuando
+    el índice los trae. El contexto repite esa etiqueta delante del texto, así
+    que el modelo ve de dónde sale cada fragmento y puede citarlo.
+
+    Si un chunk llegara sin la clave ``fuente`` (índice viejo, del Bloque 24, sin
+    metadata) el valor sería ``"desconocida"``: la prueba comprueba que en el
+    índice actual eso no pasa.
     """
     lineas: list[str] = []
     citas: dict[int, str] = {}
 
     for numero, chunk in enumerate(chunks_recuperados, start=1):
         fuente = chunk.metadata.get("fuente", SIN_FUENTE)
-        lineas.append(f"[{numero}] {chunk.page_content}")
-        citas[numero] = fuente
+        etiqueta = cita_de_chunk(chunk)
+        prefijo = f"[{numero}]" if etiqueta == fuente else f"[{numero}] {etiqueta}"
+        lineas.append(f"{prefijo} {chunk.page_content}")
+        citas[numero] = etiqueta
 
     return "\n\n".join(lineas), citas
 
@@ -137,9 +159,13 @@ def main() -> int:
 
     for pregunta in preguntas:
         prompt, citas = construir_prompt(pregunta, k=3)
+        primer_bloque = next(
+            (linea for linea in prompt.splitlines() if linea.startswith("[1] ")),
+            "(sin contexto)",
+        )
         print(pregunta)
         print(f"citas: {citas}")
-        print(f"primer bloque: {prompt.splitlines()[3]}")
+        print(f"primer bloque: {primer_bloque}")
         print("-" * 60)
 
     return 0

@@ -67,6 +67,23 @@ def test_un_chunk_sin_fuente_se_marca_como_desconocida():
     assert citas == {1: "desconocida"}
 
 
+def test_la_cita_dice_titulo_y_seccion_ademas_del_fichero():
+    chunk = Document(
+        "El check-in es desde las 15:00.",
+        metadata={
+            "fuente": "03_horarios.md",
+            "titulo": "Horarios",
+            "seccion": "Check-in y check-out",
+            "procedencia": "Manual del hotel",
+        },
+    )
+
+    contexto, citas = formatear_contexto([chunk])
+
+    assert citas == {1: "Horarios · Check-in y check-out (03_horarios.md)"}
+    assert contexto.startswith("[1] Horarios · Check-in y check-out (03_horarios.md) El check-in")
+
+
 def test_el_prompt_conserva_la_pregunta_exacta(indice):
     store, _ = indice
     pregunta = "¿Hasta que hora debo dejar la habitacion?"
@@ -110,11 +127,12 @@ def test_ninguna_cita_del_indice_actual_es_desconocida(indice):
 
     assert len(citas) == 5
     assert "desconocida" not in citas.values()
-    #Cada valor es un fichero que existe de verdad en el corpus.
+    #Cada cita termina en el fichero del corpus del que salió el fragmento.
     existentes = {
         ruta.name for ruta in (RAIZ / "datos" / "corpus_hotel").glob("*.md")
     }
-    assert set(citas.values()) <= existentes
+    ficheros = {cita.rsplit("(", 1)[-1].rstrip(")") for cita in citas.values()}
+    assert ficheros <= existentes
     assert resumen["total_en_indice"] == 42
 
 

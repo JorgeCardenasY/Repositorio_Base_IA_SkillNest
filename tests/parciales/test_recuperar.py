@@ -50,7 +50,10 @@ def test_k_debe_ser_al_menos_uno():
 def test_contrato_cada_fragmento_tiene_fuente_y_texto():
     for pregunta in ("¿A qué hora es el check-in?", "¿Hay reintentos?", "¿Traslado?"):
         for fragmento in recuperar(pregunta, store=StoreFijo()):
-            assert set(fragmento) == {"fuente", "texto"}
+            #Las dos obligatorias del contrato, y las dos de la cita cuando el
+            #índice las trae: título y sección son opcionales, nunca sobrantes.
+            assert {"fuente", "texto"} <= set(fragmento)
+            assert set(fragmento) <= {"fuente", "texto", "titulo", "seccion"}
             assert all(isinstance(valor, str) for valor in fragmento.values())
 
 

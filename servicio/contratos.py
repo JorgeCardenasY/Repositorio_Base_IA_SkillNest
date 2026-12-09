@@ -26,12 +26,20 @@ class ContratoIncumplido(Exception):
 
 
 class Fragmento(BaseModel):
-    """El fragmento que ``recuperar`` promete entregar a ``construir_prompt``."""
+    """El fragmento que ``recuperar`` promete entregar a ``construir_prompt``.
+
+    ``fuente`` y ``texto`` son obligatorios; ``titulo`` y ``seccion`` son
+    opcionales porque un índice anterior a la unidad 2.5 no los traía. Cuando
+    están, la cita dice de qué documento y de qué parte salió el fragmento, no
+    solo el nombre del fichero.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     fuente: str
     texto: str
+    titulo: str | None = None
+    seccion: str | None = None
 
 
 def exigir(tipo, valor, componente: str):
