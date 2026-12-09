@@ -55,9 +55,12 @@ VERIFICADORES = [
     ("verificar_riesgos.py", "rapido", "la matriz y la evidencia de cada riesgo"),
     ("verificar_parciales.py", "rapido", "plan de pruebas y aislamiento"),
     ("verificar_readme.py", "rapido", "las ocho reglas del README y la suite"),
+    ("generar_api_md.py", "rapido", "la referencia de la API al día", ["--comprobar"]),
+    ("medir_guion.py", "rapido", "el ritmo del guion de la defensa"),
     ("verificar_ejecucion.py", "docker", "escenarios, bitácora y la solución arriba"),
     ("verificar_entrega.py", "docker", "la entrega completa y la composición"),
     ("buscar_secretos.py", "docker", "los secretos del repositorio y de la imagen"),
+    ("ensayo_demo.py", "docker", "los siete pasos de la demo, con el servicio arriba"),
     ("verificar_imagen.py", "docker", "la imagen en ejecución, seis comprobaciones"),
     ("verificar_stack.py", "docker", "la composición levantada y apagada"),
     ("probar_en_frio.py", "docker", "el README sobre un clon limpio"),
@@ -74,11 +77,18 @@ RECUENTO = re.compile(r"(\d+)\s+de\s+(\d+)\b")
 
 
 
-def ejecutar(nombre: str) -> tuple[int, str, float]:
+def _partes(entrada) -> tuple[str, str, str, list[str]]:
+    """Normaliza una entrada de VERIFICADORES a (nombre, familia, qué, args)."""
+    nombre, familia, que = entrada[:3]
+    argumentos = list(entrada[3]) if len(entrada) > 3 else []
+    return nombre, familia, que, argumentos
+
+
+def ejecutar(nombre: str, argumentos: list[str] | None = None) -> tuple[int, str, float]:
     """Corre un verificador y devuelve su código, su salida y lo que tardó."""
     inicio = time.perf_counter()
     proceso = subprocess.run(
-        [sys.executable, nombre],
+        [sys.executable, nombre, *(argumentos or [])],
         cwd=RAIZ,
         capture_output=True,
         text=True,
@@ -112,20 +122,21 @@ def seleccionar(solo: list[str] | None, completo: bool) -> list[tuple[str, str, 
     """Filtra por nombre si se pidió, y por familia si no."""
     if solo:
         pedidos = [texto.removesuffix(".py") for texto in solo]
-        elegidos = [v for v in VERIFICADORES if any(p in v[0] for p in pedidos)]
-        faltan = [p for p in pedidos if not any(p in v[0] for v in elegidos)]
+        elegidos = [v for v in VERIFICADORES if any(p in _partes(v)[0] for p in pedidos)]
+        faltan = [p for p in pedidos if not any(p in _partes(v)[0] for v in elegidos)]
         if faltan:
             nombres = ", ".join(faltan)
             raise SystemExit(f"No hay verificador que coincida con: {nombres}")
         return elegidos
     familias = {"rapido", "docker", "cuota"} if completo else {"rapido"}
-    return [v for v in VERIFICADORES if v[1] in familias]
+    return [v for v in VERIFICADORES if _partes(v)[1] in familias]
 
 
 def tabla() -> None:
     """Imprime la lista de verificadores sin ejecutar ninguno."""
     print(f"{'verificador':28} {'familia':7} qué comprueba")
-    for nombre, familia, que in VERIFICADORES:
+    for entrada in VERIFICADORES:
+        nombre, familia, que, _args = _partes(entrada)
         print(f"{nombre:28} {familia:7} {que}")
 
 
@@ -162,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
 
     elegidos = seleccionar(opciones.solo, opciones.completo)
     fuera = len(VERIFICADORES) - len(elegidos)
-    familias = sorted({v[1] for v in elegidos} - {"rapido"})
+    familias = sorted({_partes(v)[1] for v in elegidos} - {"rapido"})
     aviso = f" — incluye {', '.join(familias)}" if familias else ""
     print(f"Ejecutando {len(elegidos)} verificadores{aviso}")
     if fuera and not opciones.solo:
@@ -171,8 +182,9 @@ def main(argv: list[str] | None = None) -> int:
 
     verdes = 0
     fallidos: list[str] = []
-    for nombre, _familia, _que in elegidos:
-        codigo, salida, tardados = ejecutar(nombre)
+    for entrada in elegidos:
+        nombre, _familia, _que, argumentos = _partes(entrada)
+        codigo, salida, tardados = ejecutar(nombre, argumentos)
         recuento = leer_recuento(salida)
         cifra = f"{recuento[0]} de {recuento[1]}" if recuento else "sin recuento"
         estado = "PASA " if codigo == 0 else "FALLA"

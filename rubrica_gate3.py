@@ -154,8 +154,8 @@ def nota(puntos: float) -> float:
     """
     puntos = max(0.0, min(PUNTOS_TOTALES, float(puntos)))
     if puntos <= UMBRAL:
-        return round(1.0 + puntos * PENDIENTE_BAJO, 1)
-    return round(NOTA_MINIMA + (puntos - UMBRAL) * PENDIENTE_ALTO, 1)
+        return 1.0 + puntos * PENDIENTE_BAJO
+    return NOTA_MINIMA + (puntos - UMBRAL) * PENDIENTE_ALTO
 
 
 CRITERIOS = [

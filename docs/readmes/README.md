@@ -7,6 +7,7 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`app.py`](app.md): punto de entrada; una consulta real a Gemini con costo estimado.
 - [`casos.py`](casos.md): tabla de casos válidos e inválidos que comparten pytest, el cliente HTTP y el registro de pruebas.
 - [`cliente_externo.py`](cliente_externo.md): ejecuta esa tabla contra el servicio en marcha, por HTTP real, y termina con código 0 o 1.
+- [`verificar_gate3.py`](verificar_gate3.md): reúne la evidencia, puntúa con la rúbrica y escribe `docs/gate3.md` con veredicto provisional.
 - [`rubrica_gate3.py`](rubrica_gate3.md): los ocho criterios del Gate 3, el umbral, la nota y los no compensables como datos.
 - [`ensayo_demo.py`](ensayo_demo.md): los siete pasos de la demostración como datos, con cronómetro, respaldo y `--comprobar`.
 - [`medir_guion.py`](medir_guion.md): el ritmo de habla (140 palabras por minuto) y la conversión de texto a tiempo.
@@ -106,7 +107,7 @@ Los verificadores que no aparecen en esta tabla tienen su ficha en la sección R
 - [`contar_coincidencias.py`](contar_coincidencias.md): precisión, cobertura y F1 por caso, con el JSON guardado tras cada uno.
 - [`test_cliente.py`](test_cliente.md): suite de 20 casos del cliente modular, con mocks y sin llamadas reales.
 
-Son 27 suites en total (`pytest` recoge 288 casos: 285 pasan y 3 se omiten sin clave). Los módulos de la U2.5 (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) tienen además su `test_*.py`, sin ficha propia.
+Son 27 suites en total (`pytest` recoge 309 casos: 306 pasan y 3 se omiten sin clave). Los módulos de la U2.5 (`indexar_corpus.py`, `recuperacion.py`, `evaluacion_recuperacion.py`, `registro_rag.py`) tienen además su `test_*.py`, sin ficha propia.
 
 ## tests/
 
