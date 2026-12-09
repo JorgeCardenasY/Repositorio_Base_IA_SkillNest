@@ -13,6 +13,8 @@ confianza: debajo de la tabla está el comando de cada fila y lo que devolvió.
 | empaquetar | texto y fragmentos | pareja (texto, fuentes sin repetir) | fragmentos escritos a mano | tests/parciales/test_empaquetar.py | repite las fuentes | sí |
 | configuración | variables de entorno | entorno, clave y si hay modelo | monkeypatch con valores falsos | tests/parciales/test_config.py | pedir la clave sin ella ya no falla | sí |
 | catálogo | nombre del documento | sus datos o None | ninguno: lee el corpus del repositorio | tests/parciales/test_catalogo.py | un nombre inexistente devuelve el primer documento | sí |
+| puntaje del Gate 3 | resultados por fuente | criterio y puntos | resultados escritos a mano | tests/parciales/test_gate3.py | el criterio ignora sus fuentes y vale el peso entero | sí |
+| respaldo de la demo | documento y script | si está al día y por qué no | archivo temporal y `os.utime` | tests/parciales/test_ensayo_demo.py | el respaldo viejo ya no se detecta | sí |
 
 `tests/parciales/test_cadena.py` no aparece en la tabla porque prueba los niveles
 de par y de cadena, no un componente: su archivo es el de la lección U3.4-01 y su
@@ -52,6 +54,14 @@ python verificar_defectos.py servicio/config.py \
 python verificar_defectos.py servicio/logica.py \
   '    return None' '    return listar_documentos(corpus)[0]' \
   tests/parciales/test_catalogo.py
+
+python verificar_defectos.py verificar_gate3.py \
+  '        puntos = criterio["peso"] * sum(fracciones) / len(fracciones)' \
+  '        puntos = criterio["peso"]' tests/parciales/test_gate3.py
+
+python verificar_defectos.py ensayo_demo.py \
+  '    if RESPALDO.stat().st_mtime < Path(__file__).stat().st_mtime:' \
+  '    if False:' tests/parciales/test_ensayo_demo.py
 ```
 
 Resultado de la corrida (los seis terminan con código 0):
@@ -64,6 +74,8 @@ Resultado de la corrida (los seis terminan con código 0):
 | empaquetar | `test_no_repite_una_fuente_con_dos_fragmentos` |
 | configuración | `test_sin_clave_pedirla_falla_nombrando_la_variable`, `test_contrato_la_clave_es_un_texto_y_no_se_filtra_al_error` |
 | catálogo | `test_un_documento_inexistente_devuelve_none`, `test_no_inventa_un_documento_con_nombre_de_formato_valido` |
+| puntaje del Gate 3 | `test_bajar_una_evidencia_baja_su_criterio_y_el_total` |
+| respaldo de la demo | `test_un_respaldo_mas_viejo_que_el_script_no_sirve` |
 
 Dos observaciones que valen tanto como la tabla:
 
@@ -81,11 +93,11 @@ python verificar_parciales.py
 ```
 
 ```
-PASA  PAR-1 plan con sus componentes y archivos -> 6 componentes con sus archivos
-PASA  PAR-2 3+ pruebas y una de contrato -> 6 archivos con 3+ pruebas y contrato
+PASA  PAR-1 plan con sus componentes y archivos -> 8 componentes con sus archivos
+PASA  PAR-2 3+ pruebas y una de contrato -> 8 archivos con 3+ pruebas y contrato
 PASA  PAR-3 pruebas aisladas -> sin red, sin Docker, sin entorno real
-PASA  PAR-4 las pruebas pasan -> pasan 31 pruebas
-PASA  PAR-5 cada defecto fue detectado -> 6 defectos detectados
+PASA  PAR-4 las pruebas pasan -> pasan 58 pruebas
+PASA  PAR-5 cada defecto fue detectado -> 8 defectos detectados
 
 5 de 5 comprobaciones cumplidas
 ```
@@ -93,7 +105,7 @@ PASA  PAR-5 cada defecto fue detectado -> 6 defectos detectados
 Las pruebas parciales no leen el entorno real: `test_config.py` fija cada
 variable con `monkeypatch`, de modo que la suite pasa igual con la clave de
 Gemini definida y sin ella. Comprobado: `python -m pytest tests/parciales -q`
-da 41 pruebas en verde en los dos casos, y `env -u GEMINI_API_KEY` no cambia
+da 159 pruebas en verde en los dos casos, y `env -u GEMINI_API_KEY` no cambia
 ninguna línea del resultado.
 
 Un defecto distinto de los anotados también se detecta: invertir el umbral
