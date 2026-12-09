@@ -11,6 +11,7 @@ Arranque:
 from fastapi import FastAPI, HTTPException, Path
 
 from servicio import logica
+from servicio.errores import registrar
 from servicio.esquemas import Consulta, Documento, Error, Respuesta, Salud
 
 app = FastAPI(
@@ -21,6 +22,9 @@ app = FastAPI(
         "hotel y cita el documento del que sale cada dato."
     ),
 )
+
+# Después de crear la app: engancha los 422, 404, 405 y 500 al formato común.
+registrar(app)
 
 RESPUESTAS_ERROR = {
     422: {"model": Error, "description": "La entrada no cumple el formato esperado."},
