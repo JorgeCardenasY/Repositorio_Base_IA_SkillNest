@@ -110,6 +110,16 @@ Sigue las siguientes indicaciones:</br>
 
 Cada fichero `.py` tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado. El índice completo, con la lectura sugerida, está en [`docs/readmes/README.md`](docs/readmes/README.md).
 
+La ficha de diseño funcional del proyecto está en [`docs/ficha_diseno_funcional.md`](docs/ficha_diseno_funcional.md), con su diagrama en [`docs/diagrama_arquitectura.png`](docs/diagrama_arquitectura.png) (fuente `.dot` versionada al lado) y el registro de la revisión cruzada del alcance en [`docs/revision_alcance.md`](docs/revision_alcance.md). Los scripts que la crean y la comprueban viven en la raíz y no gastan cuota de API:
+
+```bash
+python crear_ficha.py              # escribe el esqueleto; no sobrescribe una ficha existente
+python verificar_ficha.py          # forma de las secciones 1 a 3
+python resumen_ficha.py            # hechos objetivos para el revisor
+python verificar_ficha_completa.py # las cinco secciones y la revisión
+python presupuesto_alcance.py      # qué funcionalidades caben en las horas disponibles
+```
+
 ## Pruebas automatizadas
 
 La suite de pruebas usa **pytest** y no consume cuota: reemplaza `requests.post`, `time.sleep` y las funciones del proyecto por dobles de prueba, y los índices vectoriales de prueba se construyen con `DeterministicFakeEmbedding` en un directorio temporal, así que no hace ninguna llamada real.

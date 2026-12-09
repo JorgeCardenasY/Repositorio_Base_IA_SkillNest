@@ -5,6 +5,12 @@ Este índice lleva a la explicación de cada fichero Python del repositorio. La 
 ## Raíz
 
 - [`app.py`](app.md): punto de entrada; una consulta real a Gemini con costo estimado.
+- [`crear_ficha.py`](crear_ficha.md): escribe el esqueleto de la ficha de diseño funcional y se niega a sobrescribir una existente.
+- [`verificar_ficha.py`](verificar_ficha.md): comprueba la forma de las secciones 1 a 3 de la ficha.
+- [`ficha_datos.py`](ficha_datos.md): lee la ficha como diccionario (requerimientos, cajones, criterios e hitos).
+- [`resumen_ficha.py`](resumen_ficha.md): imprime los hechos objetivos para el revisor, sin juzgar.
+- [`verificar_ficha_completa.py`](verificar_ficha_completa.md): las cinco secciones de la ficha y el registro de la revisión.
+- [`presupuesto_alcance.py`](presupuesto_alcance.md): reparte las horas disponibles y dice qué queda fuera del MVP.
 
 ## src/
 
