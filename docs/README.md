@@ -1,26 +1,46 @@
-# Hotel Amaru — Chatbot RAG: plan de construcción
+# Hotel Amaru — Chatbot RAG: plan de construcción (histórico)
 
-> Documento de trabajo **previo a la implementación**. No sustituye a
-> [`ficha_diseno_funcional.md`](ficha_diseno_funcional.md), que es el entregable
-> formal del curso; este README describe **cómo se construye** lo que la ficha
-> define.
+> Documento de trabajo **previo a la implementación**, cerrado el 09-12-2026. Ya no
+> se actualiza: lo que se construyó vive en el repositorio y se explica en
+> [`README.md`](../README.md). Este archivo conserva **lo que se planificó** y **en
+> qué se diferenció de lo que hay**, para que la diferencia se pueda auditar.
 >
 > | Campo | Valor |
 > |---|---|
-> | Versión | 0.1 (borrador pre-implementación) |
-> | Fecha | 25-11-2026 |
+> | Versión | 1.0 (histórico, cerrado) |
+> | Fecha del plan | 25-11-2026 |
+> | Fecha de cierre | 09-12-2026 |
 > | Autor | Jorge Cárdenas Yáñez |
-> | Estado | 🟡 Diseño cerrado, código sin escribir |
+> | Estado | ⬛ Histórico: el plan de un MVP que se construyó distinto |
 > | Alcance | MVP del chatbot RAG para el Hotel Amaru (Arica, Chile) |
 
-## 0. Cómo leer este documento
+## Cómo leer un documento histórico
 
-1. **§1–§4** explican qué se construye y por qué.
-2. **§5–§8** fijan la estructura de carpetas, el modelo de datos y el corpus.
-3. **§9–§14** son el roadmap: fases, cronograma, ruta crítica, puerta de salida,
-   recortes y riesgos.
-4. **§15** reúne las convenciones del repositorio que hay que respetar.
-5. **§16** es el **TODO** consolidado: tareas con ID, prioridad y estado.
+1. Lo que sigue en presente es **lo que se pensó el 25-11-2026**, no una promesa
+   pendiente.
+2. La tabla «lo planificado → lo construido» dice qué cambió y dónde vive hoy.
+3. Las casillas y las tareas se cerraron: las que no se hicieron dicen por qué, y
+   lo que sigue abierto está en [`TODO.md`](../TODO.md), no aquí.
+
+### Lo planificado → lo construido
+
+| Lo planificado | Lo construido | Por qué cambió |
+|---|---|---|
+| `gemini-3.6-flash` | `gemini-3.6-flash` | Sin cambio |
+| «Modelo Gemini con dimensión fijada» | `models/gemini-embedding-001` | El nombre concreto se fijó al escribir el indexador |
+| Chroma local en `indice/` | Chroma local en `vectorstore/` | El nombre lo fija `src/indexar_corpus.py`; el plan lo llamó `indice/` antes de escribirlo |
+| 28 fichas JSON de 14 unidades | 10 documentos `.md` en `datos/corpus_hotel/`, 42 chunks | El corpus real es documentación del hotel, no fichas por tema con 23 campos |
+| 1 fichero = 1 chunk, sin *splitter* | Troceado con `RecursiveCharacterTextSplitter` y metadata por chunk | Un `.md` largo no cabe en un chunk útil, y la cita necesita título y sección |
+| `top_k = 4` | `k = 3` | Se fijó al calibrar el umbral de distancia (0,62); el cuarto fragmento añadía ruido bajo el umbral |
+| `src/rag_indexer.py` | `src/indexar_corpus.py` | El nombre que quedó al implementarlo |
+| `src/rag_retriever.py` | `src/recuperacion.py` | Ídem |
+| `src/chatbot.py` + CLI | `servicio/main.py` (FastAPI), `servicio/cadena.py` e `interfaz/main.py` en el puerto 8080 | La unidad 3 pidió servicio HTTP y despliegue con Docker, no una CLI |
+| `src/evaluar_chatbot.py` | `src/evaluacion_recuperacion.py` (recuperación) y `src/contar_coincidencias.py` (calidad de respuesta) | Son dos mediciones distintas y se miden por separado |
+| `src/validar_conocimiento.py` con 13 reglas | No se construyó: la forma la comprueban las pruebas y los verificadores | El corpus es texto, no fichas con campos obligatorios que validar |
+| `src/rag_config.py` | Constantes en `src/indexar_corpus.py` y `servicio/config.py` | Dos sitios con una responsabilidad cada uno, en vez de un módulo de configuración que nadie más usa |
+| `prompts/rag.py` | La instrucción vive en `servicio/cadena.py` (`INSTRUCCION`) y su versión en `prompts/registro.json` | Se mide y se ajusta donde se usa, y se versiona en el registro de prompts |
+| Tests unitarios en `src/`, `tests/` para integración | `src/test_*.py` para los módulos de `src/`, `tests/` y `tests/parciales/` para el servicio; `pytest.ini` enumera los 27 archivos | La suite creció y se separó por pieza |
+| «FastAPI no está instalado» | FastAPI en `requirements.txt`, servida por uvicorn | La unidad 3 la exigió, y el plan la había descartado para el MVP |
 
 ## 1. Resumen ejecutivo
 
@@ -335,79 +355,23 @@ R0 Spike ──► R1 Plantilla + validador ──► R2 Corpus 28 fichas ──
 
 **Total: 36–49 h** (9–12 sesiones de 4 h).
 
-### R0 — Spike de compatibilidad
+### Resultado de cada fase
 
-- [ ] Crear venv desechable en `/tmp/spike-rag`.
-- [ ] Instalar `chromadb==1.5.9`, `langchain-chroma==1.2.0`, `numpy`.
-- [ ] Probar `PersistentClient` + `add` + `query` con 3 vectores.
-- [ ] Verificar reinicio del proceso y persistencia.
-- [ ] Si falla: probar `faiss-cpu==1.16.0` con la misma interfaz.
-- [ ] Registrar versiones en `requirements.txt`.
-- [ ] Anotar la decisión en `docs/decision-arquitectura.md`.
+Las casillas de la versión 0.1 se cerraron así. «Lo construido» nombra lo que hay hoy; «No se hizo» dice por qué, y lo que quedó abierto pasó a `TODO.md`.
 
-### R1 — Plantilla y validador
+| Fase | Lo planificado | Lo construido | Estado |
+|---|---|---|---|
+| R0 | Spike de Chroma en un venv desechable | Chroma persistente en `vectorstore/`, versiones en `requirements.txt` y decisión en `docs/decision-arquitectura.md` | Hecho |
+| R1 | Plantilla, guía y validador de 13 reglas | No se hizo: el corpus es texto `.md` y su forma la cubren las pruebas y los verificadores | Descartado con motivo |
+| R2 | 28 fichas JSON, tarifas y datos del hotel | 10 documentos en `datos/corpus_hotel/` | Hecho, con otro corpus |
+| R3 | `rag_indexer.py` con `--rebuild` e `index_meta.json` | `src/indexar_corpus.py` con `--reconstruir`, identificador determinista y metadata por chunk | Hecho, con otro nombre |
+| R4 | `rag_retriever.py`, `top_k=4`, similitud = 1 − distancia | `src/recuperacion.py`, `k=3` y umbral 0,62 medido | Hecho, con otros números |
+| R5 | `chatbot.py`, prompt en `prompts/rag.py` y derivación | `servicio/cadena.py` con la instrucción, el contrato `{codigo, mensaje}`, el respaldo y el 503 | Hecho, como servicio HTTP |
+| R6 | `evaluar_chatbot.py` con seis números | `src/evaluacion_recuperacion.py`, `src/contar_coincidencias.py`, `src/revision_manual.py` y `docs/matriz_modelo.md` | Hecho, repartido |
+| R7 | CLI, `pytest.ini` y venv limpio | API en 8000 e interfaz en 8080 con `compose.yaml`; `probar_en_frio.py` clona y arranca | Hecho, con Docker |
+| R8 | Ficha completa y fichas por fichero | Ficha con sus cinco secciones, 70 fichas y este documento cerrado | Hecho |
 
-- [ ] `datos/conocimiento/_plantilla.json`.
-- [ ] `datos/conocimiento/_guia_llenado.md` (campo por campo, con ejemplos).
-- [ ] `src/validar_conocimiento.py` con las 13 reglas.
-- [ ] `src/test_validar_conocimiento.py` con un caso por regla y casos límite.
-- [ ] `docs/plantilla_base_conocimiento.md`.
-
-### R2 — Corpus de demostración
-
-- [ ] `datos/hotel_amaru.json` y `datos/tarifas.json`.
-- [ ] 14 fichas ES + 14 EN con `origen: "demostracion"`.
-- [ ] `ref_tarifa` cruzado con las 4 habitaciones.
-- [ ] Validador en 0 errores.
-
-### R3 — Indexador
-
-- [ ] `src/rag_config.py` con rutas absolutas desde `Path(__file__).parents[1]`.
-- [ ] `src/rag_indexer.py`: `--rebuild`, `--incremental`, ids deterministas.
-- [ ] `indice/index_meta.json`: modelo, dimensión, `source_hash`.
-- [ ] `indice/` en `.gitignore`.
-- [ ] Tests con `EphemeralClient` y embeddings falsos (sin cuota).
-
-### R4 — Recuperación
-
-- [ ] `src/rag_retriever.py` con `top_k=4` y filtros por idioma y vigencia.
-- [ ] `similitud = 1 − distancia`.
-- [ ] Calibración del umbral: tabla in-domain vs out-of-domain.
-- [ ] Medición de hit rate@4 y MRR sobre las 36 preguntas.
-
-### R5 — Generación
-
-- [ ] `prompts/rag.py` con el prompt de sistema y las reglas duras.
-- [ ] `src/chatbot.py`: `responder()`, contrato pydantic, `fuentes`.
-- [ ] Inyección de tarifas y datos de contacto desde JSON.
-- [ ] Derivación con `wa.me`, `tel:` y `mailto:` generados desde `hotel_amaru.json`.
-- [ ] Fallback por falta de contexto y por fallo del proveedor.
-- [ ] Reutilizar `cliente.py` (reintentos y costo), sin duplicar lógica.
-
-### R6 — Evaluación
-
-- [ ] `src/evaluar_chatbot.py` con los seis números.
-- [ ] 36 preguntas del corpus + 10 fuera de ámbito.
-- [ ] Revisión manual de 20 respuestas (fidelidad).
-- [ ] `docs/evaluacion_chatbot.md` con la tabla de resultados.
-- [ ] `src/resultados_evaluacion.json` como evidencia.
-
-### R7 — Exposición y empaquetado
-
-- [ ] CLI `python src/chatbot.py "..."`.
-- [ ] `pytest.ini` con `testpaths = src`.
-- [ ] `requirements.txt` regenerado con `pip freeze`.
-- [ ] Prueba en venv limpio.
-- [ ] Actualizar `README.md` raíz y `docs/readmes/README.md`.
-
-### R8 — Ficha y documentación
-
-- [ ] Corregir erratas de §1 (ver T-31).
-- [ ] §2: RF-04/05/06 y RNF-01…13 con umbral y método.
-- [ ] §2: alcance (imprescindible/deseable/fuera).
-- [ ] §3: diagrama + una frase por decisión.
-- [ ] §5: hitos tomados de §9 de este documento.
-- [ ] Ficha en `docs/readmes/` por cada `.py` nuevo.
+La puerta de salida del §12 y el plan de recorte del §13 describen el MVP que se pensó. El servicio entregado cumple su espíritu —instalación reproducible, índice reconstruible, pruebas sin red, respuesta con fuentes y ficha cerrada— con los comandos del [`README.md`](../README.md), no con los de esas listas.
 
 ## 10. Cronograma por sesiones
 
@@ -472,66 +436,27 @@ sin red.
 | Tema | Convención |
 |---|---|
 | Ejecución | `python src/<script>.py` desde la raíz |
-| Imports | Planos dentro de `src/` (`from rag_indexer import ...`) |
+| Imports | Planos dentro de `src/` (`from indexar_corpus import ...`), como quedó al implementarlo |
 | Rutas | Absolutas desde `RAIZ = Path(__file__).resolve().parents[1]` |
 | Tests | `src/test_*.py`, sin red, con mocks |
-| pytest | `pytest.ini` apunta a `src` |
+| pytest | `pytest.ini` enumera las 27 suites: las de `src/`, las de `tests/` y las de `tests/parciales/` |
 | Secretos | Solo en `.env`; nunca en código ni en JSON versionado |
 | Commits | `feat(datos):`, `feat(rag):`, `test(...)`, `docs(...)` |
-| Fichas | Una por `.py` en `docs/readmes/`, enlazada desde su índice |
+| Fichas | Una por módulo con lógica (70); los scripts de evidencia y las suites se agrupan por familia en `docs/readmes/README.md` |
 | Idioma | Documentación en español; fichas de conocimiento en ES y EN |
 
 ## 16. TODO
 
 ### 16.1 Tabla consolidada
 
-| ID | Tarea | Fase | Prioridad | Bloquea | Estado |
-|---|---|---|---|---|---|
-| T-01 | Spike Chroma/langchain-chroma en Python 3.14 | R0 | P0 | R3 | ⬜ |
-| T-02 | Fijar versiones en `requirements.txt` | R0 | P0 | R7 | ⬜ |
-| T-03 | Escribir `_plantilla.json` y `_guia_llenado.md` | R1 | P0 | R2 | ⬜ |
-| T-04 | Implementar `validar_conocimiento.py` (13 reglas) | R1 | P0 | R2 | ⬜ |
-| T-05 | Tests del validador con casos límite | R1 | P0 | R7 | ⬜ |
-| T-06 | Redactar `hotel_amaru.json` y `tarifas.json` | R2 | P0 | R3 | ⬜ |
-| T-07 | Redactar 9 fichas no-habitación ES/EN | R2 | P0 | R3 | ⬜ |
-| T-08 | Redactar 4 fichas de habitación + resumen ES/EN | R2 | P0 | R3 | ⬜ |
-| T-09 | Cruzar `ref_tarifa` con las 4 tarifas | R2 | P0 | R3 | ⬜ |
-| T-10 | Implementar `rag_indexer.py` con `--rebuild` | R3 | P0 | R4 | ⬜ |
-| T-11 | Tests del indexador sin cuota | R3 | P1 | R7 | ⬜ |
-| T-12 | Añadir `indice/` a `.gitignore` | R3 | P0 | — | ⬜ |
-| T-13 | Implementar `rag_retriever.py` y filtros | R4 | P0 | R5 | ⬜ |
-| T-14 | Calibrar el umbral y medir hit rate@4 / MRR | R4 | P0 | R5 | ⬜ |
-| T-15 | Escribir `prompts/rag.py` | R5 | P0 | R6 | ⬜ |
-| T-16 | Implementar `chatbot.py` y el contrato pydantic | R5 | P0 | R6 | ⬜ |
-| T-17 | Generar plantillas de derivación desde JSON | R5 | P0 | R6 | ⬜ |
-| T-18 | Implementar fallback por falta de contexto y por fallo | R5 | P1 | R6 | ⬜ |
-| T-19 | Implementar `evaluar_chatbot.py` | R6 | P0 | R8 | ⬜ |
-| T-20 | Revisión manual de 20 respuestas | R6 | P1 | R8 | ⬜ |
-| T-21 | Escribir `docs/evaluacion_chatbot.md` | R6 | P1 | R8 | ⬜ |
-| T-22 | Añadir `testpaths = src` a `pytest.ini` | R7 | P1 | — | ⬜ |
-| T-23 | Probar instalación en venv limpio | R7 | P1 | — | ⬜ |
-| T-24 | Actualizar `README.md` raíz | R7 | P1 | — | ⬜ |
-| T-25 | Corregir erratas de la ficha §1 (ver T-31) | R8 | P1 | — | ⬜ |
-| T-26 | Completar §2 (RF-04/05/06 y RNF-01…13) | R8 | P0 | — | ⬜ |
-| T-27 | Completar §3 (diagrama + decisiones) | R8 | P0 | — | ⬜ |
-| T-28 | Completar §5 (hitos de §9) | R8 | P1 | — | ⬜ |
-| T-29 | Fichas de `docs/readmes/` para los 6 `.py` nuevos | R8 | P1 | — | ⬜ |
-| T-30 | Actualizar `docs/readmes/README.md` | R8 | P1 | — | ⬜ |
-| T-31 | Erratas §1: `Arica ,`→`Arica,`; `sotomayor`→`Sotomayor`; `huespedes Walking`→`huéspedes walk-in`; `pagina`→`página`; `via`→`vía`; `Recepcćión`→`Recepción`; `Su alojamiento`→`su alojamiento` | R8 | P2 | — | ⬜ |
-| T-32 | Eliminar el RNF-02 duplicado y vacío de §2 | R8 | P0 | — | ⬜ |
-| T-33 | Decidir si la tarifa rack incluye impuestos | R2 | P0 | T-08 | ⬜ |
-| T-34 | Confirmar los 4 tipos de habitación y sus nombres | R2 | P0 | T-08 | ⬜ |
-| T-35 | Confirmar estacionamiento (existencia y condiciones) | R2 | P0 | T-07 | ⬜ |
-| T-36 | Confirmar accesibilidad real | R2 | P0 | T-07 | ⬜ |
-| T-37 | Confirmar política de mascotas | R2 | P0 | T-07 | ⬜ |
-| T-38 | Confirmar horarios (check-in/out, desayuno, recepción) | R2 | P0 | T-07 | ⬜ |
-| T-39 | Confirmar canales y horario de contacto | R2 | P0 | T-07 | ⬜ |
-| T-40 | Confirmar si el wifi tiene costo o clave pública | R2 | P1 | T-07 | ⬜ |
+Las cuarenta tareas `T-01` a `T-40` eran el plan de trabajo. No se marcan aquí: cada una está construida y su resultado se lee en «Lo planificado → lo construido», o quedó fuera del MVP por la razón que esa tabla dice. Lo que sigue abierto no vive en este archivo: está en [`TODO.md`](../TODO.md), con su actividad y su lección.
 
 ### 16.2 Datos que debe validar recepción
 
-Mientras no estén confirmados, las fichas llevan `origen: "demostracion"` y no
-pueden pasar a `estado: "aprobado"`.
+Plan de la versión 0.1: las fichas llevarían `origen: "demostracion"` y no
+podrían pasar a `estado: "aprobado"`. El corpus construido no usa fichas con esos
+campos: son diez documentos de texto en `datos/corpus_hotel/`. La tabla se conserva
+como registro de los datos que había que confirmar con recepción.
 
 | # | Dato | Se usa en | Valor de demostración |
 |---|---|---|---|
@@ -549,14 +474,16 @@ pueden pasar a `estado: "aprobado"`.
 | 12 | Impuestos incluidos o no | `tarifa_condiciones` | No incluidos |
 | 13 | Política de cancelación | `tarifa_condiciones` | Según tarifa contratada |
 
-### 16.3 Decisiones abiertas
+### 16.3 Decisiones que estaban abiertas
 
-- [ ] Umbral de similitud: se fija en R4 con la tabla de calibración.
-- [ ] Modelo de embeddings y dimensión: se fija en R0.
-- [ ] HTTP/FastAPI: fuera del MVP; reevaluar tras R7.
-- [ ] CI: fuera del MVP; no hay `.github/` en el repo.
-- [ ] Reranking: post-MVP.
-- [ ] Memoria conversacional: fuera del MVP (cada turno es independiente).
+| Decisión | Se resolvió | Cómo |
+|---|---|---|
+| Umbral de similitud | 0,62 | Separación medida entre preguntas cubiertas (0,42 y 0,53) y no cubiertas (0,70, 0,73 y 0,74), anotada en `servicio/cadena.py` |
+| Modelo de embeddings y dimensión | `models/gemini-embedding-001` | Fijado en `src/indexar_corpus.py`; la dimensión la valida el propio índice al reconstruirlo |
+| HTTP o FastAPI | Sí, con FastAPI y uvicorn | `servicio/main.py` responde en 8000 e `interfaz/main.py` en 8080 |
+| Integración continua | No | Sigue fuera del repositorio; es la actividad A-15 de `TODO.md` |
+| Reranking | No | Post-MVP: con el corpus actual, el umbral y `k=3` bastan |
+| Memoria conversacional | No | Cada turno es independiente, como se planificó |
 
 ### 16.4 Backlog post-MVP
 
@@ -564,17 +491,19 @@ pueden pasar a `estado: "aprobado"`.
 `servicios_adicionales`, widget embebible en la web, panel de edición de fichas,
 métricas de deflexión, soporte multi-hotel, portugués.
 
-### 16.5 Definition of Done global
+### 16.5 Definition of Done, al cerrar
 
-- [ ] Los 28 ficheros pasan el validador.
-- [ ] `--rebuild` es idempotente.
-- [ ] `pytest` verde sin red.
-- [ ] Las 7 condiciones de §12 se cumplen en venv limpio.
-- [ ] Los 6 números de RNF están medidos y escritos.
-- [ ] La ficha no tiene `[COMPLETAR]` en §1–§3.
-- [ ] Cada `.py` nuevo tiene ficha en `docs/readmes/`.
-- [ ] `git status` no muestra `indice/` ni `.env`.
-- [ ] Tag `mvp-v0.1` creado.
+| Condición | Estado | Evidencia |
+|---|---|---|
+| Los 28 ficheros pasan el validador | No aplica | No hay 28 fichas ni validador: el corpus son 10 documentos de texto |
+| `--rebuild` es idempotente | Cumplida | `python src/indexar_corpus.py --reconstruir` deja el mismo índice y los mismos identificadores |
+| `pytest` verde sin red | Cumplida | 285 pasan y 3 se omiten sin clave, sin tráfico al modelo |
+| Las 7 condiciones de §12 en venv limpio | Reescrita | `probar_en_frio.py` clona el repositorio y sigue el `README` paso a paso |
+| Los 6 números de RNF medidos | Parcial | `docs/matriz_modelo.md`, `docs/medicion_modelo_real.md` y `docs/limites_metrica.md` |
+| La ficha sin `[COMPLETAR]` en §1–§3 | Cumplida | `verificar_ficha_completa.py` 5 de 5 |
+| Cada `.py` nuevo con ficha | Cumplida, con la decisión de la actividad A-03 | 70 fichas; los 19 scripts de evidencia se agrupan por familia en `docs/readmes/README.md` |
+| `git status` sin `indice/` ni `.env` | Cumplida | `.gitignore` y `buscar_secretos.py` 5 de 5 |
+| Tag `mvp-v0.1` creado | No | No hay ningún tag; la entrega se identifica por su commit |
 
 ## Anexo A — Plantilla de unidad
 

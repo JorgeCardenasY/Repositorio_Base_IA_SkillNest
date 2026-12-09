@@ -76,7 +76,8 @@ pendientes. La tabla se marca al cerrar, no al empezar.
 | --- | --- | --- | --- |
 | A-01 | `456d6d8` | `pytest` 285 pasan / 3 se omiten; `verificar_decisiones.py` 7 de 7 | U3.2-04 (23485) |
 | A-02 | `34a71d4` y `234eeeb` (registro) | `verificar_todo.py --solo readme` 1 de 1; `verificar_registro.py` 6 de 6; `verificar_ejecucion.py` 5 de 5 | U3.3-06 (23493) |
-| A-03 | pendiente de anotar | 16 fichas con enlaces, ubicación y secciones; `verificar_readme.py` 8 de 8; `verificar_entrega.py` 7 de 7 | U3.6-01 (25338) |
+| A-03 | `bb8a11a` | 16 fichas con enlaces, ubicación y secciones; `verificar_readme.py` 8 de 8; `verificar_entrega.py` 7 de 7 | U3.6-01 (25338) |
+| A-04 | pendiente de anotar | `grep -c '^- \[ \]' docs/README.md` da 0; `verificar_readme.py` 8 de 8 | U3.6-01 (25338) |
 
 ## Detalle de las actividades
 
