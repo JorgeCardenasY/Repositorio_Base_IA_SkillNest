@@ -26,7 +26,10 @@ METODO = (
     "Los minutos son los medidos en la sesion y no representan a una persona que "
     "lee por primera vez; lo que se mide es cuantas veces hubo que salir de los "
     "documentos (preguntas_al_autor) y cuantas paradas quedaron anotadas. La "
-    "consulta feliz no se pudo alcanzar sin clave, y eso es la observacion T-05."
+    "consulta feliz no se pudo alcanzar sin clave, y eso es la observacion T-05. "
+    "La pasada 2 se hizo sobre el mismo clon traido al dia con git pull, y lo que "
+    "comprueba es que cada parada de la primera queda respondida por los "
+    "documentos: no es la medida de un lector distinto."
 )
 META = {"minutos": 30, "preguntas": 0}
 CAUSAS = ("documentacion", "entorno", "expectativa", "producto")
@@ -34,6 +37,7 @@ ESTADOS = ("resuelta", "declarada")
 
 PASADAS = [
     {"numero": 1, "minutos": 1, "preguntas_al_autor": 1, "llego_a_respuesta": True},
+    {"numero": 2, "minutos": 1, "preguntas_al_autor": 0, "llego_a_respuesta": True},
 ]
 
 

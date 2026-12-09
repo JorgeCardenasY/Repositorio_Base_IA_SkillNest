@@ -3,15 +3,16 @@
 Fecha: 2026-12-08
 Lector: Recorrido sin contexto sobre un clon limpio de /tmp/transferencia, en Linux, con el README y docs/api.md como unicos documentos a la vista
 Meta: llegar a la primera respuesta en 30 minutos o menos y sin salir de los documentos.
-Huella del registro: 2de29df8ba7f
+Huella del registro: ae5e406a9d11
 
-Método: El autor siguio sus propios documentos desde un clon, sin abrir el codigo. Los minutos son los medidos en la sesion y no representan a una persona que lee por primera vez; lo que se mide es cuantas veces hubo que salir de los documentos (preguntas_al_autor) y cuantas paradas quedaron anotadas. La consulta feliz no se pudo alcanzar sin clave, y eso es la observacion T-05.
+Método: El autor siguio sus propios documentos desde un clon, sin abrir el codigo. Los minutos son los medidos en la sesion y no representan a una persona que lee por primera vez; lo que se mide es cuantas veces hubo que salir de los documentos (preguntas_al_autor) y cuantas paradas quedaron anotadas. La consulta feliz no se pudo alcanzar sin clave, y eso es la observacion T-05. La pasada 2 se hizo sobre el mismo clon traido al dia con git pull, y lo que comprueba es que cada parada de la primera queda respondida por los documentos: no es la medida de un lector distinto.
 
 ## Pasadas
 
 | Pasada | Minutos | Preguntas al autor | Resultado |
 |--------|---------|--------------------|-----------|
 | 1 | 1 | 1 | no cumple |
+| 2 | 1 | 0 | cumple |
 
 ## Observaciones
 
