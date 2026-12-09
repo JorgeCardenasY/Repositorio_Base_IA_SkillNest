@@ -17,7 +17,7 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Costo y latencia | ✅ Operativos | `src/consulta_y_consumo.py`, `src/consumir_gemini.py` |
 | Consistencia | 🟡 Implementada; última corrida: `HotelAmaru` 3/3 y `HotelSpaLasTaguas` 1/3 | `prompts/registro.json` |
 | Comparativas Gemini/DeepSeek | ✅ Operativas | `src/comparativa_pricing_hotel.py`, `src/comparativa_pricing_img.py` |
-| Documentación por fichero | ✅ 53 fichas | `docs/readmes/` |
+| Documentación por fichero | ✅ 54 fichas | `docs/readmes/` |
 | Indexación del corpus | ✅ 42 chunks con embeddings reales | `src/indexar_corpus.py` |
 | Recuperación y citas | ✅ Operativa: contexto numerado y cita `[n]` | `src/recuperacion.py` |
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
@@ -49,6 +49,118 @@ Para trabajar el código en tu equipo, además:
 1. Instalar git y un IDE acorde a tu sistema operativo.
 2. Obtén una llave de Google Gemini en https://aistudio.google.com/api-keys. Para las comparativas también necesitas una de DeepSeek: https://platform.deepseek.com/api_keys.
 3. Python 3.11 o superior: es la misma versión que usa la imagen del servicio.
+
+## Puesta en marcha de cero a consulta
+
+El recorrido completo, en orden, desde un equipo recién preparado hasta una
+respuesta con sus fuentes. Cada paso dice qué se ejecuta y qué debe aparecer;
+el detalle de cada tema queda en las secciones siguientes.
+
+**1. Comprueba Docker y que los puertos estén libres.**
+
+```bash
+docker compose version
+ss -ltn | grep -E ':(8000|8080)\b' || echo 'libres'
+```
+
+El primer comando imprime la versión de Compose; el segundo no debe listar
+nada. Si el 8000 o el 8080 aparecen ocupados, detén lo que los usa antes de
+seguir. En macOS `ss` no existe: usa `lsof -nP -iTCP:8000 -iTCP:8080`.
+
+**2. Trae el código.**
+
+```bash
+git clone https://github.com/JorgeCardenasY/Repositorio_Base_IA_SkillNest.git
+cd Repositorio_Base_IA_SkillNest
+```
+
+**3. Crea y activa el entorno virtual.**
+
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+En Windows: `.\venv\Scripts\Activate.ps1` en PowerShell, o
+`venv\Scripts\activate.bat` en CMD.
+
+**4. Instala las dependencias.**
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+`requirements-dev.txt` trae lo que la imagen no necesita: `pytest`, el cliente
+HTTP de los verificadores y la demo de `app.py`.
+
+**5. Crea la configuración y pon tu clave.**
+
+```bash
+cp .env.example .env
+```
+
+Abre `.env` y completa la llave de Google AI Studio. Sin clave el servicio
+arranca igual: `/salud` informa `sin clave` y la consulta falla por ese motivo,
+como se explica en problemas frecuentes. `MODELO_ACTIVO` viene en `simulado`,
+que no gasta cuota; con `real` responde el modelo de Gemini.
+
+**6. Levanta los dos servicios.**
+
+```bash
+docker compose up -d --build
+```
+
+La primera vez construye las dos imágenes e indexa el corpus: 42 chunks cuyos
+embeddings se pagan una sola vez y quedan en el volumen `indice`. Los arranques
+siguientes reutilizan ese índice.
+
+**7. Espera a que los dos estén sanos.**
+
+```bash
+docker compose ps
+curl http://127.0.0.1:8000/salud
+```
+
+Las dos filas deben decir `healthy`, y `/salud` debe responder `estado ok` con
+el entorno y si hay clave. La interfaz no arranca hasta que la API está sana,
+así que si la interfaz tarda unos segundos más es lo esperado.
+
+**8. Haz una pregunta.**
+
+```bash
+curl -X POST http://127.0.0.1:8000/consulta \
+     -H 'Content-Type: application/json' \
+     -d '{"pregunta": "¿Hasta qué hora es el check-out?"}'
+```
+
+Debe responder 200 con la respuesta y sus fuentes; con el índice que ya trae el
+volumen, esa pregunta concreta contesta que el check-out es hasta las 12:00 y
+cita `datos/corpus_hotel/03_horarios.md`. En el navegador, el formulario está en
+http://127.0.0.1:8080 y la documentación de las cuatro rutas en
+http://127.0.0.1:8000/docs.
+
+**9. Ejecuta las pruebas.**
+
+```bash
+python -m pytest -q
+```
+
+**10. Apaga cuando termines.**
+
+```bash
+docker compose down
+```
+
+El volumen `indice` se conserva entre arranques; con `docker compose down -v` se
+borra también, y el siguiente arranque vuelve a pagar los 42 embeddings.
+
+| Si algo no sale | Dónde está la respuesta |
+|---|---|
+| El puerto está ocupado o un contenedor no queda sano | [Problemas frecuentes](#problemas-frecuentes) |
+| No hay clave y la consulta falla | [Problemas frecuentes](#problemas-frecuentes) |
+| Quieres arrancar sin contenedores, para tocar el código | [Arrancar sin Docker](#arrancar-sin-docker) |
+| Quieres saber qué cuesta cada script | [Scripts y costo](#scripts-y-costo-en-consultas) |
+
 
 ## Cómo empezar (instalación)
 
