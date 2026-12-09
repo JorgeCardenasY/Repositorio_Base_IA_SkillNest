@@ -21,6 +21,9 @@ CHECKIN_FUENTE = "03_horarios.md"
 REINTENTOS = "Ante un error 429 espera y reintenta con espera exponencial."
 REINTENTOS_FUENTE = "05_cliente_reintentos.md"
 
+CONTACTO = "El teléfono de reservas es +56 58 2 224444."
+CONTACTO_FUENTE = "02_ubicacion_contacto.md"
+
 LEJANO = "Habitaciones estandar con vistas al jardin."
 LEJANO_FUENTE = "01_habitaciones.md"
 

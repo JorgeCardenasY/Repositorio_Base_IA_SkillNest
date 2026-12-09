@@ -64,3 +64,26 @@ def test_contrato_la_clave_es_un_texto_y_no_se_filtra_al_error(monkeypatch):
         config.clave_modelo()
 
     assert "clave-de-prueba" not in str(error.value)
+
+
+def test_sin_clave_se_usa_el_modelo_simulado(monkeypatch):
+    """Sin credenciales el sitio sigue contestando, con el doble."""
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("MODELO_SIMULADO", raising=False)
+
+    assert config.usar_modelo_simulado() is True
+
+
+def test_con_clave_y_sin_marcador_se_usa_el_modelo_real(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-de-prueba")
+    monkeypatch.delenv("MODELO_SIMULADO", raising=False)
+
+    assert config.usar_modelo_simulado() is False
+
+
+def test_el_marcador_activa_el_modelo_simulado(monkeypatch):
+    """La corrida de escenarios lo pide aunque haya clave: así es repetible."""
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-de-prueba")
+    monkeypatch.setenv("MODELO_SIMULADO", "1")
+
+    assert config.usar_modelo_simulado() is True

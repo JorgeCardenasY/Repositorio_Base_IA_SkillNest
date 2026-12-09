@@ -48,6 +48,6 @@ def test_contrato_el_prompt_pide_citar_y_admitir_cuando_no_alcanza():
     prompt = construir_prompt(PREGUNTA, FRAGMENTOS)
 
     assert isinstance(prompt, str)
-    assert "SOLO el contexto" in prompt
+    assert "todo el contexto" in prompt
     assert "Cita la" in prompt
     assert "dilo explicitamente" in prompt

@@ -53,3 +53,41 @@ def test_contrato_la_respuesta_del_modelo_es_texto(modelo):
 
     assert isinstance(texto, str)
     assert texto == CHECKIN
+
+
+def test_sin_modelo_se_usa_el_simulado_cuando_se_pide(monkeypatch):
+    """Con ``MODELO_SIMULADO`` la cadena no toca la red y el resultado es fijo."""
+    monkeypatch.setenv("MODELO_SIMULADO", "1")
+
+    assert generar(PROMPT) == CHECKIN
+
+
+def test_el_modelo_simulado_salta_los_encabezados_del_contexto():
+    """El encabezado del documento no es una respuesta: el dato está debajo."""
+    prompt = construir_prompt(
+        PREGUNTA,
+        [
+            {
+                "fuente": CHECKIN_FUENTE,
+                "texto": "# Horarios de check-in\n\nEl check-in es desde las 15:00.",
+            }
+        ],
+    )
+
+    assert ModeloSimulado().generar(prompt) == "El check-in es desde las 15:00."
+
+
+def test_con_la_instruccion_de_todo_el_contexto_junta_las_partes():
+    """Si el prompt pide todo el contexto, el doble une los dos bloques."""
+    prompt = construir_prompt(
+        PREGUNTA,
+        [
+            {"fuente": CHECKIN_FUENTE, "texto": CHECKIN},
+            {"fuente": "02_ubicacion_contacto.md", "texto": "El teléfono es 224444."},
+        ],
+    )
+
+    texto = ModeloSimulado().generar(prompt)
+
+    assert CHECKIN in texto
+    assert "224444" in texto

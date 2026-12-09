@@ -43,7 +43,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "src"))
 
 from indexar_corpus import abrir_indice  # noqa: E402
-from recuperacion import PROMPT_TEMPLATE, formatear_contexto  # noqa: E402
+from recuperacion import formatear_contexto  # noqa: E402
 from registro_rag import modelo_de_chat  # noqa: E402
 
 from servicio import config  # noqa: E402
@@ -57,6 +57,19 @@ K_POR_DEFECTO = 3
 UMBRAL_DISTANCIA = 0.62
 
 SIN_FUENTE = "desconocida"
+
+# La instrucción del prompt vive aquí, con nombre, y no dentro de la función: es
+# la palanca que se ajusta y se mide (U3.4-05). Pide usar **todo** el contexto
+# porque una pregunta compuesta puede tener la respuesta repartida en dos
+# documentos, y quedarse con el primero es responder la mitad.
+INSTRUCCION = (
+    "Responde la pregunta usando todo el contexto de abajo, no solo la primera "
+    "parte. Cita la fuente de cada afirmacion con su numero entre corchetes, "
+    "como [1]. Si el contexto no alcanza para responder, dilo explicitamente en "
+    "vez de inventar."
+)
+
+PLANTILLA = INSTRUCCION + "\n\nContexto:\n{contexto}\n\nPregunta: {pregunta}\n\nRespuesta:"
 
 SIN_INFORMACION = (
     "No encuentro esa informacion en el manual del hotel. "
@@ -156,7 +169,7 @@ def construir_prompt(pregunta: str, fragmentos: list[dict[str, str]]) -> str:
     preguntas que el corpus no cubre.
     """
     contexto, _ = formatear_contexto(_chunks(fragmentos))
-    return PROMPT_TEMPLATE.format(contexto=contexto, pregunta=pregunta)
+    return PLANTILLA.format(contexto=contexto, pregunta=pregunta)
 
 
 def generar(prompt: str, modelo=None) -> str:
@@ -236,22 +249,46 @@ class ModeloReal:
 
 
 class ModeloSimulado:
-    """Hace de modelo sin red ni clave: responde con la primera linea.
+    """Hace de modelo sin red ni clave: responde con el primer parrafo util.
 
     Es el doble que permite probar la cadena entera sin cuota. Reconoce el
-    contexto tal como lo numera ``formatear_contexto`` (``[1] ...``), que es el
-    formato que el prompt del hotel pide citar.
+    contexto tal como lo numera ``formatear_contexto`` (``[1] ...``) y devuelve
+    el primer párrafo con contenido de cada bloque: el encabezado del documento
+    no es una respuesta, el dato está debajo.
     """
 
     def generar(self, prompt: str) -> str:
-        _, _, resto = prompt.partition("Contexto:\n")
+        instruccion, _, resto = prompt.partition("Contexto:\n")
         contexto, _, _ = resto.partition("\n\nPregunta:")
-        lineas = [
-            linea.split("] ", 1)[1]
-            for linea in contexto.splitlines()
-            if linea.startswith("[") and "] " in linea
-        ]
-        return lineas[0] if lineas else SIN_INFORMACION
+        parrafos = _parrafos_del_contexto(contexto)
+        if not parrafos:
+            return SIN_INFORMACION
+        if "todo el contexto" in instruccion:
+            return " ".join(parrafos)
+        return parrafos[0]
+
+
+def _parrafos_del_contexto(contexto: str) -> list[str]:
+    """Primer párrafo con contenido de cada bloque numerado del contexto."""
+    bloques, actual = [], []
+    for linea in contexto.splitlines():
+        if linea.startswith("[") and "] " in linea:
+            if actual:
+                bloques.append(actual)
+            actual = [linea.split("] ", 1)[1]]
+        elif actual:
+            actual.append(linea)
+    if actual:
+        bloques.append(actual)
+
+    parrafos = []
+    for lineas in bloques:
+        for parrafo in "\n".join(lineas).split("\n\n"):
+            texto = " ".join(parrafo.split())
+            if texto and not texto.startswith("#"):
+                parrafos.append(texto)
+                break
+    return parrafos
 
 
 if __name__ == "__main__":

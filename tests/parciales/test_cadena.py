@@ -9,8 +9,12 @@ from servicio.cadena import ModeloSimulado, construir_prompt, ejecutar, recupera
 from tests.parciales.conftest import (
     CHECKIN,
     CHECKIN_FUENTE,
+    CONTACTO,
+    CONTACTO_FUENTE,
     LEJANO_FUENTE,
+    DISTANCIA_CERCANA,
     DISTANCIA_LEJANA,
+    DISTANCIA_MEDIA,
     StoreFijo,
     documento,
 )
@@ -71,3 +75,25 @@ def test_sin_contexto_la_cadena_no_llama_al_modelo():
     assert espia.prompts == []
     assert fuentes == []
     assert "No encuentro esa informacion" in texto
+
+
+
+def test_una_pregunta_compuesta_recibe_las_dos_partes():
+    """Nivel 3 con dos fuentes: la respuesta no puede quedarse con una sola."""
+    store = StoreFijo(
+        pares=[
+            (documento(CHECKIN, CHECKIN_FUENTE), DISTANCIA_CERCANA),
+            (documento(CONTACTO, CONTACTO_FUENTE), DISTANCIA_MEDIA),
+        ]
+    )
+
+    texto, fuentes = ejecutar(
+        "¿A qué hora es el check-in y cuál es el teléfono de reservas?",
+        modelo=ModeloSimulado(),
+        store=store,
+    )
+
+    assert CHECKIN in texto
+    assert CONTACTO in texto
+    # ``empaquetar`` devuelve las fuentes ordenadas, no en orden de aparición.
+    assert fuentes == [CONTACTO_FUENTE, CHECKIN_FUENTE]
