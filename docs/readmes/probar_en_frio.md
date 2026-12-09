@@ -18,6 +18,22 @@ python probar_en_frio.py
 
 Se ejecuta desde la raíz del repositorio y tarda unos diez segundos.
 
+Salida real, con la composición apagada para que el puerto esté libre:
+
+```
+PASA  FRIO-1 clon limpio -> 255 archivos llegan desde git
+PASA  FRIO-2 instalacion -> 1 comandos del README terminaron bien; 2
+      se dan por hechas
+PASA  FRIO-3 pruebas -> 252 passed, 3 skipped, 19 warnings in 2.15s
+PASA  FRIO-4 arranque -> /salud responde 200 {'estado': 'ok',
+      'entorno': 'desarrollo', 'modelo': 'sin clave', 'modelo_activo':
+      'simulado', 'motivo': None}
+PASA  FRIO-5 consulta -> sin clave: 500, y el registro nombra
+      GEMINI_API_KEY
+
+5 de 5 pasos cumplidos
+```
+
 ## Qué hace por dentro
 
 | Id | Qué comprueba |

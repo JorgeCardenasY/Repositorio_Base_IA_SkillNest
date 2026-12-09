@@ -12,6 +12,26 @@ Comprueba que el README sea completo y que no mienta: cruza el texto con el cód
 python verificar_readme.py
 ```
 
+Salida real con el README de la entrega:
+
+```
+PASA  README-1 secciones -> 10 secciones presentes
+PASA  README-2 variables -> 8 variables, todas documentadas
+PASA  README-3 comandos -> 74 comandos apuntan a archivos que existen
+PASA  README-4 rutas -> 55 rutas citadas, todas existen, 9 por nombre
+      unico
+PASA  README-5 puertos -> puertos del README: 8000, 8080
+PASA  README-6 secretos -> ninguna clave ni valor de secreto
+PASA  README-7 version de Python -> los requisitos y la imagen
+      coinciden: Python 3.11
+PASA  README-8 pruebas -> el comando de pruebas del README termina
+      bien: 252 passed, 3 skipped
+
+8 de 8 comprobaciones cumplidas
+```
+
+La primera corrida, sobre el README sin completar, dio 3 de 8 y nombró los cinco defectos; están en la bitácora del README con lo que se corrigió.
+
 ## Qué hace por dentro
 
 | Id | Qué comprueba |
