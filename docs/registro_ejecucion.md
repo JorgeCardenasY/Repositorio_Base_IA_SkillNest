@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-08 21:23:13 |
-| Commit del código | d78de51 (sin cambios) |
+| Fecha (UTC) | 2026-12-09 10:36:45 |
+| Commit del código | 34a71d4 (sin cambios) |
 | Python | 3.14.10 |
 | Imágenes | hotel-amaru/api:0.1 (healthy), hotel-amaru/interfaz:0.1 (healthy) |
 
@@ -18,12 +18,12 @@
 | API | real | contenedor hotel-amaru/api:0.1 |
 | Recuperación | real | índice Chroma persistido en vectorstore/, embeddings de Gemini |
 | Catálogo del corpus | real | datos/corpus_hotel/*.md |
-| Modelo | respaldo | ModeloRespaldo, porque el modelo real no esta disponible |
+| Modelo | simulado | ModeloSimulado, sin red ni cuota |
 
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 210 pasan, 0 fallan.
+- Pruebas automáticas: 285 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
