@@ -25,7 +25,7 @@ PASA  README-6 secretos -> ninguna clave ni valor de secreto
 PASA  README-7 version de Python -> los requisitos y la imagen
       coinciden: Python 3.11
 PASA  README-8 pruebas -> el comando de pruebas del README termina
-      bien: 306 passed, 3 skipped
+      bien: 313 passed, 3 skipped
 
 8 de 8 comprobaciones cumplidas
 ```

@@ -2,12 +2,12 @@
 
 Fecha: 2026-12-09
 Modo: sin-docker
-Huella de la evidencia: 3f645c747fe9
+Huella de la evidencia: 7f876bd8948b
 Puntaje: 99.2 de 100 (umbral 60)
 Nota: 6.9 (escala 1 a 7; 60 puntos dan 4.0)
-Resultado: NO CUMPLE
+Resultado: PROVISIONAL
 
-Motivo: faltan entregables: Presentación ejecutiva.
+Motivo: faltan las comprobaciones con Docker: frio, mitigaciones, secretos, stack, ejecucion.
 
 ## Criterios
 
@@ -17,10 +17,10 @@ Motivo: faltan entregables: Presentación ejecutiva.
 | C2 | Funcionamiento end-to-end | 25 | 25.0 | demo 7/7 |
 | C3 | Integración IA, orquestación y RAG | 15 | 15.0 | ia 69/69 |
 | C4 | Backend FastAPI y Docker | 15 | 15.0 | servicio 6/6, api_md 1/1, dockerfile 7/7, compose 7/7 |
-| C5 | QA, pruebas y evaluación de calidad | 10 | 10.0 | pytest 288/288, matriz 6/6, parciales 5/5 |
+| C5 | QA, pruebas y evaluación de calidad | 10 | 10.0 | pytest 313/313, matriz 6/6, parciales 5/5 |
 | C6 | Seguridad, riesgos y trazabilidad | 10 | 9.2 | riesgos 6/6, registro 5/6 |
 | C7 | Documentación técnica | 5 | 5.0 | readme 8/8, transferencia 6/6 |
-| C8 | Demo y defensa técnica | 10 | 10.0 | guion 1/1, demo 7/7, respaldo 1/1 |
+| C8 | Demo y defensa técnica | 10 | 10.0 | guion 9/9, demo 7/7, respaldo 1/1 |
 
 ## No compensables
 
@@ -46,7 +46,7 @@ Motivo: faltan entregables: Presentación ejecutiva.
 | README técnico | README.md | completo |
 | Matrices de prueba y riesgo | docs/matriz_pruebas.md, docs/matriz_riesgos.md | completo |
 | Demo en vivo | ensayo_demo.py, docs/demo_respaldo.md | completo |
-| Presentación ejecutiva | docs/defensa.md | falta: docs/defensa.md |
+| Presentación ejecutiva | docs/defensa.md | completo |
 
 ## Lo que este informe no demuestra
 

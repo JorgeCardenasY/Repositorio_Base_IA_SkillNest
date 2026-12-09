@@ -23,7 +23,7 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
 | Latencia y costo del flujo RAG | ✅ Medidos con tokens reales por etapa | `registros_latencia_costo.jsonl` |
 | Servicio HTTP | ✅ Cuatro endpoints FastAPI, con umbral y errores unificados | `servicio/main.py` |
-| Pruebas automatizadas | ✅ 309 casos en pytest (306 pasan y 3 se omiten sin clave) | `src/test_*.py`, `tests/test_api.py`, `tests/parciales/` |
+| Pruebas automatizadas | ✅ 316 casos en pytest (313 pasan y 3 se omiten sin clave) | `src/test_*.py`, `tests/test_api.py`, `tests/parciales/` |
 | Registro de pruebas del servicio | ✅ 15 de 15 casos cumplidos | `docs/registro_pruebas.md` |
 | Decisiones y limitaciones | ✅ 8 decisiones y 6 limitaciones; 7 de 7 reglas | `docs/decisiones.md`, `docs/limitaciones.md`, `verificar_decisiones.py` |
 | Imagen de la API | ✅ 7 de 7 reglas del Dockerfile y 6 de 6 de la imagen | `Dockerfile` |
