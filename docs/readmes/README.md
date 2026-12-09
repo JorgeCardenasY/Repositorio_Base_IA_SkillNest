@@ -7,6 +7,7 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`app.py`](app.md): punto de entrada; una consulta real a Gemini con costo estimado.
 - [`casos.py`](casos.md): tabla de casos válidos e inválidos que comparten pytest, el cliente HTTP y el registro de pruebas.
 - [`cliente_externo.py`](cliente_externo.md): ejecuta esa tabla contra el servicio en marcha, por HTTP real, y termina con código 0 o 1.
+- [`contar_friccion.py`](contar_friccion.md): cuenta las fricciones del diario por sección y comprueba que el `README` tenga cada sección pedida.
 - [`crear_ficha.py`](crear_ficha.md): escribe el esqueleto de la ficha de diseño funcional y se niega a sobrescribir una existente.
 - [`registrar_pruebas.py`](registrar_pruebas.md): comprueba la cobertura de la tabla y escribe `docs/registro_pruebas.md`.
 - [`verificar_servicio.py`](verificar_servicio.md): comprueba `/docs`, las descripciones y los criterios CA-01 a CA-04 de la ficha.
