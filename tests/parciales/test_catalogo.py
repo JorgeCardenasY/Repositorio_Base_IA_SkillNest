@@ -43,3 +43,16 @@ def test_contrato_cada_documento_tiene_nombre_titulo_y_seccion():
         assert set(datos) == {"nombre", "titulo", "seccion"}
         assert all(isinstance(valor, str) for valor in datos.values())
         assert all(valor.strip() for valor in datos.values())
+
+
+def test_limitacion_lim_02_el_catalogo_no_dice_que_preguntas_cubre():
+    """Fija lo que no hace: ver LIM-02 en docs/limitaciones.md.
+
+    El catálogo declara nombre, título y sección, no de qué habla cada
+    documento. Una pregunta como la del traslado al aeropuerto no se puede
+    descartar por el catálogo: hay que abrir el corpus para comprobarlo.
+    """
+    datos = documento(HORARIOS)
+
+    assert set(datos) == {"nombre", "titulo", "seccion"}
+    assert not any("traslado" in valor.lower() for valor in datos.values())
