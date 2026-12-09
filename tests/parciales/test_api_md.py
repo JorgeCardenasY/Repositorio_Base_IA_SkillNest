@@ -83,3 +83,35 @@ def test_el_documento_documenta_las_cuatro_operaciones():
 def test_cada_ejemplo_lleva_su_estado_real(estado):
     texto = g.documento()
     assert f"Respuesta: estado **{estado}**." in texto
+
+
+def test_la_condicion_nombra_las_variables_del_ejemplo():
+    ej = {"metodo": "GET", "ruta": "/salud", "entorno": {"A": None, "B": "1"}}
+    assert g.condicion(ej) == (
+        "Se obtiene arrancando el servicio sin `A` y con `B=1`."
+    )
+    assert g.condicion({"metodo": "GET", "ruta": "/salud"}) is None
+
+
+def test_con_entorno_deja_las_variables_como_estaban(monkeypatch):
+    monkeypatch.setenv("MODELO_ACTIVO", "simulado")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with g.con_entorno({"MODELO_ACTIVO": "real", "GEMINI_API_KEY": None}):
+        assert g.os.environ["MODELO_ACTIVO"] == "real"
+        assert "GEMINI_API_KEY" not in g.os.environ
+    assert g.os.environ["MODELO_ACTIVO"] == "simulado"
+
+
+def test_la_referencia_explica_los_campos_y_los_documentos():
+    texto = g.documento()
+    assert "**Campos de la respuesta**" in texto
+    assert "**Documentos que existen**" in texto
+    assert "03_horarios.md" in texto
+
+
+def test_la_linea_de_python_no_usa_comillas_simples_para_el_cuerpo():
+    ej = {"metodo": "POST", "ruta": "/consulta", "json": {"pregunta": "hola"}}
+    linea = g.python_de(ej)
+    assert linea.startswith('python -c "import httpx2;')
+    assert "httpx2.post(" in linea
+    assert "En Windows PowerShell" in g.documento()
