@@ -23,12 +23,13 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
 | Latencia y costo del flujo RAG | ✅ Medidos con tokens reales por etapa | `registros_latencia_costo.jsonl` |
 | Servicio HTTP | ✅ Cuatro endpoints FastAPI, con umbral y errores unificados | `servicio/main.py` |
-| Pruebas automatizadas | ✅ 138 casos en pytest | `src/test_*.py`, `tests/test_api.py` |
+| Pruebas automatizadas | ✅ 255 casos en pytest | `src/test_*.py`, `tests/test_api.py`, `tests/parciales/` |
 | Registro de pruebas del servicio | ✅ 15 de 15 casos cumplidos | `docs/registro_pruebas.md` |
 | Imagen de la API | ✅ 7 de 7 reglas del Dockerfile y 6 de 6 de la imagen | `Dockerfile` |
 | Composición de servicios | ✅ API e interfaz en `healthy`; 7 de 7 del stack | `compose.yaml` |
 | Secretos fuera de la imagen | ✅ 5 de 5 comprobaciones | `buscar_secretos.py` |
 | Entrega completa | ✅ 7 de 7 comprobaciones | `verificar_entrega.py` |
+| README técnico | ✅ 8 de 8 reglas y 5 de 5 pasos del clon limpio | `verificar_readme.py`, `probar_en_frio.py` |
 
 
 Pendiente además: integración continua y empaquetado. Las limitaciones y fallos conocidos se detallan en [Problemas frecuentes](#problemas-frecuentes).
@@ -46,7 +47,7 @@ Para trabajar el código en tu equipo, además:
 
 1. Instalar git y un IDE acorde a tu sistema operativo.
 2. Obtén una llave de Google Gemini en https://aistudio.google.com/api-keys. Para las comparativas también necesitas una de DeepSeek: https://platform.deepseek.com/api_keys.
-3. Python 3.10 o superior (el servicio se prueba con 3.11).
+3. Python 3.11 o superior: es la misma versión que usa la imagen del servicio.
 
 ## Cómo empezar (instalación)
 
@@ -98,6 +99,7 @@ Para trabajar el código en tu equipo, además:
 | `MODELO_ACTIVO` | Configuración | `simulado` (por omisión) o `real` | `simulado`: no gasta cuota |
 | `PERMITIR_RESPALDO` | Configuración | `1` permite el respaldo si el modelo real no está | `0`: falla a la vista con 503 |
 | `MODELO_CAIDO` | Configuración | `1` simula que el proveedor no responde (cuota agotada) | `0`: el proveedor se considera disponible |
+| `API_URL` | Configuración | La fija `compose.yaml` para la interfaz: `http://api:8000` | Vale `http://api:8000`; nunca `localhost` entre contenedores |
 | `DEEPSEEK_API_KEY` | Secreto | https://platform.deepseek.com/api_keys | Solo afecta a las comparativas de costo |
 
    Las demás (`modelo_DS_Pro`, `modelo_DS_Flash`, `modelo`) son etiquetas de las
@@ -123,6 +125,21 @@ Para trabajar el código en tu equipo, además:
 |---|---|---|
 | `api` | http://127.0.0.1:8000/docs | La API del hotel, con su documentación |
 | `interfaz` | http://127.0.0.1:8080 | La interfaz web mínima, para probarla desde el navegador |
+
+### Arrancar sin Docker
+
+Para trabajar el código, para la prueba en frío y para todo lo que no necesita
+contenedores: con el entorno de la instalación activo y el puerto libre
+(`docker compose down` si la solución está levantada).
+
+```bash
+python -m uvicorn servicio.main:app --port 8000
+```
+
+Queda en http://127.0.0.1:8000/docs con las cuatro rutas. Sin `GEMINI_API_KEY`
+arranca igual: `/salud` informa `sin clave` y `/consulta` responde el fallo que
+se explica en problemas frecuentes, porque los embeddings de la recuperación
+necesitan la clave.
 
 ## Cómo comprobar que funciona
 
@@ -211,10 +228,27 @@ python registrar_pruebas.py                        # deja docs/registro_pruebas.
 
 El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/registro_pruebas.md): fecha, servicio probado, resultado y una fila por caso.
 
+## Decisiones técnicas
+
+- **Recuperación con embeddings y un umbral de distancia.** Los 10 documentos del corpus viven indexados en Chroma con embeddings de Gemini; antes de generar se descartan los fragmentos que quedan por encima del umbral (`servicio/cadena.py`), así una pregunta fuera del corpus no se responde con cualquier cosa. El precio está en las limitaciones: el índice necesita la clave y se construye una vez.
+- **Modelo simulado por omisión.** `MODELO_ACTIVO=simulado` hace deterministas las pruebas y las escenas del hotel y no gasta cuota. El modelo real se activa con `MODELO_ACTIVO=real` y, si falta la clave, el servicio falla a la vista en vez de contestar con otro sin avisar; el respaldo solo existe si alguien lo permite con `PERMITIR_RESPALDO=1`.
+- **Dos contenedores.** La interfaz solo llama a la API por el nombre del servicio en la red de la composición: no tiene la clave ni acceso al modelo, y por eso no puede filtrarla.
+- **Un contrato en cada borde.** La entrada se valida con pydantic y los errores tienen una sola forma, `{codigo, mensaje}`, para 404, 405, 422 y 500: quien consulta escribe un solo manejador.
+- **Configuración leída dentro de funciones.** `servicio/config.py` no lee el entorno al importarse, así `/docs` y `/salud` responden en un equipo sin clave y el fallo aparece donde se usa la pieza que falta.
+
+## Limitaciones conocidas
+
+- **Sin `GEMINI_API_KEY` no hay consultas.** El servicio arranca y `/salud` responde, pero `/consulta` falla porque los embeddings de la recuperación la necesitan. Hoy ese fallo llega como error 500 con el motivo en el registro, no con la forma `{codigo, mensaje}` del resto de los errores.
+- **El umbral no entiende de sinónimos.** Una pregunta con otras palabras que las del corpus puede quedar por encima del umbral y responderse con `sin_fuentes` en vez de con un dato.
+- **El índice vive fuera de git.** El primer arranque indexa 42 fragmentos y consume cuota; en la composición se conserva en el volumen `indice` y en el equipo en `vectorstore/`.
+- **Un solo proveedor de modelos.** No hay reintento contra otro proveedor: el respaldo que existe es el simulado, y solo con `PERMITIR_RESPALDO=1`.
+- **El costo medido no es el del servicio.** `registro_rag.py` mide las consultas de los scripts del módulo 2; las del servicio HTTP no llevan registro de tokens.
+- **Sin integración continua ni paquete instalable.** Las verificaciones son manuales, con los scripts de la raíz y la prueba en frío.
+
 ## Estructura de carpetas
 
 - `src/` : almacena el código fuente del proyecto: cliente, pipeline, corpus, recuperación y medición.
-- `servicio/` : la capa HTTP del hotel (`main.py`, `logica.py`, `esquemas.py`, `errores.py`, `config.py`).
+- `servicio/` : la capa HTTP del hotel (`servicio/main.py`, `logica.py`, `esquemas.py`, `errores.py`, `config.py`).
 - `interfaz/` : el segundo servicio, una interfaz web mínima con su `Dockerfile`, su `requirements.txt` y su `.dockerignore`.
 - `docs/` : documentación técnica del proyecto y de orientación en la fase de proyecto (**!= PRODUCCIÓN**).
 - `docs/verificacion_cruzada.md` : el registro de la revisión de un par, con los seis criterios y las decisiones.
@@ -227,7 +261,7 @@ El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/reg
 - `arranque.sh` : lo que ejecuta el contenedor de la API al arrancar; indexa el corpus si aún no hay índice.
 - `requirements.txt` : las dependencias que instala la imagen de la API (reproductibilidad).
 - `requirements-dev.txt` : lo anterior más lo que solo se usa en el equipo (`pytest`, cliente HTTP, demo).
-- `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a las suites de `src/` y a `tests/test_api.py`.
+- `pytest.ini` : configuración mínima de pytest; apunta la corrida por defecto a las 25 suites de `src/`, `tests/` y `tests/parciales/`.
 - `.env.example` : plantilla de las variables de entorno requeridas por el proyecto, sin valores secretos.
 - `.gitignore` : restringe el acceso a los ficheros y carpetas listadas en el archivo `.gitignore`, de modo que no sean almacenados ni publicados en el servidor Git.
 
@@ -251,10 +285,16 @@ La suite de pruebas usa **pytest** y no consume cuota: reemplaza `requests.post`
 
 ```bash
 pip install -r requirements-dev.txt   # la suite necesita pytest, no está en requirements.txt
-pytest                            # 138 casos (pytest.ini lista 10 archivos de src/ y tests/test_api.py)
-pytest src/test_cliente.py -v     # un solo archivo, con el nombre de cada caso
-pytest tests/test_api.py -v       # los 25 casos del contrato HTTP, uno por caso V-/I-
+python -m pytest -q                   # 255 casos: 252 pasan y 3 se omiten sin clave
+python -m pytest src/test_cliente.py -v   # un solo archivo, con el nombre de cada caso
+python -m pytest tests/test_api.py -v     # los 25 casos del contrato HTTP, uno por caso V-/I-
+python -m pytest tests/parciales/test_readme.py -q   # las 10 del verificador del README
 ```
+
+Se escribe `python -m pytest` y no `pytest` a secas porque así se usa el
+intérprete del entorno activo también en Windows, donde `pytest` puede resolverse
+a otro entorno. `pytest.ini` es quien decide qué se corre, así que la primera
+orden ejecuta las 25 suites del proyecto sin enumerarlas.
 
 
 Qué cubre cada caso, y por qué se mockea así, está en [`docs/readmes/test_cliente.md`](docs/readmes/test_cliente.md). Los quince casos de la tabla, con su corrida real, están en [`docs/registro_pruebas.md`](docs/registro_pruebas.md).
@@ -320,6 +360,13 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 
 > **`/salud` dice `sin clave`.** Es normal si no completaste `GEMINI_API_KEY` en
 > `.env`. Si la completaste, recrea los contenedores: `docker compose up -d`.
+
+> **`/consulta` responde 500 y `/salud` dice `sin clave`.** Los embeddings de la
+> recuperación necesitan la clave: sin ella el servicio arranca y responden
+> `/salud` y `/documentos`, pero no puede buscar en el corpus. Completa
+> `GEMINI_API_KEY` en `.env` —o expórtala en la sesión si arrancas sin Docker— y
+> repite; el motivo exacto queda en el registro del servicio, en
+> `docker compose logs api` o en la consola de `uvicorn`.
 
 > **`No indexes found` o respuestas vacías.** El volumen del índice está vacío y
 > la clave faltaba en el primer arranque: `docker compose down -v` y vuelve a
@@ -444,6 +491,12 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 - Corregido: se instaló el plugin oficial de Compose (v5.8.1), se abrió una sesión con el grupo `docker` activo y `requirements.txt` pasó a `numpy==2.4.6`, la última con ruedas para 3.11, con el motivo escrito en el archivo. `SEC-4` de `buscar_secretos.py` descuenta ahora los pares que ya trae la imagen base del `FROM` y solo informa lo que añade la imagen propia; la prueba negativa con una imagen que declara una clave propia sigue dando `FALLA`.
 - Resultado tras la corrección: `verificar_dockerfile.py` 7 de 7 en el `Dockerfile` de la API y en el de `interfaz/`; `buscar_secretos.py` 5 de 5 con la imagen de la API y con la de la interfaz; `verificar_imagen.py` 6 de 6 (15 de 15 casos); `verificar_stack.py` 7 de 7 y `down` sin restos; `verificar_entrega.py` 7 de 7; `pytest` 138 casos aprobados. Las imágenes son `hotel-amaru/api:0.1` (715 MB) y `hotel-amaru/interfaz:0.1` (154 MB).
 - Verificado además en un clon limpio (`git clone` en /tmp, sin `.env` ni `venv`): `verificar_dockerfile.py` 7 de 7 en los dos `Dockerfile`, `buscar_secretos.py` 5 de 5, `verificar_entrega.py` 7 de 7 y `pytest` 138 casos aprobados. Para lograrlo, `src/test_orquestacion.py` fija una clave de relleno antes de importar `enrutamiento`, que construye el modelo al importarse y sin `.env` impedía la recolección.
+
+> **Fecha: 08/12/2026**
+- Encontrado: el `README` no tenía secciones de decisiones ni de limitaciones, la tabla de configuración no documentaba `API_URL`, los requisitos pedían Python 3.10 mientras la imagen usa 3.11, citaba `main.py` sin decir de qué carpeta, y no decía ni cómo correr las pruebas ni cómo arrancar sin Docker. El verificador del README daba 3 de 8 y la prueba en frío fallaba en el arranque.
+- Corregido: se agregaron `verificar_readme.py` (ocho reglas), `probar_en_frio.py` (cinco pasos sobre un clon limpio) y las diez pruebas del verificador; el `README` ganó las secciones de Decisiones técnicas y Limitaciones conocidas, la fila de `API_URL`, el arranque sin Docker, el comando de pruebas con `python -m pytest`, la versión correcta de Python y la ruta `servicio/main.py`. `.env.example` declara `API_URL` y `pytest.ini` apunta a las 25 suites.
+- Resultado tras la corrección: `verificar_readme.py` 8 de 8 (74 comandos y 55 rutas citadas, todas existentes); `probar_en_frio.py` 5 de 5 sobre un clon del repositorio; `python -m pytest -q` recoge 255 casos, 252 pasan y 3 se omiten sin clave.
+- Hallazgo que queda abierto: sin `GEMINI_API_KEY`, `/consulta` responde 500 con el motivo en el registro, en vez del error `{codigo, mensaje}` que usan las demás rutas. Queda documentado en Limitaciones conocidas y en Problemas frecuentes, y pendiente de la unidad que unifique los errores del servicio.
 
 ## Autor
 
