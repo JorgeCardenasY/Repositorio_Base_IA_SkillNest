@@ -5,7 +5,7 @@ compara con el tiempo del que se dispone. Este módulo tiene una sola cifra
 —cuántas palabras por minuto se hablan— y las dos operaciones que la usan: las
 palabras de un texto y los segundos que tardan en decirse.
 
-La cifra es una **estimación declarada**, no una medición: 140 palabras por
+La cifra es una **estimación declarada**, no una medición: 130 palabras por
 minuto es un ritmo de exposición tranquilo en español. Si en el ensayo real se
 habla más rápido o más lento, se corrige aquí y todo lo que mide cambia a la
 vez, que es el motivo de que viva en un solo sitio.
@@ -14,7 +14,7 @@ Uso:
     python -c "import medir_guion; print(medir_guion.segundos_hablados('texto'))"
 """
 
-PALABRAS_POR_MINUTO = 140
+PALABRAS_POR_MINUTO = 130
 
 
 def palabras(texto: str) -> int:
@@ -36,3 +36,9 @@ def formatear(segundos: float) -> str:
     if not minutos:
         return f"{resto} s"
     return f"{minutos} min {resto:02d} s"
+
+
+if __name__ == "__main__":
+    print(f"Ritmo: {PALABRAS_POR_MINUTO} palabras por minuto")
+    print(f"Una palabra tarda {segundos_hablados('una'):.2f} s")
+    print(f"1 minuto de habla son unas {PALABRAS_POR_MINUTO} palabras")

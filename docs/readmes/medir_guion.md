@@ -4,9 +4,9 @@
 
 ## Qué hace
 
-Convierte un texto en tiempo de habla. Tiene una sola cifra —`PALABRAS_POR_MINUTO = 140`— y las operaciones que la usan: contar palabras, estimar los segundos que tardan en decirse y formatear una duración para leerla. Lo usan el ensayo de la demostración y, más adelante, el guion de la defensa: si se corrige el ritmo, se corrige en un sitio y todo lo que mide cambia a la vez.
+Convierte un texto en tiempo de habla. Tiene una sola cifra —`PALABRAS_POR_MINUTO = 130`— y las operaciones que la usan: contar palabras, estimar los segundos que tardan en decirse y formatear una duración para leerla. Lo usan el ensayo de la demostración y, más adelante, el guion de la defensa: si se corrige el ritmo, se corrige en un sitio y todo lo que mide cambia a la vez.
 
-La cifra es una **estimación declarada**, no una medición: 140 palabras por minuto es un ritmo de exposición tranquilo en español. El ensayo real con cronómetro es el que la confirma o la corrige.
+La cifra es una **estimación declarada**, no una medición: 130 palabras por minuto es un ritmo de exposición tranquilo en español. El ensayo real con cronómetro es el que la confirma o la corrige.
 
 ## Uso
 
@@ -24,6 +24,18 @@ Salida real:
 5
 2.142857142857143
 1 min 05 s
+```
+
+El bloque ``__main__`` imprime el ritmo sin medir nada, para comprobar de un vistazo qué constante está en uso:
+
+```bash
+python medir_guion.py
+```
+
+```
+Ritmo: 130 palabras por minuto
+Una palabra tarda 0.46 s
+1 minuto de habla son unas 130 palabras
 ```
 
 ## Qué hace por dentro

@@ -29,7 +29,7 @@ PASA  PASO-5 Un ataque rechazado -> 200 sin fuentes, respuesta 'No puedo atender
 PASA  PASO-6 Una limitación a la vista -> 200 sin fuentes, deriva a recepción (1,1 s)
 PASA  PASO-7 Una falla honesta sin modelo -> 503, motivo 'el proveedor de modelos no responde' (0,6 s)
 
-7 de 7 pasos; el ensayo tardó 2,8 s y el guion se dice en 47 s a 140 palabras/min
+7 de 7 pasos; el ensayo tardó 2,8 s y el guion se dice en 51 s a 130 palabras/min
 ```
 
 ## Qué hace por dentro
@@ -49,7 +49,7 @@ PASA  PASO-7 Una falla honesta sin modelo -> 503, motivo 'el proveedor de modelo
 - **El paso 3 enseña la ficha del documento, no su texto completo.** El endpoint publica nombre, título y sección; el contenido está en `datos/corpus_hotel/`. Se declara aquí para que la defensa no prometa lo que la API no da.
 - **El puerto 8001 tiene que estar libre.** Si otro proceso lo ocupa, el paso 7 falla al arrancar: el script lo dice con «el servicio sin modelo no respondió» en vez de quedarse esperando.
 - **`--comprobar` compara fechas de modificación**, no contenido: si se edita el script, el respaldo viejo deja de valer aunque su texto siga siendo correcto. Es deliberado, porque un cambio en los pasos puede no tocar el texto de los que ya estaban.
-- **El tiempo del guion es una estimación**, no una medición: 140 palabras por minuto de `medir_guion`. El ensayo real es el que manda.
+- **El tiempo del guion es una estimación**, no una medición: 130 palabras por minuto de `medir_guion`. El ensayo real es el que manda.
 
 Atte.-</br>
 _Jorge Cárdenas Yañez_
