@@ -112,3 +112,34 @@ Un defecto distinto de los anotados también se detecta: invertir el umbral
 (`if distancia <= umbral` por `if distancia >= umbral`) hace fallar cuatro
 pruebas de `test_recuperar.py`, entre ellas la de contrato.
 
+
+
+## El hueco del inventario: `mirar.py`
+
+La lección `U3.5-03` pide ejecutar los cuatro escenarios de la matriz y dejar
+constancia de lo que se vio. El inventario del programa nombra un `mirar.py` para
+eso, y en este repositorio **no existe como archivo**: la decisión es declararlo
+cubierto por tres scripts que ya hacen ese trabajo, en vez de añadir un cuarto
+que los duplique. Un script nuevo que imprime lo mismo que los otros tres suma
+superficie sin producir evidencia nueva.
+
+| Lo que `mirar.py` haría | Quién lo hace aquí | Qué deja |
+| --- | --- | --- |
+| Ejecutar los escenarios y decir cuáles cumplen | `ejecutar_escenarios.py` | Salida por escenario y código 0 solo si todos cumplen; `--dos-veces` comprueba que la segunda corrida da lo mismo |
+| Ejecutar la Matriz de Pruebas con su resultado | `ejecutar_matriz.py` | Sin `--url`, en memoria y sin red; con `--url`, contra el servicio levantado; con `--escribir`, el registro |
+| Comprobar que la matriz y su registro están vivos | `verificar_matriz.py` | 6 de 6: forma, tipos, registro y vigencia |
+
+Los tres comandos, desde la raíz y con la composición levantada:
+
+```bash
+python ejecutar_escenarios.py --destino interfaz
+python ejecutar_matriz.py --url http://127.0.0.1:8000
+python verificar_matriz.py
+```
+
+La constancia de lo que se vio no es una captura: está en
+`docs/registro_ejecucion.md`, que anota commit, escenarios cumplidos y lo que no
+se probó, y en `docs/matriz_pruebas.md`, con una fila por escenario y su
+resultado. Si el programa exige el archivo `mirar.py` con ese nombre, lo que falta
+es un envoltorio de tres líneas sobre estos comandos, no una comprobación nueva.
+
