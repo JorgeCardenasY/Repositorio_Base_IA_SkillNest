@@ -19,6 +19,11 @@ contrato que la cadena del ejemplo de la lección:
 umbral de distancia corta **antes** de generar, que es lo que exige CA-04: una
 pregunta fuera del corpus no llega al modelo con contexto irrelevante.
 
+La falta de clave se detiene en ``recuperar`` con ``ModeloNoDisponible``, no
+dentro de ``crear_embeddings``: esa función lanza ``SystemExit`` —un
+``BaseException``— y ningún manejador de la API lo convierte en respuesta, así
+que la petición se cortaba sin cuerpo (LIM-01, resuelta en U3.2-04).
+
 Del archivo anterior se conservan dos nombres que el resto del servicio usa:
 
 - ``SIN_INFORMACION``, la respuesta del caso vacío (``logica.SIN_RESPUESTA``
@@ -46,10 +51,21 @@ sys.path.insert(0, str(RAIZ / "src"))
 from indexar_corpus import abrir_indice  # noqa: E402
 from recuperacion import formatear_contexto  # noqa: E402
 
-from servicio import fundamentacion, seguridad  # noqa: E402
+from servicio import config, fundamentacion, seguridad  # noqa: E402
 from servicio.contratos import ContratoIncumplido, Fragmento, exigir  # noqa: E402
 
 logger = logging.getLogger("servicio")
+
+
+class ModeloNoDisponible(Exception):
+    """El modelo pedido no puede responder ahora (U3.4-08).
+
+    Vive aquí —y no en ``respaldo``— porque ``recuperar`` también la necesita:
+    sin clave no hay embeddings de la pregunta y no se puede buscar en el
+    corpus. ``respaldo`` la reexporta, así que quien la importaba de allí sigue
+    funcionando, y ``errores.py`` la engancha al 503 en un solo sitio.
+    """
+
 
 K_POR_DEFECTO = 3
 
@@ -128,11 +144,20 @@ def recuperar(
 
     ``store`` permite inyectar un índice ya abierto (lo usan las pruebas y los
     escenarios); sin él se reconecta al índice persistido, sin reindexar.
+
+    Sin ``GEMINI_API_KEY`` no se abre el índice: los embeddings de la pregunta
+    también la necesitan, y el intento terminaba en ``SystemExit`` dentro de
+    ``crear_embeddings``, que la API no puede atrapar. Se comprueba antes y se
+    falla a la vista con ``ModeloNoDisponible``, que ``errores.py`` traduce a un
+    503 con ``{codigo, mensaje}``.
     """
     if k < 1:
         raise ValueError("k debe ser al menos 1")
 
-    store = abrir_indice() if store is None else store
+    if store is None:
+        if not config.modelo_configurado():
+            raise ModeloNoDisponible("falta GEMINI_API_KEY")
+        store = abrir_indice()
 
     pares = store.similarity_search_with_score(pregunta, k=k)
     return [

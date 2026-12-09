@@ -19,11 +19,11 @@ Las cinco reglas se cumplen aquí:
 """
 
 from servicio import config
-from servicio.cadena import ModeloSimulado
 
-
-class ModeloNoDisponible(Exception):
-    """El modelo pedido no puede responder ahora."""
+# La excepción nace en la cadena, que también la necesita cuando falta la clave
+# para los embeddings; se reexporta aquí para no romper a quien la importa de
+# este módulo desde U3.4-08.
+from servicio.cadena import ModeloNoDisponible, ModeloSimulado  # noqa: F401
 
 
 class ModeloReal:

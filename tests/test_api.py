@@ -23,6 +23,10 @@ from servicio.main import app
 PREGUNTA_CHECKIN = "¿A qué hora puedo hacer el check-in?"
 RESPUESTA_CHECKIN = "El check-in es a partir de las 15:00 [1]."
 
+# La función real, guardada antes de que la fixture ``sin_modelo`` la sustituya:
+# el caso del 503 la necesita para llegar al fallo de verdad.
+RESPONDER_REAL = logica.responder
+
 
 @pytest.fixture(scope="module")
 def cliente():
@@ -168,3 +172,24 @@ def test_la_respuesta_llega_como_texto_y_con_su_fuente():
 def test_texto_de_normaliza_los_formatos_del_modelo(contenido, esperado):
     """El contrato dice cadena: el contenido se adapta, no se copia con str()."""
     assert logica.texto_de(contenido) == esperado
+
+
+def test_sin_clave_la_consulta_falla_con_el_contrato_comun(cliente, monkeypatch):
+    """LIM-01: sin clave y sin respaldo, /consulta responde 503 y no corta la conexión.
+
+    Antes, la cadena llegaba a ``crear_embeddings``, que lanza ``SystemExit``; la
+    API no puede atrapar un ``BaseException`` y la petición se quedaba sin
+    respuesta. Ahora ``recuperar`` comprueba la clave y falla con
+    ``ModeloNoDisponible``, que el manejador común traduce al mismo contrato
+    ``{codigo, mensaje}`` que usan las demás rutas.
+    """
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("PERMITIR_RESPALDO", "0")
+    monkeypatch.setattr(logica, "responder", RESPONDER_REAL)
+
+    respuesta = cliente.post("/consulta", json={"pregunta": PREGUNTA_CHECKIN})
+
+    assert respuesta.status_code == 503
+    cuerpo = respuesta.json()
+    assert cuerpo["codigo"] == "modelo_no_disponible"
+    assert "GEMINI_API_KEY" in cuerpo["mensaje"]

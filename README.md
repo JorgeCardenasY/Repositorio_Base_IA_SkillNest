@@ -358,7 +358,7 @@ El detalle de cada una, con las alternativas descartadas y lo que cuesta, está 
 
 Cada una está en [`docs/limitaciones.md`](docs/limitaciones.md), con su origen, el riesgo que la cubre, su efecto y lo que se decidió.
 
-- **LIM-01. Sin `GEMINI_API_KEY` no hay consultas y el fallo no usa el contrato de errores.** El servicio arranca y `/salud` responde, pero `/consulta` falla porque los embeddings de la recuperación la necesitan: hoy llega como error 500 con el motivo en el registro, no con la forma `{codigo, mensaje}` del resto.
+- **LIM-01. Sin `GEMINI_API_KEY` no hay consultas, y el fallo ya usa el contrato de errores.** El servicio arranca y `/salud` responde, pero `/consulta` no puede buscar en el corpus porque los embeddings de la recuperación necesitan la clave: desde U3.2-04 responde 503 con `codigo: modelo_no_disponible` y el motivo, igual que las demás rutas. La fila se conserva en `docs/limitaciones.md` como historia de lo que se corrigió.
 - **LIM-02. El catálogo no dice qué preguntas cubre el corpus.** `GET /documentos` trae título y sección de cada documento, así que saber si una pregunta propia está cubierta exige abrir el corpus a mano.
 - **LIM-03. Una orden disfrazada con guiones evade el filtro de entrada**; la limpieza de la salida acota el daño y la orden no obtiene datos del hotel.
 - **LIM-04. No detecta una afirmación agregada** a una respuesta correcta si no trae cifras.
@@ -509,12 +509,14 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 > la línea `python -c "import httpx2; ..."` que acompaña a cada ejemplo: da la
 > misma respuesta sin depender de la consola.
 
-> **`/consulta` responde 500 y `/salud` dice `sin clave`.** Los embeddings de la
-> recuperación necesitan la clave: sin ella el servicio arranca y responden
-> `/salud` y `/documentos`, pero no puede buscar en el corpus. Completa
-> `GEMINI_API_KEY` en `.env` —o expórtala en la sesión si arrancas sin Docker— y
-> repite; el motivo exacto queda en el registro del servicio, en
-> `docker compose logs api` o en la consola de `uvicorn`.
+> **`/consulta` responde 503 con `codigo: modelo_no_disponible` y `/salud` dice
+> `sin clave`.** Los embeddings de la recuperación necesitan la clave: sin ella
+> el servicio arranca y responden `/salud` y `/documentos`, pero no puede buscar
+> en el corpus. Completa `GEMINI_API_KEY` en `.env` —o expórtala en la sesión si
+> arrancas sin Docker— y repite; el motivo viaja en el cuerpo de la respuesta y
+> también queda en el registro del servicio, en `docker compose logs api` o en la
+> consola de `uvicorn`. Es el mismo contrato de error que usan las demás rutas,
+> así que un cliente lo distingue por el código y no por el texto.
 
 > **`No indexes found` o respuestas vacías.** El volumen del índice está vacío y
 > la clave faltaba en el primer arranque: `docker compose down -v` y vuelve a
@@ -650,6 +652,11 @@ La mayoría de los comandos **imprimen en consola**. Los artefactos que escribe 
 - Encontrado: al cerrar la unidad 3.6 quedaban dos referencias colgantes. Las observaciones `T-05` y `T-06` de la prueba de transferencia declaraban limitaciones de producto (`LIM-01` y `LIM-02`), pero no existían los documentos que debían recogerlas y ningún riesgo de la matriz las reconocía; además no había `docs/decisiones.md` ni `docs/limitaciones.md`, así que el Gate 3 dependía de artefactos inexistentes.
 - Corregido: se agregaron `R-10` (sin clave, la consulta falla fuera del contrato de errores; límite `T-05`) y `R-11` (el catálogo no dice qué preguntas cubre el corpus; límite `T-06`) a `riesgos.py`, y se regeneró `docs/matriz_riesgos.md`. Se escribieron `docs/decisiones.md` con ocho decisiones (`D-01` a `D-08`), `docs/limitaciones.md` con seis filas (`LIM-01` a `LIM-06`, cada una con el origen que la declara en el código) y `verificar_decisiones.py` con sus siete reglas; el `README` cita las ocho decisiones y las seis limitaciones y enlaza los dos documentos. Se agregaron `tests/parciales/test_decisiones.py` (7 casos), la prueba que fija el comportamiento de `LIM-02` en `tests/parciales/test_catalogo.py` y la ficha `docs/readmes/verificar_decisiones.md`.
 - Resultado tras la corrección: `verificar_decisiones.py` 7 de 7; `verificar_riesgos.py` 6 de 6 con 11 riesgos y 21 evidencias; `verificar_matriz.py` y `verificar_transferencia.py` siguen en 6 de 6; `verificar_readme.py` 8 de 8; `pytest` 287 casos, 284 pasan y 3 se omiten sin clave. Los tres fallos provocados (decisión sin costo, limitación registrada que nadie declara y decisión que el `README` deja de citar) se informan con su identificador.
+
+> **Fecha: 09/12/2026**
+- Encontrado: `LIM-01` seguía abierta. Sin `GEMINI_API_KEY`, `POST /consulta` no devolvía el contrato `{codigo, mensaje}`: el recorrido llegaba a `crear_embeddings()`, que lanza `SystemExit` —un `BaseException` que ningún manejador de la API captura— y la petición se cortaba sin cuerpo. «500 en texto plano» describía el síntoma; la causa era el tipo de excepción y el lugar donde se lanzaba.
+- Corregido: `servicio/cadena.py` comprueba la clave antes de abrir el índice y lanza `ModeloNoDisponible`, la excepción que `servicio/errores.py` ya traducía a `503 modelo_no_disponible`; la clase vive ahora en la cadena y `servicio/respaldo.py` la reexporta para no romper a quien la importaba de ahí. Se agregó el caso a `tests/test_api.py` (sin clave y con `PERMITIR_RESPALDO=0`), la fila de `docs/limitaciones.md` pasa a resuelta conservándose como historia, y la sección de problemas frecuentes del README dice el síntoma nuevo y su salida.
+- Resultado tras la corrección: `/consulta` sin clave responde `503` con `{"codigo":"modelo_no_disponible","mensaje":"El modelo no esta disponible: falta GEMINI_API_KEY."}`; `pytest` sube un caso y sigue en verde; `verificar_decisiones.py` 7 de 7 y `verificar_readme.py` 8 de 8.
 
 ## Autor
 
