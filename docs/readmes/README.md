@@ -28,6 +28,7 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`verificar_stack.py`](verificar_stack.md): siete comprobaciones sobre la composición; la levanta y la apaga.
 - [`verificar_entrega.py`](verificar_entrega.md): siete comprobaciones sobre la entrega completa (composición, `README`, secretos y registro de revisión).
 - [`verificar_readme.py`](verificar_readme.md): ocho reglas sobre el `README`: secciones, variables, comandos, rutas, puertos, secretos, versión de Python y la suite de pruebas.
+- [`verificar_todo.py`](verificar_todo.md): la puerta única; corre los verificadores en orden, resume `n de m` por script y deja fuera los de Docker o cuota salvo `--completo`.
 - [`probar_en_frio.py`](probar_en_frio.md): sigue el `README` al pie de la letra sobre un clon limpio y comprueba que el servicio arranca y responde.
 
 ## Despliegue
