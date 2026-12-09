@@ -17,7 +17,7 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Costo y latencia | ✅ Operativos | `src/consulta_y_consumo.py`, `src/consumir_gemini.py` |
 | Consistencia | 🟡 Implementada; última corrida: `HotelAmaru` 3/3 y `HotelSpaLasTaguas` 1/3 | `prompts/registro.json` |
 | Comparativas Gemini/DeepSeek | ✅ Operativas | `src/comparativa_pricing_hotel.py`, `src/comparativa_pricing_img.py` |
-| Documentación por fichero | ✅ 45 fichas | `docs/readmes/` |
+| Documentación por fichero | ✅ 46 fichas | `docs/readmes/` |
 | Indexación del corpus | ✅ 42 chunks con embeddings reales | `src/indexar_corpus.py` |
 | Recuperación y citas | ✅ Operativa: contexto numerado y cita `[n]` | `src/recuperacion.py` |
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
@@ -233,7 +233,7 @@ El registro de la última corrida queda en [`docs/registro_pruebas.md`](docs/reg
 
 ## Documentación
 
-Cada fichero del repositorio tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado: las 45 fichas están en `docs/readmes/`, y el índice completo, con la lectura sugerida, en [`docs/readmes/README.md`](docs/readmes/README.md).
+Cada fichero del repositorio tiene su propio README con qué hace, cómo se usa y con qué hay que tener cuidado: las 46 fichas están en `docs/readmes/`, y el índice completo, con la lectura sugerida, en [`docs/readmes/README.md`](docs/readmes/README.md).
 
 La ficha de diseño funcional del proyecto está en [`docs/ficha_diseno_funcional.md`](docs/ficha_diseno_funcional.md), con su diagrama en [`docs/diagrama_arquitectura.png`](docs/diagrama_arquitectura.png) (fuente `.dot` versionada al lado) y el registro de la revisión cruzada del alcance en [`docs/revision_alcance.md`](docs/revision_alcance.md). El registro de la verificación cruzada del despliegue, con los seis criterios y la decisión de cada hallazgo, está en [`docs/verificacion_cruzada.md`](docs/verificacion_cruzada.md). Los scripts que crean y comprueban la documentación viven en la raíz y no gastan cuota de API:
 

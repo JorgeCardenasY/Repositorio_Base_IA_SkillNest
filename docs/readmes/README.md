@@ -20,6 +20,7 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`verificar_imagen.py`](verificar_imagen.md): seis comprobaciones sobre la imagen sola, en el puerto `8099`.
 - [`verificar_stack.py`](verificar_stack.md): siete comprobaciones sobre la composición; la levanta y la apaga.
 - [`verificar_entrega.py`](verificar_entrega.md): siete comprobaciones sobre la entrega completa (composición, `README`, secretos y registro de revisión).
+- [`verificar_readme.py`](verificar_readme.md): ocho reglas sobre el `README`: secciones, variables, comandos, rutas, puertos, secretos, versión de Python y la suite de pruebas.
 
 ## Despliegue
 
@@ -66,6 +67,7 @@ Son 11 suites en total (`pytest` recoge 138 casos). Los módulos de la U2.5 (`in
 ## tests/
 
 - [`test_api.py`](../../tests/test_api.py): el contrato HTTP del servicio; ejecuta la tabla de `casos.py` con el cliente de pruebas de FastAPI y sin llamar al modelo. Sin ficha propia, como el resto de las suites.
+- `tests/parciales/`: las suites de cada pieza del servicio y la del verificador del `README` (`test_readme.py`); sin ficha propia.
 
 ## prompts/
 
