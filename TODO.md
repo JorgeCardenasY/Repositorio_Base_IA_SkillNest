@@ -67,8 +67,10 @@ A-06 a A-13.
 | A-15 | Fuera del corpus: CI, `LICENSE` y la línea 12 del README | — | `.github/workflows/`, `LICENSE`, `README.md` | A-13 |
 | A-16 | Fuera del repositorio (F21): encuestas M4-01, M4-02, M5-01, M5-02 y SENCE | F21 | plataforma del instituto | A-13 |
 
-Estado: cerradas **A-01**, **A-02** y **A-03** (tabla «Cierre»); las demás,
-pendientes. La tabla se marca al cerrar, no al empezar.
+Estado: cerradas **A-01 a A-12**, **A-14** y **A-15** (tabla «Cierre»). Abiertas
+**A-13** y **A-16**, que no dependen de este repositorio: la reentrega en la
+plataforma y las encuestas del programa. La tabla se marca al cerrar, no al
+empezar.
 
 ## Cierre
 
@@ -78,7 +80,68 @@ pendientes. La tabla se marca al cerrar, no al empezar.
 | A-02 | `34a71d4` y `234eeeb` (registro) | `verificar_todo.py --solo readme` 1 de 1; `verificar_registro.py` 6 de 6; `verificar_ejecucion.py` 5 de 5 | U3.3-06 (23493) |
 | A-03 | `bb8a11a` | 16 fichas con enlaces, ubicación y secciones; `verificar_readme.py` 8 de 8; `verificar_entrega.py` 7 de 7 | U3.6-01 (25338) |
 | A-04 | `497a52d` | `grep -c '^- \[ \]' docs/README.md` da 0; `verificar_readme.py` 8 de 8 | U3.6-01 (25338) |
-| A-05 | pendiente de anotar | `pytest` 288 pasan / 3 se omiten; índice reconstruido con 42 chunks; `verificar_registro.py` 6 de 6 | U2.5-04 (20423) y U2.5-09 (20428) |
+| A-05 | `57928e4` | `pytest` 288 pasan / 3 se omiten; índice reconstruido con 42 chunks; `verificar_registro.py` 6 de 6 | U2.5-04 (20423) y U2.5-09 (20428) |
+| A-06 | `bbbf00d` | `ensayo_demo.py` 7 de 7; `--comprobar` 0 | U3.7-03 (25346), PASO 1 |
+| A-07 | `814f158` | siete secciones con fecha, hora y commit | U3.7-03 (25346), PASO 4 |
+| A-08 | `c14c1f0` y `de68d9b` (respaldo) | 8 criterios, pesos 100, umbral 60 → 4.0; 4 no compensables | U3.7-03 (25346), PASO 7 |
+| A-09 | `18fcd75` | `--modo sin-docker` 99.2 de 100, PROVISIONAL; informe con las cinco secciones | U3.7-03 (25346), PASO 8 |
+| A-10 | `a1854f1` | `pytest` 313 pasan; `verificar_parciales.py` 5 de 5 con 8 defectos | U3.7-03 (25346), PASO 8 |
+| A-11 | `a7639e7` | `medir_guion.py` 9 de 9; `test_guion.py` 7 pruebas | U3.7-01 (25344) y U3.7-02 (25345) |
+| A-12 | `eb6cb37` (+ registro) | `--modo docker` 99.4 de 100, nota 7.0, PROVISIONAL | U3.7-03 (25346), PASO 13 |
+| A-14 | `rece3bd4` | `verificar_matriz.py` 6 de 6; `verificar_parciales.py` 5 de 5 | U3.5-03 (25334) |
+| A-15 | `fa7a290` | `verificar_readme.py` 8 de 8; `buscar_secretos.py` 5 de 5; workflow 8 de 8 en local | sin lección |
+
+### Lo que queda fuera del repositorio: A-13 y A-16
+
+Estas dos no se cierran con un commit, y por eso siguen abiertas. Lo que sigue
+está listo para ejecutarse en cuanto haya plataforma y red.
+
+**A-13 — reentrega del capstone (cmid `25346`).** Pasos, en orden:
+
+1. Publicar el commit con el informe: `git push origin main`.
+2. Comprobar que `docs/gate3.md` dice `Resultado: PROVISIONAL`, `Puntaje: 100.0`
+   y `Modo: docker`; si dice otra cosa, no se entrega: se vuelve a correr
+   `venv/bin/python verificar_gate3.py --modo docker`.
+3. Subir a la plataforma el enlace al repositorio y `docs/gate3.md`; anotar el
+   número de comprobante que devuelva.
+4. Agregar a la bitácora del `README` la línea de cierre con la fecha, el commit
+   y el comprobante.
+
+Texto para la bitácora del README:
+
+```
+- **09/12/2026 — Reentrega del capstone en la plataforma.** Commit `<hash>`,
+  informe del Gate 3 en modo docker: 100.0 de 100, nota 7.0, resultado
+  PROVISIONAL (NC-3 y NC-4 los confirma el evaluador). Comprobante `<numero>`.
+```
+
+Si la plataforma no admite reentrega, correo al docente con este texto:
+
+```
+Asunto: Reentrega del capstone del Gate 3 — Jorge Cárdenas Yáñez
+
+Estimado/a:
+
+La entrega del capstone del Gate 3 (cmid 25346) figura con nota 0 y sin los
+artefactos del Gate. El trabajo está terminado en el repositorio, en el commit
+<hash>, y el informe del Gate 3 se puede leer en docs/gate3.md: 100.0 de 100,
+nota 7.0, resultado PROVISIONAL porque dos criterios no compensables los confirma
+el evaluador en la defensa.
+
+El repositorio incluye el servicio desplegado con Docker, la matriz de pruebas y
+la de riesgos, el ensayo de la demo con su respaldo fechado, el guion de la
+defensa y el registro de la ejecución completa. Quedo atento a si la plataforma
+permite la reentrega o si debo enviar los archivos por otra vía.
+
+Saludos cordiales,
+Jorge Cárdenas Yáñez
+jorge@elabs.cl
+```
+
+**A-16 — encuestas y asistencia (F21).** Las encuestas M4-01, M4-02, M5-01 y
+M5-02 y el registro SENCE viven en la plataforma del instituto. No son
+reproducibles desde el repositorio y no cambian nada de lo entregado; se cierran
+cuando estén respondidas y anotadas.
 
 ## Detalle de las actividades
 
