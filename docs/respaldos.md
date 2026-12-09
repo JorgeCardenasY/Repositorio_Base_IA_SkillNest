@@ -31,11 +31,16 @@ vista.
   disponible produce un 503 con un código estable.
 - Toda ejecución que lo use lo declara: `/salud` publica `modelo_activo` y
   `registrar_ejecucion.py` lo copia al registro, en lugar de suponerlo.
-- Las tres pruebas de contrato del modelo real se **omiten** mientras falte la
-  clave, con el motivo escrito. El día que esté disponible dejan de omitirse y
-  validan que la pieza real cumple el mismo contrato.
+- Las tres pruebas de contrato del modelo real se **omiten** con el motivo escrito,
+  y hoy se omiten incluso con la clave presente: la fixture `entorno_limpio` la
+  borra en cada prueba. Ejecutadas a mano el 08-12-2026, dos de las tres
+  afirmaciones no se cumplen (`generar` entrega una lista de bloques y el caso
+  sin contexto lo resuelve la cadena, no el modelo). El detalle está en
+  `docs/medicion_modelo_real.md`; destrabarlas es tarea pendiente.
 - Se retira cuando se cumple la condición de la tabla; mientras tanto, se
-  conserva como red de seguridad para las pruebas y para el día sin cuota.
+  conserva como red de seguridad para las pruebas y para el día sin cuota. Con la
+  medición del 08-12-2026 la condición **no** se cumple: el modelo real dio
+  `modelo_activo: real` pero 13 de 14 escenarios, no 14 de 14.
 
 ## Cómo se ejecuta, con y sin respaldo
 

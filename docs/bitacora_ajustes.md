@@ -64,6 +64,27 @@ experimento y hay que comprobarla antes de anotar la cifra
 (`docker compose exec api printenv MODELO_ACTIVO`; hoy la variable se llama así
 y el valor `simulado` es el de por omisión).
 
+## Medición con el modelo real, fuera de la línea base
+
+Las cuatro iteraciones de arriba se midieron con el doble atendiendo, porque es
+lo que hace repetible la comparación. Aparte de la tabla se midió el proveedor
+real, y su resultado está en `docs/medicion_modelo_real.md`: **13 de 14**, la
+misma firma en tres corridas, 3,9 s de media por consulta frente a los 807 ms de
+la línea base.
+
+No es una quinta iteración y no entra en la tabla por dos razones. La primera es
+que la cifra de la última fila conservada tiene que seguir describiendo lo que
+da hoy la solución repetible; si aquí se anotara un 13 de 14, la coherencia que
+comprueba `verificar_ejecucion.py` se perdería. La segunda es que no hubo
+palanca: se cambió **quién atiende**, no el prompt ni la configuración, y esa
+columna quedaría vacía.
+
+Lo que la medición agregó al método: el único escenario que falla (E-09) exige
+una cadena con mayúscula inicial y el real la escribe en minúscula, así que esa
+expectativa estaba atada a la forma del doble; y el real declara que el
+fragmento recuperado está truncado, algo que el doble oculta. Dos cosas que solo
+se ven cuando la pieza que responde no es la que uno escribió.
+
 ## Límite del método
 
 Seguir ajustando el doble o el prompt no mejora lo que el corpus no tiene: los

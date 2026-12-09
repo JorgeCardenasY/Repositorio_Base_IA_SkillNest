@@ -61,17 +61,25 @@ declara `modelo_activo: respaldo`. Sin el permiso, la misma composición respond
 503 `modelo_no_disponible` en la API y en la interfaz, y los escenarios bajan a
 2 de 14, los dos de entrada inválida que se rechazan antes de llegar al modelo.
 
+Fuera de esta evidencia, la solución también se midió con el proveedor real y el
+respaldo apagado: 13 de 14, con E-09 como único fallo. El detalle, las latencias
+y la explicación de ese fallo están en `docs/medicion_modelo_real.md`.
+
 ## Qué no se probó
 
-El modelo real de Gemini: las 14 respuestas de esta corrida salen de
-`ModeloRespaldo`, así que no se mide la calidad de redacción ni la variación
-entre llamadas del modelo. Tampoco se probó con más de un usuario a la vez ni con
-el índice recién construido desde cero.
+Esta corrida la respondió `ModeloRespaldo`: las 14 respuestas salen del doble, así
+que aquí no se mide la calidad de redacción ni la variación entre llamadas del
+proveedor. Eso se midió aparte el 08-12-2026 y quedó en
+`docs/medicion_modelo_real.md` (13 de 14, 3,9 s de media); es una medición fechada
+y no esta evidencia. Tampoco se probó con más de un usuario a la vez, ni con el
+índice recién construido desde cero, ni con la cuota realmente agotada: la caída
+del proveedor está simulada con `MODELO_CAIDO=1`.
 
 ## Siguiente paso
 
-Repetir la misma corrida con `MODELO_ACTIVO=real`, la clave presente y el
-respaldo apagado, y comparar: si el modelo real no cumple algún escenario, esa
-diferencia es la que el respaldo no puede medir.
+Corregir el contrato de `ModeloReal.generar` para que devuelva texto —con
+`langchain-google-genai` 4.5.2 entrega una lista de bloques y solo `texto_de` la
+aplana— y destrabar las tres pruebas del modelo real, que hoy se omiten incluso
+con la clave presente: la fixture `entorno_limpio` la borra en cada prueba.
 
 
