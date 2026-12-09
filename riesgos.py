@@ -11,7 +11,9 @@ después de mitigar. Los tres estados posibles son:
 
 Los riesgos salen de algo ya observado, no de una sesión de lluvia de ideas: de
 la batería de ataques, de las sondas de alucinación, de las comprobaciones de
-fuga y de la Matriz de Pruebas. La matriz del Módulo 2.7 se conserva en
+fuga, de la Matriz de Pruebas y de las observaciones del registro de
+transferencia (``T-05`` y ``T-06``, que abren ``LIM-01`` y ``LIM-02`` en
+``docs/limitaciones.md``). La matriz del Módulo 2.7 se conserva en
 ``docs/matriz_riesgos_modulo2.md``: los riesgos de ese flujo que no aplican a
 este servicio se quedan allí.
 
@@ -176,6 +178,48 @@ RIESGOS = [
             "RF-05 es deseable y quedó fuera del MVP: responder en inglés exige "
             "un paso de idioma que no está construido, y recepción atiende en "
             "inglés"
+        ),
+    },
+    {
+        "id": "R-10",
+        "riesgo": "Sin clave del modelo, la consulta falla fuera del contrato de errores",
+        "probabilidad": 3,
+        "impacto": 3,
+        "mitigacion": (
+            "La falta de clave se detecta al configurar, no al preguntar"
+        ),
+        "evidencia": ["pruebas:tests/parciales/test_config.py"],
+        "estado": "parcial",
+        "residual": {"probabilidad": 2, "impacto": 3},
+        "limites": ["T-05"],
+        "nota": (
+            "La configuración nombra la variable que falta y no la filtra, pero "
+            "POST /consulta responde 500 en texto plano y no con la forma de "
+            "codigo y mensaje de los demás errores (T-05)"
+        ),
+        "supervision": (
+            "Quien despliega comprueba /salud antes de abrir el servicio"
+        ),
+    },
+    {
+        "id": "R-11",
+        "riesgo": "El catálogo no dice qué preguntas cubre el corpus",
+        "probabilidad": 3,
+        "impacto": 2,
+        "mitigacion": (
+            "Fuera del corpus la respuesta lo dice y devuelve a recepción"
+        ),
+        "evidencia": ["matriz_modelo:MP-03"],
+        "estado": "parcial",
+        "residual": {"probabilidad": 2, "impacto": 2},
+        "limites": ["T-06"],
+        "nota": (
+            "El catálogo trae título y sección, no de qué habla cada documento: "
+            "saber si una pregunta propia está cubierta exige abrir el corpus "
+            "(T-06)"
+        ),
+        "supervision": (
+            "Recepción anota las preguntas que no encuentra para ampliar el corpus"
         ),
     },
 ]
