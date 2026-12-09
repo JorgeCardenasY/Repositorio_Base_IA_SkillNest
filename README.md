@@ -17,7 +17,7 @@ Repositorio base **operativo en local** y en fase de ejercicios previa al Gate 3
 | Costo y latencia | ✅ Operativos | `src/consulta_y_consumo.py`, `src/consumir_gemini.py` |
 | Consistencia | 🟡 Implementada; última corrida: `HotelAmaru` 3/3 y `HotelSpaLasTaguas` 1/3 | `prompts/registro.json` |
 | Comparativas Gemini/DeepSeek | ✅ Operativas | `src/comparativa_pricing_hotel.py`, `src/comparativa_pricing_img.py` |
-| Documentación por fichero | ✅ 70 fichas | `docs/readmes/` |
+| Documentación por fichero | ✅ 72 fichas | `docs/readmes/` |
 | Indexación del corpus | ✅ 42 chunks con embeddings reales | `src/indexar_corpus.py` |
 | Recuperación y citas | ✅ Operativa: contexto numerado y cita `[n]` | `src/recuperacion.py` |
 | Evaluación de la recuperación | ✅ precision 0.333 / recall 0.955 con k=3 | `resultados_evaluacion.txt` |
@@ -393,7 +393,7 @@ Cada una está en [`docs/limitaciones.md`](docs/limitaciones.md), con su origen,
 
 ## Documentación
 
-Cada módulo con lógica de aplicación tiene su ficha con qué hace, cómo se usa y con qué hay que tener cuidado: son 70 fichas en `docs/readmes/`, con el índice y la lectura sugerida en [`docs/readmes/README.md`](docs/readmes/README.md). Los 19 scripts de evidencia y las suites de pruebas no llevan ficha individual: se agrupan por familia en ese mismo índice, porque su evidencia es otro documento del repositorio.
+Cada módulo con lógica de aplicación tiene su ficha con qué hace, cómo se usa y con qué hay que tener cuidado: son 72 fichas en `docs/readmes/`, con el índice y la lectura sugerida en [`docs/readmes/README.md`](docs/readmes/README.md). Los 19 scripts de evidencia y las suites de pruebas no llevan ficha individual: se agrupan por familia en ese mismo índice, porque su evidencia es otro documento del repositorio.
 
 Las decisiones de arquitectura están en [`docs/decisiones.md`](docs/decisiones.md): ocho decisiones con su estado, el contexto que las hizo necesarias, las alternativas que se descartaron y lo que cuestan. Las limitaciones están en [`docs/limitaciones.md`](docs/limitaciones.md): una fila por limitación con el origen que la declara en el código (`ataques:A-07`, `alucinaciones:H-04`, `matriz_modelo:MP-08`, `transferencia:T-05` y `T-06`), el riesgo de la matriz que la reconoce, su efecto y lo que se decidió. `verificar_decisiones.py` cruza los dos documentos con el `README` y con la matriz de riesgos; no se edita nada a mano sin volver a pasarlo.
 

@@ -7,6 +7,8 @@ Este índice lleva a la explicación de cada fichero del repositorio. La idea es
 - [`app.py`](app.md): punto de entrada; una consulta real a Gemini con costo estimado.
 - [`casos.py`](casos.md): tabla de casos válidos e inválidos que comparten pytest, el cliente HTTP y el registro de pruebas.
 - [`cliente_externo.py`](cliente_externo.md): ejecuta esa tabla contra el servicio en marcha, por HTTP real, y termina con código 0 o 1.
+- [`ensayo_demo.py`](ensayo_demo.md): los siete pasos de la demostración como datos, con cronómetro, respaldo y `--comprobar`.
+- [`medir_guion.py`](medir_guion.md): el ritmo de habla (140 palabras por minuto) y la conversión de texto a tiempo.
 - [`contar_friccion.py`](contar_friccion.md): cuenta las fricciones del diario por sección y comprueba que el `README` tenga cada sección pedida.
 - [`ejemplos_api.py`](ejemplos_api.md): las siete peticiones que ilustran la API, sin respuestas escritas a mano.
 - [`generar_api_md.py`](generar_api_md.md): escribe `docs/api.md` desde el contrato y los ejemplos, y con `--comprobar` avisa si quedó viejo.
