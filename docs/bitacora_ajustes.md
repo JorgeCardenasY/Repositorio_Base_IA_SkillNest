@@ -5,13 +5,16 @@ escenarios, medidos por la interfaz, con la composición reconstruida
 (`docker compose up -d --build --wait`) y en modo simulado
 (`MODELO_SIMULADO=1`), que es lo que hace repetible la medición.
 
+El punto de partida, antes de la primera iteración, fue **5 de 14**: al endurecer
+los escenarios para que pidieran el dato en lugar del encabezado del documento,
+nueve fallaron por la misma causa.
+
 | Iteración | Qué falló | Palanca | Cambio | Antes | Después | Decisión |
 |---|---|---|---|---|---|---|
-| línea base | 9 escenarios pedían el dato y la respuesta traía el encabezado del documento | — | escenarios endurecidos: esperan "15:00", "12:00", "Rafael Sotomayor 490", más dos controles | — | 5 de 14 | punto de partida |
 | 1 | el doble devolvía `# Horarios de check-in y check-out` en lugar de la frase con el horario | configuración (doble de prueba) | `ModeloSimulado` toma el primer párrafo con contenido de cada bloque, no la primera línea | 5 de 14 | 13 de 14 | conservar |
 | 2 | E-05, compuesta: la respuesta traía solo la mitad del contexto | prompt (`INSTRUCCION`) | la instrucción pide "todo el contexto" y el doble une los párrafos de todos los bloques | 13 de 14 | 14 de 14 | conservar |
 | 3 | parecía que subir el umbral "cubriría más" preguntas | configuración (umbral) | `UMBRAL_DISTANCIA` de 0,62 a 0,75 | 14 de 14 | 5 de 14 | descartar |
-| 4 | E-13 y E-14 (control): preguntas con palabras que no aparecen en ningún escenario | ninguna: se midió sin tocar código | "hora de entrada" y "hasta el mediodía" | 14 de 14 | 14 de 14 | conservar (sin cambios) |
+| 4 | E-13 y E-14 (control): preguntas con palabras que no aparecen en ningún otro escenario | ninguna: se midió sin tocar código | "hora de entrada" y "hasta el mediodía" | 14 de 14 | 14 de 14 | conservar |
 
 ## Lo que dejó cada iteración
 
